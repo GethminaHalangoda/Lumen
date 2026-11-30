@@ -857,6 +857,96 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
 .wk-now{left:0;right:0;z-index:5}
 @media(max-width:1060px){.sc-layout{grid-template-columns:1fr}.sc-rail{position:static;order:2;grid-template-columns:repeat(2,minmax(0,1fr))}.sc-main2{order:1}.sc-mini{grid-column:1/-1}.sc-assist{grid-column:1/-1}}
 @media(max-width:760px){.sc-rail{grid-template-columns:1fr}.sc-ctl{width:100%}.sc-nav{order:2;flex:1 1 100%;justify-content:space-between}.sc-nav b{flex:1}.sc-seg{order:1;width:100%}.sc-seg button{flex:1;padding:8px 6px}.sc-ctl .btn{order:3;flex:1}.sc-wk-in{min-width:620px}.sc-top{margin-top:0}.sc-wk-scroll{max-height:68vh}}
+
+/* ============================================================
+   LUMEN APP REDESIGN v9 — desktop (phones keep their own layout)
+   ============================================================ */
+.t-side{display:none}
+@media (min-width:761px){
+  :root{--r-lg:26px;--r-md:18px}
+  main{max-width:1240px;padding:22px clamp(20px,3vw,44px) 64px}
+  main:has(#panel-schedule:not([hidden])){max-width:1400px}
+
+  /* ---- floating sidebar ---- */
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .sidebar{top:14px;margin:14px;height:calc(100vh - 28px);padding:24px 14px 16px;gap:18px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 82%,transparent),color-mix(in srgb,var(--surface) 58%,transparent));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 30px 60px -36px rgba(0,0,0,.55)}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .brand{padding:0 10px;font-size:1.2rem}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .nav{gap:2px;padding-top:6px}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab{font-size:.92rem;padding:9px 12px;border-radius:14px}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab svg{opacity:.85}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[aria-selected="true"] svg{opacity:1}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .nav .indicator{border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--accent) 7%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent)}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="timer"],html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="progress"],html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="ranking"],html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="subjects"]{margin-top:32px}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="timer"]{margin-top:20px}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="timer"]::before,html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="progress"]::before,html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="ranking"]::before,html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="subjects"]::before{position:absolute;left:12px;top:-20px;font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);opacity:.7;pointer-events:none}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="timer"]::before{content:"Workspace"}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="progress"]::before{content:"Track"}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="ranking"]::before{content:"Community"}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .tab[data-tab="subjects"]::before{content:"Setup"}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .side-get{border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,var(--surface)),var(--surface))}
+
+  /* ---- page header becomes a banner ---- */
+  .topbar{position:relative;overflow:hidden;min-height:0;padding:26px 30px;margin-bottom:22px;border:1px solid var(--line);border-radius:var(--r-lg);background:radial-gradient(90% 160% at 0% 0%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 62%),radial-gradient(60% 120% at 100% 100%,color-mix(in srgb,var(--accent-2) 12%,transparent),transparent 70%),color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 50px -34px rgba(0,0,0,.5)}
+  .topbar h1{font-size:2.15rem;line-height:1.05;letter-spacing:-.035em}
+  .titles .pg-sub{display:block;margin-top:8px;font-size:.93rem;font-weight:500;color:var(--muted)}
+  .streak-chip{padding:9px 16px;background:color-mix(in srgb,var(--surface) 70%,transparent);box-shadow:0 8px 20px -12px rgba(0,0,0,.5)}
+
+  /* ---- cards ---- */
+  .card{border-radius:var(--r-lg);background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 100%,#fff 3%),var(--surface));box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 16px 36px -26px rgba(0,0,0,.5);transition:border-color .25s,box-shadow .25s,transform .25s}
+  .card:hover{border-color:color-mix(in srgb,var(--accent) 22%,var(--line));box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 22px 44px -26px rgba(0,0,0,.55)}
+  .stat{position:relative;overflow:hidden}
+  .stat::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--accent),transparent)}
+  .stat strong{font-size:2.3rem;letter-spacing:-.035em}
+  .stat span{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .meter{height:10px;border-radius:99px}
+  .meter i{background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:99px;box-shadow:0 0 18px -2px var(--accent)}
+
+  /* ---- controls ---- */
+  .btn:not(.ghost){background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 62%,#fff));color:var(--on-accent);border-color:transparent;box-shadow:0 12px 26px -12px var(--accent)}
+  .btn:not(.ghost):hover{box-shadow:0 16px 32px -12px var(--accent);filter:brightness(1.05)}
+  .btn{transition:transform .18s,box-shadow .2s,filter .2s,background .2s}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:none}
+  input,select,textarea{border-radius:14px;transition:border-color .2s,box-shadow .2s}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 16%,transparent)}
+
+  /* ---- timer page: stage + side column ---- */
+  #panel-timer{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+  #panel-timer .timer-wrap{padding:34px 28px 30px;border:1px solid var(--line);border-radius:32px;background:radial-gradient(110% 80% at 50% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 62%),color-mix(in srgb,var(--surface) 76%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 36px 80px -46px rgba(0,0,0,.6)}
+  #panel-timer .ring{margin:26px 0 14px;filter:drop-shadow(0 0 40px color-mix(in srgb,var(--accent) 26%,transparent))}
+  #panel-timer .week{max-width:520px;margin-top:28px}
+  .t-side{display:flex;flex-direction:column;gap:16px;position:sticky;top:20px}
+  .ts-card{padding:20px 22px;border:1px solid var(--line);border-radius:var(--r-lg);background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 100%,#fff 3%),var(--surface));box-shadow:0 16px 36px -26px rgba(0,0,0,.5)}
+  .ts-card small{display:block;font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .ts-card strong{display:block;margin-top:6px;font-size:2.4rem;line-height:1;letter-spacing:-.04em}
+  .ts-row{display:flex;justify-content:space-between;margin-top:14px;font-size:.85rem;color:var(--muted)}
+  .ts-bar{height:10px;margin-top:10px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}
+  .ts-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 0 18px -2px var(--accent);transition:width .5s}
+  .ts-streak{display:flex;align-items:center;gap:14px}
+  .ts-streak .fl{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:color-mix(in srgb,var(--flame) 16%,transparent)}
+  .ts-streak .fl svg{width:22px;height:22px;fill:var(--flame)}
+  .ts-streak strong{font-size:1.25rem;margin:0;letter-spacing:-.02em}
+  .ts-streak span{font-size:.82rem;color:var(--muted)}
+  .ts-tip{font-size:.86rem;line-height:1.55;color:var(--muted)}
+}
+@media (min-width:761px) and (max-width:1120px){
+  #panel-timer{grid-template-columns:1fr}
+  .t-side{position:static;display:grid;grid-template-columns:repeat(3,1fr)}
+  main{max-width:100%}
+}
+@media (prefers-reduced-motion:reduce){.card,.btn,.ts-bar i{transition:none}}
+
+/* subject chips: compact, picker */
+.chip-main{padding:6px 12px;font-size:.8rem;gap:7px}
+.chip-dot{width:8px;height:8px}
+.subjects{gap:8px 6px}
+.sp-card{max-width:520px!important}
+.sp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.sp-chip{padding:7px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-weight:600;font-size:.85rem;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .15s}
+.sp-chip:hover{border-color:var(--accent)}
+.sp-chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sp-add{display:flex;gap:8px;margin:0 0 6px}.sp-add .field{flex:1;min-width:0}.sp-add .btn{width:auto!important;margin:0!important}
+.sp-card #spGo{margin-top:10px}.sp-card #spGo:disabled{opacity:.45;cursor:not-allowed}
+@media (max-width:760px){.chip-main{padding:8px 14px;font-size:.9rem}.sp-card{max-height:92vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -912,7 +1002,7 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
   <!-- ===================== CONTENT ===================== -->
   <main>
     <header class="topbar">
-      <div class="titles"><small class="eyebrow m-only" id="mEyebrow"></small><h1 id="pageTitle">Timer</h1></div>
+      <div class="titles"><small class="eyebrow m-only" id="mEyebrow"></small><h1 id="pageTitle">Timer</h1><span class="pg-sub d-only" id="pgSub"></span></div>
       <div class="top-r">
         <div class="streak-chip" title="Your current streak">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.2 1-3.5 2.2-4.6.2 1.3.8 2.2 1.7 2.7C10.2 8.6 10.5 5.4 12 2.5z"/></svg>
@@ -993,6 +1083,13 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
           <div class="days" id="days"></div>
         </div>
       </div>
+      <aside class="t-side" aria-label="Today at a glance">
+        <div class="ts-card"><small>Focused today</small><strong id="tsToday">0m</strong>
+          <div class="ts-bar"><i id="tsBar"></i></div>
+          <div class="ts-row"><span id="tsGoal">0m of 4h</span><span id="tsPct">0%</span></div></div>
+        <div class="ts-card ts-streak"><div class="fl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.2 1-3.5 2.2-4.6.2 1.3.8 2.2 1.7 2.7C10.2 8.6 10.5 5.4 12 2.5z"/></svg></div><div><strong id="tsStreak">0 day streak</strong><span id="tsBest">Best: 0 days</span></div></div>
+        <div class="ts-card"><small>Tip</small><p class="ts-tip" style="margin:8px 0 0">Pick a subject, start the timer and keep going. Finished sessions are saved to your day and count towards your goal and ranking.</p></div>
+      </aside>
     </section>
 
     <!-- ---------- TASKS ---------- -->
@@ -1308,6 +1405,16 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
     <div class="row-btns"><button type="button" class="btn" id="sdSend" data-fx="ripple">Send</button><button type="button" class="btn ghost" id="sdCancel" data-fx="ripple">Cancel</button></div>
   </div>
 </div>
+<div class="welcome" id="subjDlg" role="dialog" aria-modal="true" aria-labelledby="spTitle" hidden>
+  <div class="welcome-card card sp-card">
+    <h2 id="spTitle">What do you study?</h2>
+    <p>Choose your subjects. They appear on the timer, in your schedule and in paper progress. You can change them any time in Subjects.</p>
+    <div class="sp-grid" id="spGrid"></div>
+    <div class="sp-add"><input class="field" id="spCustom" type="text" maxlength="24" placeholder="Add another subject" aria-label="Add another subject"><button type="button" class="btn ghost" id="spAdd">Add</button></div>
+    <button type="button" class="btn" id="spGo" data-fx="ripple" disabled>Pick at least one</button>
+    <button type="button" class="btn ghost" id="spSkip" data-fx="ripple">Skip for now</button>
+  </div>
+</div>
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
   <div class="welcome-card card">
     <img class="brand-logo" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23101216%22/%3E%3Cg transform=%22translate(256 256) scale(1.6) translate(-125 -120)%22%3E%3Cpath fill=%22%23eceaf7%22 d=%22M60 60A20 20 0 0 1 100 60V160H170A20 20 0 0 1 170 200H60Z%22/%3E%3Cpath fill=%22%23f0bf9f%22 d=%22M114 148A38 38 0 0 1 190 148Z%22/%3E%3C/g%3E%3C/svg%3E" alt="">
@@ -1323,5 +1430,20 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="app.js"></script>
+<script>
+(function(){
+  var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");
+  var D={"Timer":"Pick a subject and start a focused session.","Tasks":"Everything on your plate, in one place.","Homework":"Homework shared with you and by you.","Schedule":"Plan your week around what matters.","Progress":"See how your effort adds up.","Insights":"Patterns in how you study.","Papers":"Past papers and practice, tracked.","Countdown":"Days left until the things that count.","Ranking":"How you stack up this week.","Pulse":"Who is focusing right now.","Subjects":"Manage what you study.","Preferences":"Make Lumen feel like yours."};
+  function up(){if(!T||!S)return;var t=(T.textContent||"").trim();var d=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});S.textContent=(D[t]?D[t]+" · ":"")+d}
+  if(T){up();new MutationObserver(up).observe(T,{childList:true,characterData:true,subtree:true});}
+  function g(i){return document.getElementById(i)}
+  function cp(a,b){var x=g(a),y=g(b);if(x&&y&&x.textContent!==y.textContent)y.textContent=x.textContent}
+  function sync(){
+    cp("stToday","tsToday");cp("goalTx","tsGoal");cp("goalPct","tsPct");cp("chipTxt","tsStreak");cp("wkBest","tsBest");
+    var b=g("goalBar"),t=g("tsBar");if(b&&t&&t.style.width!==b.style.width)t.style.width=b.style.width;
+  }
+  sync();setInterval(sync,1000);
+})();
+</script>
 </body>
 </html>

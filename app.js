@@ -440,10 +440,6 @@
       subjectBox.appendChild(chip);
     });
 
-    const add = document.createElement("span");
-    add.className = "chip add";
-    add.innerHTML = '<button type="button" class="chip-main" id="manageSubjects" data-fx="ripple">Edit subjects</button>';
-    subjectBox.appendChild(add);
     updateSelected();
     if (H.ready) H.afterSubjects();
   }
@@ -1876,7 +1872,7 @@
 
   /* Bridge for the Firebase layer in this same file */
   Object.assign(H, {
-    $, $$, place, burst, timer, showTab, activeSubject, canonName,
+    $, $$, place, burst, timer, showTab, activeSubject, canonName, palette: PALETTE,
     getSubjects: subjectList, getTasks: () => tasks, getPrefs: () => prefs,
     applySubjects(list) {
       const clean = Array.isArray(list) ? list.filter(s => s && typeof s.id === "string" && typeof s.name === "string" && s.name.trim() && hexOk(s.color)) : [];
@@ -1994,6 +1990,52 @@
   // First visit: welcome dialog asking people to sign in
   const wel = $("#welcome");
   const hideWelcome = () => { wel.hidden = true; };
+  /* ---------- First sign-in: choose the subjects you study ---------- */
+  const SP = $("#subjDlg"), spGrid = $("#spGrid"), spCustom = $("#spCustom"), spGo = $("#spGo");
+  const SP_PRESETS = ["Combined Mathematics", "Physics", "Chemistry", "Biology", "ICT", "English", "Sinhala", "Tamil", "Economics", "Accounting", "Business Studies", "History", "Geography", "Science", "Literature", "Art"];
+  const spSel = [];   // chosen names, in order
+  let spDone = false;
+  const spId = n => ({ "combined mathematics": "mathematics", physics: "physics", chemistry: "chemistry" })[n.toLowerCase()] || "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  function spDraw() {
+    spGrid.innerHTML = "";
+    const names = SP_PRESETS.concat(spSel.filter(n => !SP_PRESETS.includes(n)));
+    names.forEach(n => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "sp-chip"; b.textContent = n;
+      b.setAttribute("aria-pressed", String(spSel.includes(n)));
+      b.addEventListener("click", () => { const i = spSel.indexOf(n); if (i < 0) spSel.push(n); else spSel.splice(i, 1); spDraw(); });
+      spGrid.appendChild(b);
+    });
+    spGo.disabled = !spSel.length;
+    spGo.textContent = spSel.length ? "Continue (" + spSel.length + ")" : "Pick at least one";
+  }
+  function openSubjPicker() {
+    if (spDone || !SP.hidden) return;
+    SP.hidden = false; spDraw();
+  }
+  function spAddCustom() {
+    const n = spCustom.value.trim().slice(0, 24);
+    if (!n) return;
+    const hit = SP_PRESETS.concat(spSel).find(x => x.toLowerCase() === n.toLowerCase());
+    const name = hit || n;
+    if (!spSel.includes(name)) spSel.push(name);
+    spCustom.value = ""; spDraw();
+  }
+  $("#spAdd").addEventListener("click", spAddCustom);
+  spCustom.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); spAddCustom(); } });
+  async function spFinish(list) {
+    spDone = true; SP.hidden = true;
+    if (list) H.applySubjects(list);
+    try { if (ref) await ref.update(list ? { subjects: list, needsSubjects: false } : { needsSubjects: false }); }
+    catch (e) { H.toast(errMsg("Could not save your subjects", e)); }
+  }
+  spGo.addEventListener("click", () => {
+    if (!spSel.length) return;
+    const pal = H.palette;
+    spFinish(spSel.map((n, i) => ({ id: spId(n), name: n, color: pal[i % pal.length][1], locked: false })));
+  });
+  $("#spSkip").addEventListener("click", () => spFinish(null));
+
   const flag = { get: () => { try { return localStorage.getItem("focus-welcomed"); } catch (e) { return "1"; } }, set: () => { try { localStorage.setItem("focus-welcomed", "1"); } catch (e) { /* ignore */ } } };
   $("#wSignIn").addEventListener("click", () => login().then(ok => { if (ok) hideWelcome(); }));
   $("#wLater").addEventListener("click", hideWelcome);
@@ -2001,7 +2043,7 @@
   $("#authBtn").addEventListener("click", () => user ? H.showTab("preferences") : login());
 
   const newDoc = u => ({
-    name: u.displayName || "Student", email: u.email, photoURL: u.photoURL || "", bio: "", dailyGoal: 4,
+    name: u.displayName || "Student", email: u.email, photoURL: u.photoURL || "", bio: "", dailyGoal: 4, needsSubjects: true,
     subjects: H.getSubjects(), tasks: H.getTasks(), prefs: JSON.parse(JSON.stringify(H.getPrefs())), papers: H.getPapers(), countdowns: H.getCountdowns(), homework: H.getHomework(), schedule: H.getSchedule(), reflections: H.getReflections(),
     days: {}, totalPoints: 0, totalSec: 0, sessionCount: 0, studying: false, studyingAt: 0,
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2010,7 +2052,7 @@
   if (auth) auth.onAuthStateChanged(async u => {
     if (u) hideWelcome();
     else if (!flag.get()) { flag.set(); wel.hidden = false; $("#wSignIn").focus(); }   // new visitor, signed out
-    user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; stopSparks(); stopPulse(); adm.list = null; kicked = false; sd.users = null; stopInbox();
+    spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; stopSparks(); stopPulse(); adm.list = null; kicked = false; sd.users = null; stopInbox();
     ref = u ? db.collection("users").doc(u.uid) : null;
     if (u) {
       hadUser = true;
@@ -2087,6 +2129,7 @@
   /* ---------- Render ---------- */
   function render() {
     const b = $("#authBtn");
+    if (user && me && me.needsSubjects === true) openSubjPicker();
     if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
     else { b.innerHTML = '<span class="d-only">Sign in with Google</span><span class="m-only">Sign in</span>'; b.classList.remove("signed"); b.removeAttribute("aria-label"); }
     if (me) {
