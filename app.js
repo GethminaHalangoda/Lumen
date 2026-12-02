@@ -248,14 +248,18 @@
      TABS
      ============================================================ */
   const tabs = $$(".tab");
-  const titles = { timer: "Timer", tasks: "Tasks", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences" };
+  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
   const navIndicator = $("#navIndicator");
   const segIndicator = $("#segIndicator");
   let currentTab = "timer";
 
   function showTab(name) {
+    if (name === "more" && !matchMedia("(max-width: 760px)").matches) name = "timer";   // the More page is phone-only
+    if (!document.getElementById("panel-" + name)) name = "timer";
     if (currentTab === "tasks" && name !== "tasks") clearDone();
+    const changed = currentTab !== name;
     currentTab = name;
+    if (changed) window.scrollTo(0, 0);                    // every page opens at its top
     document.documentElement.dataset.tab = name;
     tabs.forEach(t => {
       const on = t.dataset.tab === name;
@@ -1801,59 +1805,89 @@
   renderSchedule(); planTick();
 
   /* ============================================================
-     PHONE LAYOUT (screens up to 760px wide). Desktop is untouched:
-     on a phone the timer pieces are moved into cards, a bottom bar
-     with a "More" screen replaces the sidebar.
+     PHONE LAYOUT (screens up to 760px wide). Desktop is untouched.
+     A bottom bar (Focus, Tasks, Quiz, Progress, More) replaces the
+     sidebar; "More" is a grouped list, and its pages get a back button.
+     The subject chips live in a bottom sheet opened from the Focus screen.
      ============================================================ */
   const mq = matchMedia("(max-width: 760px)");
-  const MORE = ["subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences"];
-  const NEWT = ["schedule", "insights"];
+  const MORE = ["subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging"];
+  const NEWT = [];
   const mTitles = {
-    timer: ["Study studio", "Lumen"], tasks: ["Stay on track", "Tasks"], progress: ["Your study record", "Progress"], ranking: ["Study together", "Rankings"],
-    subjects: ["Study toolkit", "Subjects"], papers: ["Study toolkit", "Paper progress"], homework: ["Study toolkit", "Homework"],
-    countdown: ["Study toolkit", "Countdown"], pulse: ["Study toolkit", "Pulse"], preferences: ["Study toolkit", "Settings"], schedule: ["Plan your day", "Schedule"], insights: ["Know your habits", "Insights"]
+    timer: ["", "Lumen"], tasks: ["", "Tasks"], quiz: ["", "Quiz"], progress: ["", "Progress"], more: ["", "More"], ranking: ["", "Rankings"],
+    subjects: ["", "Subjects"], papers: ["", "Paper progress"], homework: ["", "Homework"], countdown: ["", "Countdown"], pulse: ["", "Pulse"],
+    preferences: ["", "Settings"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
   };
-  let lastMore = "subjects";
   const placed = [];
   function putIn(node, slot) {
     if (!node || !slot || node.dataset.placed) return;
     const ph = document.createComment("slot"); node.before(ph); node.dataset.placed = "1"; placed.push({ node, ph }); slot.appendChild(node);
   }
   function toMobile() {
-    const t = $("#mTimerCard"), s = $("#mSubjCard");
+    const t = $("#mTimerCard");
     putIn($("#seg"), $(".slot-seg", t)); putIn($("#cdBadge"), $(".slot-ring", t)); putIn($("#ringWrap"), $(".slot-ring", t));
-    putIn($(".controls"), $(".slot-ctl", t)); putIn($("#cycle"), $(".slot-ctl", t)); putIn($("#subjects"), $(".slot-subj", s));
+    putIn($(".controls"), $(".slot-ctl", t)); putIn($("#cycle"), $(".slot-ctl", t)); putIn($("#subjects"), $("#subjSheet .slot-subj"));
   }
-  function toDesktop() { placed.splice(0).forEach(p => { p.ph.replaceWith(p.node); delete p.node.dataset.placed; }); }
+  function toDesktop() { placed.splice(0).forEach(p => { p.ph.replaceWith(p.node); delete p.node.dataset.placed; }); closeSheet(); if (currentTab === "more") showTab("timer"); }
   function mHeader(name) {
-    const m = mTitles[name] || ["", ""];
+    const m = mTitles[name] || ["", titles[name] || ""];
     $("#mEyebrow").textContent = m[0];
     $("#pageTitle").textContent = mq.matches ? m[1] : (titles[name] || m[1]);
+    $("#mBack").hidden = !(mq.matches && MORE.includes(name));
   }
-  function syncMnav(name) {
-    if (MORE.includes(name)) lastMore = name;
+  const lens = $(".mnav-lens");
+  function syncMnav(name, instant) {
     $$("#mnav [data-go]").forEach(b => b.removeAttribute("aria-current"));
-    const b = $('#mnav [data-go="' + (MORE.includes(name) ? "more" : name) + '"]'); if (b) b.setAttribute("aria-current", "page");
-    $("#mnav .nd").hidden = !NEWT.some(n => !seen[n]);
+    const b = $('#mnav [data-go="' + (MORE.includes(name) ? "more" : name) + '"]');
+    if (b) b.setAttribute("aria-current", "page");
+    if (lens && b && b.offsetParent) {                     // the highlight glides to the current tab
+      lens.style.transition = instant ? "none" : "";
+      lens.style.width = b.offsetWidth + "px";
+      lens.style.transform = "translateX(" + b.offsetLeft + "px)";
+      lens.classList.add("on");
+    }
   }
-  function mobileSync(name) {
-    mHeader(name); syncMnav(name);
-    const a = $('#mSeg [data-go="' + name + '"]'); if (a && a.scrollIntoView) a.scrollIntoView({ inline: "center", block: "nearest" });
-  }
+  function mobileSync(name) { mHeader(name); syncMnav(name); }
   function applyLayout() {
     if (mq.matches) toMobile(); else toDesktop();
-    mHeader(currentTab); syncMnav(currentTab);
-    requestAnimationFrame(() => { place(segIndicator, $('#seg [aria-pressed="true"]'), false); place(navIndicator, $('.tab[aria-selected="true"]'), false); });
+    mHeader(currentTab); syncMnav(currentTab, true);
+    requestAnimationFrame(() => { place(segIndicator, $('#seg [aria-pressed="true"]'), false); place(navIndicator, $('.tab[aria-selected="true"]'), false); syncMnav(currentTab, true); });
   }
-  $("#mnav").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) showTab(b.dataset.go === "more" ? lastMore : b.dataset.go); });
-  $("#mSeg").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) showTab(b.dataset.go); });
-  $("#mManage").addEventListener("click", () => showTab("subjects"));
+  $("#mnav").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) showTab(b.dataset.go); });
+  $("#panel-more").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) showTab(b.dataset.go); });
+  $("#mBack").addEventListener("click", () => showTab("more"));
+  addEventListener("resize", () => syncMnav(currentTab, true));
   mq.addEventListener("change", applyLayout);
+
+  /* ---- subject sheet ---- */
+  const sheet = $("#subjSheet"), pill = $("#subjPill");
+  function syncPill() {
+    const s = activeSubject();
+    if (!s || !pill) return;
+    $("span", pill).textContent = s.name; $("i", pill).style.background = s.color;
+  }
+  function openSheet() { sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add("open")); }
+  function closeSheet() {
+    if (sheet.hidden) return;
+    sheet.classList.remove("open");
+    setTimeout(() => { if (!sheet.classList.contains("open")) sheet.hidden = true; }, 260);
+  }
+  pill.addEventListener("click", openSheet);
+  $("#ssDone").addEventListener("click", closeSheet);
+  sheet.addEventListener("click", e => {
+    if (e.target === sheet) return closeSheet();
+    if (e.target.closest("#manageSubjects")) { closeSheet(); return; }
+    if (e.target.closest(".chip-main") && !e.target.closest(".chip.add")) setTimeout(() => { syncPill(); closeSheet(); }, 160);
+  });
+  new MutationObserver(syncPill).observe($("#subjects"), { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  H.closeSheet = closeSheet;
+  H.sheetOpen = () => !sheet.hidden;
 
   // small live pieces of the Focus screen
   function mDate() {
-    const d = new Date();
-    $("#mDate").textContent = d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
+    const d = new Date(), el = $("#mDate");
+    if (!el) return;
+    el.textContent = d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
   }
   function mTaskLine() {
     const open = tasks.filter(t => !t.done), el = $("#mTaskTx");
@@ -1866,9 +1900,8 @@
     $("#mTgTx").textContent = hm(sec) + " of " + hm(goalSec) + " · " + (signed ? "Synced to your account" : "Saved on this device");
   };
   mDate(); setInterval(mDate, 60000); mTaskLine(); H.setTarget(0, 4 * 3600, false); hwSeenInit();
-  $$("#mSeg .new").forEach(b => { const g = b.closest("[data-go]"); if (g && seen[g.dataset.go]) b.remove(); });
   Object.assign(H, { mobileSync, mTaskLine, applyLayout });
-  applyLayout();
+  applyLayout(); syncPill();
 
   /* Bridge for the Firebase layer in this same file */
   Object.assign(H, {
@@ -1953,6 +1986,9 @@
   };
 
   /* ---------- Auth ---------- */
+  let authKnown = !auth;                                     // false until Firebase has restored (or ruled out) the account
+  const lastUser = (() => { try { return JSON.parse(localStorage.getItem("lumen-user") || "null"); } catch (e) { return null; } })();
+  if (!authKnown && lastUser) document.documentElement.classList.add("auth-wait");
   const authHelp = e => {
     const c = e && e.code, host = location.hostname || "this page";
     if (c === "auth/unauthorized-domain") return 'add "' + host + '" under Firebase > Authentication > Settings > Authorized domains, then try again.';
@@ -1964,19 +2000,25 @@
     return c || (e && e.message) || "unknown error";
   };
   const inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|; wv\)|Snapchat|TikTok/i.test(navigator.userAgent);
+  let loginBusy = null;
   const login = () => {
+    if (loginBusy) return loginBusy;                       // a second tap waits for the first sign-in instead of opening another window
+    loginBusy = login1().finally(() => { loginBusy = null; document.documentElement.classList.remove("signing-in"); });
+    document.documentElement.classList.add("signing-in");
+    return loginBusy;
+  };
+  const login1 = () => {
     if (!auth) { H.toast("Setup needed: " + setupErr, 7000); return Promise.resolve(false); }
     if (location.protocol === "file:") { H.toast("Open the site from http://localhost or your https address. Google sign-in cannot work from a file.", 8000); return Promise.resolve(false); }
     if (inApp) { H.toast("Google blocks sign-in inside this app's browser. Open the site in Chrome or Safari.", 8000); return Promise.resolve(false); }
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    return auth.signInWithPopup(provider).then(() => true).catch(e => {
-      if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return false;
-      if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {   // popups blocked: use a full-page redirect instead
-        H.toast("Opening Google sign-in...");
-        auth.signInWithRedirect(provider).catch(err => H.toast("Sign-in failed: " + authHelp(err), 8000));
-        return false;
-      }
+    return auth.signInWithPopup(provider).then(() => { H.toast("Signed in"); return true; }).catch(e => {
+      if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request" || e.code === "auth/user-cancelled") return false;
+      // A full-page redirect is not used: on a github.io site the Google sign-in page lives on another domain, and
+      // Chrome and Safari now block the storage it needs, so the redirect comes back signed out.
+      if (e.code === "auth/popup-blocked") { H.toast("Your browser blocked the Google window. Allow pop-ups for this site, then tap Sign in again.", 9000); return false; }
+      if (e.code === "auth/operation-not-supported-in-this-environment") { H.toast("This browser can't open Google sign-in. Open the site in Chrome or Safari.", 9000); return false; }
       console.error("Sign-in error", e);
       H.toast("Sign-in failed: " + authHelp(e), 8000);
       return false;
@@ -1985,7 +2027,12 @@
   if (auth) auth.getRedirectResult().catch(e => { if (e && e.code) H.toast("Sign-in failed: " + authHelp(e), 8000); });
   H.canStart = () => !!user || !!H.restoring;   // studying needs an account (a restored timer keeps running)
   H.getDays = () => daysOf(me); H.signedIn = () => !!user; H.getGoal = () => (me && me.dailyGoal) || 4;
-  H.beforeStart = go => { if (user) return go(); H.toast("Sign in to start studying"); login().then(ok => { if (ok) go(); }); };
+  const authSettled = new Promise(r => { if (!auth) return r(); const off = auth.onAuthStateChanged(() => { off(); setTimeout(r, 0); }); setTimeout(r, 8000); });   // after the main handler has set "user"
+  H.beforeStart = go => {
+    if (user) return go();
+    if (!authKnown && lastUser) { authSettled.then(() => { if (user) go(); else { H.toast("Sign in to start studying"); login().then(ok => { if (ok) go(); }); } }); return; }
+    H.toast("Sign in to start studying"); login().then(ok => { if (ok) go(); });
+  };
 
   // First visit: welcome dialog asking people to sign in
   const wel = $("#welcome");
@@ -2040,7 +2087,8 @@
   $("#wSignIn").addEventListener("click", () => login().then(ok => { if (ok) hideWelcome(); }));
   $("#wLater").addEventListener("click", hideWelcome);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !wel.hidden) hideWelcome(); });
-  $("#authBtn").addEventListener("click", () => user ? H.showTab("preferences") : login());
+  $("#authBtn").addEventListener("click", () => user || (!authKnown && lastUser) ? H.showTab("preferences") : login());
+  H.authKnown = () => authKnown;
 
   const newDoc = u => ({
     name: u.displayName || "Student", email: u.email, photoURL: u.photoURL || "", bio: "", dailyGoal: 4, needsSubjects: true,
@@ -2050,18 +2098,24 @@
   });
 
   if (auth) auth.onAuthStateChanged(async u => {
+    authKnown = true; document.documentElement.classList.remove("auth-wait");
+    try { if (u) localStorage.setItem("lumen-user", JSON.stringify({ name: u.displayName || "", photoURL: u.photoURL || "" })); else localStorage.removeItem("lumen-user"); } catch (e) { /* ignore */ }
     if (u) hideWelcome();
     else if (!flag.get()) { flag.set(); wel.hidden = false; $("#wSignIn").focus(); }   // new visitor, signed out
     spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; stopSparks(); stopPulse(); adm.list = null; kicked = false; sd.users = null; stopInbox();
     ref = u ? db.collection("users").doc(u.uid) : null;
     if (u) {
       hadUser = true;
+      render();                                              // signed-in header straight away
+      // Listen first: with offline persistence the saved profile arrives from the phone's cache at once,
+      // instead of waiting for a server round trip. The server check below runs alongside.
+      const myRef = ref;
+      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; render(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
       try {
-        const s = await ref.get();
-        if (!s.exists) await ref.set(newDoc(u));
-        else if (s.data().email !== u.email) await ref.update({ email: u.email });
-      } catch (e) { H.toast(errMsg("Could not load your profile", e)); }
-      unsub = ref.onSnapshot(s => { me = s.data() || null; render(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
+        const s = await myRef.get();
+        if (!s.exists) await myRef.set(newDoc(u));
+        else if (s.data().email !== u.email) await myRef.update({ email: u.email });
+      } catch (e) { if (ref === myRef) H.toast(errMsg("Could not load your profile", e)); }
     } else {
       if (hadUser) { H.applyTasks([]); H.applySubjects(null); H.applyPapers([]); H.applyHomework([]); H.applyCountdowns(null); H.applySchedule(null); H.applyReflections([]); hadUser = false; }
       if (rk.unsub) { rk.unsub(); rk.unsub = null; } rk.list = null; pr.list = [];
@@ -2130,7 +2184,9 @@
   function render() {
     const b = $("#authBtn");
     if (user && me && me.needsSubjects === true) openSubjPicker();
-    if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
+    const cached = !user && !authKnown && lastUser;        // returning visitor while Firebase is still restoring the account
+    if (cached) { b.innerHTML = '<span class="avatar">' + av(lastUser) + '</span><span class="nm">' + esc(lastUser.name || "Account") + "</span>"; b.classList.add("signed"); }
+    else if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
     else { b.innerHTML = '<span class="d-only">Sign in with Google</span><span class="m-only">Sign in</span>'; b.classList.remove("signed"); b.removeAttribute("aria-label"); }
     if (me) {
       const s = JSON.stringify(me.subjects), t = JSON.stringify(me.tasks), p = JSON.stringify(me.prefs), pp = JSON.stringify(me.papers);
@@ -2161,30 +2217,61 @@
     if (!dirty) fillProfile();
     if (!$("#panel-progress").hidden) drawProg(false);
     if (!$("#panel-ranking").hidden) startRank();
+    if (user) startQuizFeed(); else if (QZ.unsub || QZ.list) stopQuizFeed();
+    renderQuiz();
   }
 
-  /* ---------- Streak: computed from the saved days (1 minute counts) ---------- */
+  /* ---------- Streak: computed from the saved days (1 minute counts) ----------
+     Like chess.com, missing a day does not reset the streak straight away: it is
+     PAUSED for up to GRACE full days. Studying again within that time carries the
+     streak on (paused days do not add to it); missing more than GRACE days resets it. */
+  const GRACE = 2;
   function streakInfo() {
-    const d = daysOf(me), ok = x => d[x] && d[x].total >= 60;
-    let cur = 0, i = ok(dstr()) ? 0 : 1;
-    while (i < 800 && ok(ago(i))) { cur++; i++; }
+    const d = daysOf(me), legacy = (me && me.studyDays) || [];
+    const ok = x => (d[x] && d[x].total >= 60) || legacy.includes(x);
+    let last = -1;                                          // days since the last study day (0 = today)
+    for (let i = 0; i <= GRACE + 1; i++) if (ok(ago(i))) { last = i; break; }
+    let cur = 0;
+    const bridged = new Set();                              // missed days that the streak paused over
+    if (last >= 0) {
+      let gap = [];
+      for (let i = last; i < 800; i++) {
+        const x = ago(i);
+        if (ok(x)) { cur++; gap.forEach(g => bridged.add(g)); gap = []; }
+        else { gap.push(x); if (gap.length > GRACE) break; }
+      }
+    }
+    for (let i = 1; i < last; i++) bridged.add(ago(i));     // the pause that is running now
     let best = 0, run = 0, prev = null;
-    Object.keys(d).filter(ok).sort().forEach(k => {
-      run = prev && Math.round((new Date(k + "T00:00:00") - new Date(prev + "T00:00:00")) / 864e5) === 1 ? run + 1 : 1;
+    Object.keys(d).concat(legacy).filter(ok).sort().filter((k, i, a) => a.indexOf(k) === i).forEach(k => {
+      const gap = prev ? Math.round((new Date(k + "T00:00:00") - new Date(prev + "T00:00:00")) / 864e5) - 1 : 0;
+      run = prev && gap <= GRACE ? run + 1 : 1;
       best = Math.max(best, run); prev = k;
     });
     if (me && (me.lastStudyDate === dstr() || me.lastStudyDate === ago(1))) cur = Math.max(cur, me.streak || 0);   // older saves
-    return { cur, best: Math.max(best, cur, (me && me.bestStreak) || 0), ok };
+    const paused = cur > 0 && last >= 2;                    // at least one full day missed, still inside the grace
+    const daysLeft = paused ? GRACE + 2 - last : 0;         // 1 = study today, 2 = today or tomorrow
+    return { cur, best: Math.max(best, cur, (me && me.bestStreak) || 0), ok, paused, daysLeft, today: last === 0, bridged };
   }
   function renderStreak() {
-    const s = streakInfo(), txt = s.cur + " day streak";
-    $("#chipTxt").textContent = txt; $("#wkStreak").textContent = txt; $("#wkBest").textContent = "Best: " + s.best + " days";
-    $("#mStreak").textContent = txt; $("#mStrTitle").textContent = txt; $("#mBest").textContent = "Best: " + s.best + " days";
+    const s = streakInfo(), txt = s.cur + " day streak", short = s.paused ? s.cur + " · paused" : txt;
+    $("#chipTxt").textContent = short; $("#wkStreak").textContent = txt; $("#wkBest").textContent = "Best: " + s.best + " days";
+    $("#mStreak").textContent = short; $("#mStrTitle").textContent = txt; $("#mBest").textContent = "Best: " + s.best + " days";
+    $$(".streak-chip").forEach(c => { c.classList.toggle("paused", s.paused); c.classList.toggle("lit", s.today); });
+    const note = $("#mStrNote");
+    if (note) {
+      note.className = "m-str-note" + (s.paused ? " paused" : "");
+      note.textContent = s.paused
+        ? "Streak paused. Study today" + (s.daysLeft > 1 ? " or tomorrow" : "") + " to keep your " + s.cur + " days. Paused days don't count, but you won't lose it."
+        : s.today ? "Done for today. Come back tomorrow to make it " + (s.cur + 1) + "."
+        : s.cur ? "Study at least a minute today to make it " + (s.cur + 1) + "."
+        : "Study for a minute today to start a streak. Miss a day and it pauses instead of resetting.";
+    }
     const now = new Date(), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
-    const legacy = (me && me.studyDays) || [];
+    const PAUSE = '<svg viewBox="0 0 24 24"><path d="M9.5 7v10M14.5 7v10"/></svg>';
     const dh = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((l, i) => {
-      const d = new Date(mon); d.setDate(mon.getDate() + i); const x = dstr(d);
-      return '<div class="day' + (s.ok(x) || legacy.includes(x) ? " done" : "") + (x === dstr() ? " today" : "") + '" style="--i:' + i + '"><span class="dot">' + CHK + "</span>" + l + "</div>";
+      const d = new Date(mon); d.setDate(mon.getDate() + i); const x = dstr(d), done = s.ok(x), pz = !done && s.bridged.has(x);
+      return '<div class="day' + (done ? " done" : "") + (pz ? " paused" : "") + (x === dstr() ? " today" : "") + '" style="--i:' + i + '" title="' + (pz ? "Streak paused" : "") + '"><span class="dot">' + (pz ? PAUSE : CHK) + "</span>" + l + "</div>";
     }).join("");
     $("#days").innerHTML = dh; $("#mDays").innerHTML = dh;
   }
@@ -2215,14 +2302,198 @@
     dl.forEach(d => Object.keys((D[d] && D[d].by) || {}).forEach(k => { if (!known.has(k)) extra.add(k); }));
     const lines = subs.concat([...extra].map(k => ({ k, name: k, color: "#b4bac4" }))).filter(s => dl.some(d => val(d, s.k) > 0));
     if (chart) chart.destroy();
+    // stacked bars: one per day, split by subject colour; only the top of each bar is rounded
+    const bg = css.getPropertyValue("--bg").trim(), surf = css.getPropertyValue("--surface").trim(), line = css.getPropertyValue("--line").trim(), acc = css.getPropertyValue("--accent").trim() || ink;
+    const total = dl.map(d => val(d)), wk = range <= 7, peak = Math.max(0, ...total);
+    const dur = m => { m = Math.round(m); return m >= 60 ? Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : "") : m + "m"; };
+    const step = [15, 30, 60, 120, 180, 240, 360].find(s => peak / s <= 4) || 480;
+    const isTop = ctx => { const i = ctx.dataIndex, ds = ctx.chart.data.datasets; let top = -1; ds.forEach((s, k) => { if ((s.data[i] || 0) > 0 && ctx.chart.isDatasetVisible(k)) top = k; }); return top === ctx.datasetIndex; };
+    const barOpt = { stack: "s", borderSkipped: false, borderWidth: { top: 2, bottom: 0, left: 0, right: 0 }, borderColor: surf, maxBarThickness: wk ? 28 : 11, categoryPercentage: .7, barPercentage: 1,
+      borderRadius: ctx => { const r = wk ? 7 : 4; return isTop(ctx) ? { topLeft: r, topRight: r, bottomLeft: 0, bottomRight: 0 } : 0; } };
+    let sets = lines.map(s => Object.assign({ label: s.name, data: dl.map(d => val(d, s.k)), backgroundColor: s.color }, barOpt));
+    const rest = total.map((t, i) => Math.max(0, t - sets.reduce((a, s) => a + (s.data[i] || 0), 0)));
+    if (!sets.length) sets = [Object.assign({ label: "Focus", data: total, backgroundColor: acc }, barOpt)];
+    else if (rest.some(v => v > 0)) sets.push(Object.assign({ label: "Other", data: rest, backgroundColor: mu }, barOpt));
+    const dates = dl.map(d => new Date(d + "T00:00:00"));
     chart = new Chart($("#chart"), {
-      type: "line",
-      data: { labels: dl.map(d => d.slice(5)), datasets: [{ label: "Total", data: dl.map(d => val(d)), borderColor: ink, borderWidth: 3, tension: 0.35, pointRadius: 2 }].concat(lines.map(s => ({ label: s.name, data: dl.map(d => val(d, s.k)), borderColor: s.color, borderWidth: 2.5, tension: 0.35, pointRadius: 0 }))) },
-      options: { maintainAspectRatio: false, animation: animate ? { duration: 1400, easing: "easeOutQuart" } : false, interaction: { mode: "index", intersect: false },
-        scales: { x: { ticks: { color: mu, maxTicksLimit: 8 }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: mu }, grid: { color: "rgba(128,128,128,.15)" } } },
-        plugins: { legend: { labels: { color: mu, usePointStyle: true, boxWidth: 8 } } } }
+      type: "bar",
+      data: { labels: dates.map((d, i) => i === dl.length - 1 ? "Today" : wk ? d.toLocaleDateString("en-GB", { weekday: "short" }) : String(d.getDate())), datasets: sets },
+      options: { maintainAspectRatio: false, animation: animate ? { duration: 650, easing: "easeOutQuart" } : false, interaction: { mode: "index", intersect: false }, layout: { padding: { top: 6 } },
+        scales: {
+          x: { stacked: true, grid: { display: false }, border: { display: false }, ticks: { color: mu, font: { size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: wk ? 7 : 8 } },
+          y: { stacked: true, beginAtZero: true, suggestedMax: peak ? undefined : 60, border: { display: false }, grid: { color: line, drawTicks: false },
+            ticks: { color: mu, font: { size: 11 }, padding: 8, stepSize: step, callback: v => v ? dur(v) : "" } }
+        },
+        plugins: {
+          legend: { display: sets.length > 1, position: "bottom", labels: { color: mu, usePointStyle: true, pointStyle: "circle", boxWidth: 6, boxHeight: 6, padding: 14, font: { size: 11 } } },
+          tooltip: { backgroundColor: ink, titleColor: bg, bodyColor: bg, footerColor: bg, padding: 10, cornerRadius: 12, boxPadding: 4, usePointStyle: true,
+            filter: it => it.parsed.y > 0,
+            callbacks: {
+              title: it => it.length ? dates[it[0].dataIndex].toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" }) : "",
+              label: it => " " + it.dataset.label + "  " + dur(it.parsed.y),
+              footer: it => it.length > 1 ? "Total  " + dur(total[it[0].dataIndex] || 0) : ""
+            } }
+        } }
     });
   }
+  H.redrawProgress = () => { if (!$("#panel-progress").hidden) drawProg(false); };
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(H.redrawProgress, 60)); } catch (e) { /* old browsers */ }   // chart colours follow the theme
+
+  /* ---------- Quiz: one quiz per person per day; every right answer is +1 point ----------
+     quizzes/{uid}_{day}: { uid, name, photoURL, ver, subject, type: "mc"|"tf", q, opts, key, day, ts, n, c }
+     "key" is a hash of the quiz id and the right option, so the answer is not stored in plain text.
+     n / c count answers and right answers. What each person answered lives in their own users doc (quizAns). */
+  const QZ = { list: null, unsub: null, err: "", filter: "mine", type: "mc", pick: -1, busy: false, local: {}, right: {} };
+  const qzCol = () => db.collection("quizzes");
+  const qzToday = () => user ? user.uid + "_" + dstr() : "";
+  async function qzHash(id, i) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id + "|" + i + "|lumen-quiz"));
+    return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
+  }
+  async function qzRightOf(q) {
+    if (QZ.right[q.id] !== undefined) return QZ.right[q.id];
+    let r = -1;
+    for (let i = 0; i < (q.opts || []).length; i++) if (await qzHash(q.id, i) === q.key) { r = i; break; }
+    return (QZ.right[q.id] = r);
+  }
+  const qzAns = id => QZ.local[id] || (me && me.quizAns && me.quizAns[id]) || null;
+  const qzAgo = q => { const n = Math.round((new Date(dstr() + "T00:00:00") - new Date(q.day + "T00:00:00")) / 864e5); return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n + " days ago"; };
+  function startQuizFeed() {
+    if (!user || QZ.unsub) return;
+    QZ.err = "";
+    QZ.unsub = qzCol().where("day", ">=", ago(6)).orderBy("day", "desc").limit(120).onSnapshot(s => {
+      QZ.list = s.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(q => q && typeof q.q === "string" && Array.isArray(q.opts));
+      renderQuiz();
+    }, e => { QZ.unsub = null; QZ.list = []; QZ.err = errMsg("Quizzes could not load", e); renderQuiz(); });
+  }
+  function stopQuizFeed() { if (QZ.unsub) QZ.unsub(); QZ.unsub = null; QZ.list = null; QZ.local = {}; renderQuiz(); }
+
+  function qzMineCard() {
+    const box = $("#qzMine");
+    if (!user) {
+      box.innerHTML = '<div class="qz-hero"><span class="qz-ic">?</span><div><h2>Daily quiz</h2><p>Post one quiz a day for a subject you study, and answer everyone else\'s. Every right answer is +1 point.</p></div></div><button type="button" class="btn qz-signin" data-fx="ripple">Sign in with Google</button>';
+      return;
+    }
+    const mine = (QZ.list || []).find(q => q.id === qzToday());
+    const tday = daysOf(me)[dstr()] || {}, won = tday.qzOk || 0, tried = tday.qz || 0;
+    const stat = '<div class="qz-stat"><b>' + won + '</b><span>point' + (won === 1 ? "" : "s") + ' from quizzes today' + (tried ? " · " + tried + " answered" : "") + '</span></div>';
+    if (mine) {
+      const pct = mine.n ? Math.round((mine.c || 0) / mine.n * 100) : 0;
+      box.innerHTML = '<div class="qz-mine-h"><span class="qz-done">Posted</span><small>' + esc(mine.subject) + '</small></div><p class="qz-mine-q">' + esc(mine.q) + '</p>' +
+        '<div class="qz-mine-s"><span><b>' + (mine.n || 0) + '</b> answered</span><span><b>' + pct + '%</b> got it right</span></div>' + stat +
+        '<p class="note qz-next">You can post a new quiz tomorrow.</p>';
+    } else {
+      box.innerHTML = '<div class="qz-hero"><span class="qz-ic">+</span><div><h2>Today\'s quiz</h2><p>Ask something you learned today. One quiz a day, for one of your subjects.</p></div></div>' + stat +
+        '<button type="button" class="btn qz-new" data-fx="ripple">Create quiz</button>';
+    }
+  }
+  function qzCard(q) {
+    const a = qzAns(q.id), right = QZ.right[q.id], answered = !!a;
+    const head = '<div class="qz-c-h"><span class="avatar">' + av(q) + '</span><div class="qz-c-who"><b>' + esc(q.name || "Someone") + (q.ver ? BADGE : "") + '</b><small>' + qzAgo(q) + '</small></div><span class="qz-subj">' + esc(q.subject) + '</span></div>';
+    const opts = (q.opts || []).map((o, i) => {
+      let cls = "qz-opt";
+      if (answered && right !== undefined) { if (i === right) cls += " right"; else if (i === a.p) cls += " wrong"; }
+      if (answered && i === a.p) cls += " picked";
+      return '<button type="button" class="' + cls + '" data-q="' + esc(q.id) + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="qz-l">' + (q.type === "tf" ? "" : "ABCD"[i]) + '</span><span class="qz-t">' + esc(o) + '</span></button>';
+    }).join("");
+    const foot = answered ? '<p class="qz-res ' + (a.ok ? "ok" : "no") + '">' + (a.ok ? "Right answer · +1 point" : "Not this time" + (right >= 0 && right !== undefined ? ". The answer was " + esc(q.opts[right]) + "." : ".")) + "</p>" : "";
+    return '<article class="card qz-card' + (answered ? " done" : "") + (q.type === "tf" ? " tf" : "") + '" data-id="' + esc(q.id) + '">' + head + '<p class="qz-q">' + esc(q.q) + '</p><div class="qz-opts-a">' + opts + "</div>" + foot + "</article>";
+  }
+  function renderQuiz() {
+    if (!$("#panel-quiz")) return;
+    qzMineCard();
+    const mine = new Set(H.getSubjects().map(s => key(s.name)));
+    const others = (QZ.list || []).filter(q => !user || q.uid !== user.uid);
+    // the quiz tab badge: unanswered quizzes for your subjects
+    const fresh = others.filter(q => !qzAns(q.id) && mine.has(key(q.subject))).length;
+    const nd = $('#mnav [data-go="quiz"] .nd'); if (nd) nd.hidden = !fresh;
+    if ($("#panel-quiz").hidden) return;
+    const subs = [...new Set(others.map(q => q.subject))].sort();
+    const chips = [["mine", "Your subjects"], ["all", "All"]].concat(subs.map(n => ["s:" + key(n), n]));
+    if (!chips.some(c => c[0] === QZ.filter)) QZ.filter = "mine";
+    $("#qzChips").innerHTML = user ? chips.map(c => '<span class="chip' + (QZ.filter === c[0] ? " on" : "") + '" style="--c:var(--ink);--oc:var(--bg)"><button type="button" class="chip-main" data-k="' + esc(c[0]) + '">' + esc(c[1]) + "</button></span>").join("") : "";
+    let list = others.filter(q => QZ.filter === "all" ? true : QZ.filter === "mine" ? mine.has(key(q.subject)) : "s:" + key(q.subject) === QZ.filter);
+    list.sort((x, y) => (!!qzAns(x.id) - !!qzAns(y.id)) || (y.ts || 0) - (x.ts || 0));
+    const empty = $("#qzEmpty");
+    if (!user) { $("#qzList").innerHTML = ""; empty.hidden = true; return; }
+    if (QZ.list === null) { $("#qzList").innerHTML = '<div class="card qz-skel"></div><div class="card qz-skel"></div>'; empty.hidden = true; return; }
+    $("#qzList").innerHTML = list.map(qzCard).join("");
+    empty.hidden = !!list.length;
+    empty.textContent = QZ.err || (QZ.filter === "mine" && others.length ? "No new quizzes for your subjects yet. Try All." : "No quizzes yet this week. Be the first: post today's quiz.");
+    list.filter(q => qzAns(q.id) && QZ.right[q.id] === undefined).forEach(q => qzRightOf(q).then(() => { if (!$("#panel-quiz").hidden) renderQuiz(); }));
+  }
+  async function qzAnswer(btn) {
+    if (QZ.busy || !user || !ref) return;
+    const q = (QZ.list || []).find(x => x.id === btn.dataset.q), p = +btn.dataset.i;
+    if (!q || qzAns(q.id) || q.uid === user.uid) return;
+    QZ.busy = true;
+    try {
+      const right = await qzRightOf(q), ok = p === right;
+      QZ.local[q.id] = { p, ok: ok ? 1 : 0 };
+      const F = firebase.firestore.FieldValue, day = dstr(), inc = ok ? 1 : 0;
+      const quizAns = { [q.id]: { p, ok: inc } };
+      Object.keys((me && me.quizAns) || {}).forEach(id => { const d = id.slice(-10); if (d < ago(14)) quizAns[id] = F.delete(); });   // keep the profile small
+      const batch = db.batch();
+      batch.set(ref, { quizAns, totalPoints: F.increment(inc), days: { [day]: { pts: F.increment(inc), qz: F.increment(1), qzOk: F.increment(inc) } } }, { merge: true });
+      batch.update(qzCol().doc(q.id), { n: F.increment(1), c: F.increment(inc) });
+      renderQuiz();
+      const r = btn.getBoundingClientRect();
+      if (ok) { H.burst(r.left + r.width / 2, r.top + r.height / 2, 18, 1.2); H.toast("Right answer · +1 point"); } else H.toast("Not this time");
+      if (navigator.vibrate) navigator.vibrate(ok ? 18 : [12, 60, 12]);
+      await batch.commit();
+    } catch (e) { delete QZ.local[q.id]; renderQuiz(); H.toast(errMsg("Could not save your answer", e)); }
+    finally { QZ.busy = false; }
+  }
+
+  /* quiz form */
+  function qzDrawOpts() {
+    const box = $("#qzOpts"), tf = QZ.type === "tf", n = tf ? 2 : 4;
+    const old = $$(".qz-in", box).map(i => i.value);
+    if (QZ.pick >= n) QZ.pick = -1;
+    box.innerHTML = Array.from({ length: n }, (_, i) =>
+      '<div class="qz-row' + (QZ.pick === i ? " on" : "") + '"><button type="button" class="qz-mark" role="radio" aria-checked="' + (QZ.pick === i) + '" aria-label="Mark as the right answer" data-i="' + i + '"></button>' +
+      (tf ? '<span class="qz-tf">' + (i ? "False" : "True") + "</span>" : '<input class="field qz-in" type="text" maxlength="80" placeholder="Answer ' + "ABCD"[i] + '" value="' + esc(old[i] || "") + '">') + "</div>").join("");
+  }
+  function qzOpenForm() {
+    if (!user) return login();
+    const sel = $("#qzSubject"), act = H.activeSubject();
+    sel.innerHTML = H.getSubjects().map(s => '<option' + (act && act.name === s.name ? " selected" : "") + ">" + esc(s.name) + "</option>").join("");
+    QZ.pick = -1; qzDrawOpts(); $("#qzForm").hidden = false; $("#qzMine").hidden = true; $("#qzQ").focus();
+  }
+  function qzCloseForm() { $("#qzForm").hidden = true; $("#qzMine").hidden = false; }
+  $("#qzType").addEventListener("click", e => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    QZ.type = b.dataset.t; $$("#qzType [data-t]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); qzDrawOpts();
+  });
+  $("#qzOpts").addEventListener("click", e => { const m = e.target.closest(".qz-mark"); if (!m) return; QZ.pick = +m.dataset.i; qzDrawOpts(); });
+  $("#qzCancel").addEventListener("click", qzCloseForm);
+  $("#qzForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!user || QZ.busy) return;
+    const q = $("#qzQ").value.trim(), tf = QZ.type === "tf";
+    const opts = tf ? ["True", "False"] : $$("#qzOpts .qz-in").map(i => i.value.trim());
+    if (q.length < 8) return H.toast("Write a question of at least a few words.");
+    if (!tf && opts.some(o => !o)) return H.toast("Fill in all four answers.");
+    if (new Set(opts.map(o => o.toLowerCase())).size !== opts.length) return H.toast("Each answer must be different.");
+    if (QZ.pick < 0) return H.toast("Tap the circle next to the right answer.");
+    QZ.busy = true; const btn = $("#qzPost"); btn.disabled = true; btn.textContent = "Posting...";
+    try {
+      const id = qzToday(), day = dstr();
+      await qzCol().doc(id).set({ uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: (me && me.photoURL) || user.photoURL || "", ver: isVer(me),
+        subject: $("#qzSubject").value.slice(0, 24), type: QZ.type, q: q.slice(0, 240), opts: opts.map(o => o.slice(0, 80)), key: await qzHash(id, QZ.pick), day, ts: Date.now(), n: 0, c: 0 });
+      $("#qzQ").value = ""; QZ.pick = -1; qzCloseForm();
+      const r = btn.getBoundingClientRect(); H.burst(r.left + r.width / 2, r.top, 16, 1);
+      H.toast("Quiz posted. Come back to see how people do.");
+    } catch (err) {
+      H.toast(err && err.code === "permission-denied" ? "You've already posted today's quiz (or the quiz rules aren't set up yet)." : errMsg("Could not post the quiz", err), 8000);
+    } finally { QZ.busy = false; btn.disabled = false; btn.textContent = "Post quiz"; }
+  });
+  $("#panel-quiz").addEventListener("click", e => {
+    if (e.target.closest(".qz-new")) return qzOpenForm();
+    if (e.target.closest(".qz-signin")) return login();
+    const o = e.target.closest(".qz-opt"); if (o && !o.disabled) return qzAnswer(o);
+    const c = e.target.closest("#qzChips [data-k]"); if (c) { QZ.filter = c.dataset.k; renderQuiz(); }
+  });
 
   /* ---------- Ranking ---------- */
   function startRank() {
@@ -2506,6 +2777,7 @@
     if (name === "progress") { H.place($("#rngInd"), $('#rngSeg [aria-pressed="true"]'), false); drawProg(true); }
     else if (name === "ranking") startRank();
     else if (name === "preferences") { if (!dirty) fillProfile(); adminSync(); adminLoad(false); }
+    if (name === "quiz") { if (user) startQuizFeed(); setTimeout(renderQuiz, 0); } else if (!$("#qzForm").hidden && !$("#qzQ").value.trim()) qzCloseForm();
   };
   render();
 })();
