@@ -248,7 +248,7 @@
      TABS
      ============================================================ */
   const tabs = $$(".tab");
-  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
+  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
   const navIndicator = $("#navIndicator");
   const segIndicator = $("#segIndicator");
   let currentTab = "timer";
@@ -1094,6 +1094,8 @@
     return list;
   };
   let cds = (() => { const raw = store.get("focus-countdowns", null); return normCds(Array.isArray(raw) ? raw.filter(validCd).map(cleanCd) : defaultCds()); })();
+  // 2.3.2: the main countdown shows on the timer by default (once; unpinning it later is respected)
+  if (!store.get("cd-pin-232", false)) { const m = cds.find(c => c.main); if (m) m.pinned = true; store.set("cd-pin-232", true); }
   store.set("focus-countdowns", cds);
   let cdEditing = null;
   const cdTarget = c => new Date(c.date + "T" + c.time + ":00").getTime();
@@ -1138,8 +1140,16 @@
       return '<li class="cd-item"><div><b>' + escH(c.name) + '</b><div class="cd-sub">' + cdWhen(cdTarget(c)) + (c.subject ? ' <span class="pill">' + escH(c.subject) + "</span>" : "") + '</div></div><span class="dbadge">' + (left > 0 ? cdBadgeText(left) : "Done") + "</span>" + cdActions(c, false) + "</li>";
     }).join("") : '<li class="empty">Add smaller targets such as a term test or a past paper goal.</li>';
     // small badge above the timer clock
+    // a quiet line on the timer: the soonest pinned countdown ("243 days · 2027 A/L Examination")
     const pin = cds.filter(c => c.pinned && cdTarget(c) > now).sort((a, b) => cdTarget(a) - cdTarget(b))[0], bd = $("#cdBadge");
-    bd.hidden = !pin; if (pin) { bd.textContent = cdBadgeText(cdTarget(pin) - now); bd.title = pin.name + ". Open Countdown"; }
+    bd.hidden = !pin;
+    if (pin) {
+      const ms = cdTarget(pin) - now, d = Math.floor(ms / 864e5), h = Math.max(1, Math.ceil(ms / 36e5));
+      const left = d >= 1 ? "<b>" + d + "</b> " + (d === 1 ? "day" : "days") : "<b>" + h + "</b> " + (h === 1 ? "hour" : "hours");
+      bd.innerHTML = '<i class="cd-dot" aria-hidden="true"></i>' + left + '<span class="cd-sep">·</span><span class="cd-nm">' + escH(pin.name) + "</span>";
+      bd.title = pin.name + ". Open Countdown";
+      bd.setAttribute("aria-label", (d >= 1 ? d + " days" : h + " hours") + " until " + pin.name + ". Open Countdown");
+    }
   }
 
   const cdForm = $("#cdForm");
@@ -1244,7 +1254,13 @@
 
   Object.assign(H, {
     getCountdowns: () => cds,
-    applyCountdowns(list) { cds = normCds(list === null ? defaultCds() : (Array.isArray(list) ? list : []).filter(validCd).map(cleanCd)); store.set("focus-countdowns", cds); renderCountdown(); },
+    applyCountdowns(list) {
+      cds = normCds(list === null ? defaultCds() : (Array.isArray(list) ? list : []).filter(validCd).map(cleanCd));
+      let pinned = false;
+      if (!store.get("cd-pin-232-cloud", false)) { const m = cds.find(c => c.main); if (m && !m.pinned) { m.pinned = true; pinned = true; } store.set("cd-pin-232-cloud", true); }
+      store.set("focus-countdowns", cds); renderCountdown();
+      if (pinned) setTimeout(() => H.onCountdowns(cds), 0);
+    },
     renderCountdown
   });
   fillCdSubjects(); renderCountdown();
@@ -1811,12 +1827,12 @@
      The subject chips live in a bottom sheet opened from the Focus screen.
      ============================================================ */
   const mq = matchMedia("(max-width: 760px)");
-  const MORE = ["subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging"];
+  const MORE = ["practicals", "subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging"];
   const NEWT = [];
   const mTitles = {
     timer: ["", "Lumen"], tasks: ["", "Tasks"], quiz: ["", "Quiz"], progress: ["", "Progress"], more: ["", "More"], ranking: ["", "Rankings"],
     subjects: ["", "Subjects"], papers: ["", "Paper progress"], homework: ["", "Homework"], countdown: ["", "Countdown"], pulse: ["", "Pulse"],
-    preferences: ["", "Settings"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
+    preferences: ["", "Settings"], practicals: ["", "Practicals"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
   };
   const placed = [];
   function putIn(node, slot) {

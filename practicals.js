@@ -1,0 +1,510 @@
+/* ============================================================
+   Lumen Practicals: A/L practicals as smooth 3D labs.
+   This file: the Practicals page, the full-screen lab, and a small 3D engine on three.js
+   (loaded only when a lab opens). Each practical lives in its own file (px-physics.js, px-chem.js)
+   and registers itself with PX.register({...}).
+   ============================================================ */
+(function () {
+  "use strict";
+  const ver = (() => { try { return new URL(document.currentScript.src).searchParams.get("v") || ""; } catch (e) { return ""; } })();
+  const q = s => s ? "?v=" + s : "";
+  const $ = (s, el) => (el || document).querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* ---------- the practicals (more are added here as they are built) ---------- */
+  const LIST = [
+    {
+      id: "prism", file: "px-physics.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 18",
+      title: "අවධි කෝණ ක්‍රමයෙන් ප්‍රිස්මයක් තනා ඇති ද්‍රව්‍යයෙහි වර්තන අංකය සෙවීම",
+      en: "Refractive index of a prism by the critical angle method", mins: 12, c1: "#dbe9ff", c2: "#b9d3ff"
+    },
+    {
+      id: "mgrate", file: "px-chem.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 30",
+      title: "Mg සහ අම්ලය අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි අම්ල සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      en: "Effect of acid concentration on the rate of the Mg + HCl reaction", mins: 15, c1: "#dcf5ea", c2: "#b5e8d2"
+    }
+  ];
+  const defs = {};            // registered practicals (from their files)
+  const PX = window.PX = { ver, store, esc, register(d) { defs[d.id] = d; } };
+
+  const ART = {
+    prism: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxa1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f2ff"/><stop offset="1" stop-color="#bcd5ff"/></linearGradient><linearGradient id="pxa2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#d7e9ff" stop-opacity=".55"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxa1)"/><path d="M40 118 L280 118 L300 128 L20 128Z" fill="#fff" opacity=".7"/><path d="M160 26 L214 112 L106 112 Z" fill="url(#pxa2)" stroke="#6f9ad8" stroke-width="2" stroke-linejoin="round"/><path d="M128 76 L182 70 L176 112" fill="none" stroke="#ff4d6d" stroke-width="2.4" stroke-linecap="round"/><path d="M176 112 L198 132" stroke="#ff4d6d" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 4"/><circle cx="126" cy="76" r="5" fill="#e11d48"/><circle cx="204" cy="124" r="4.5" fill="#2563eb"/><circle cx="222" cy="136" r="4.5" fill="#16a34a"/></svg>',
+    mgrate: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbf2"/><stop offset="1" stop-color="#b3e6cf"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxb1)"/><rect x="146" y="4" width="10" height="44" fill="#64748b"/><rect x="128" y="34" width="46" height="8" rx="3" fill="#475569"/><path d="M142 14 h28 v84 h-28z" fill="#ffffff" fill-opacity=".55" stroke="#5aa58a" stroke-width="2"/><path d="M142 14 h28 v26 h-28z" fill="#ffffff" fill-opacity=".9"/><path d="M142 40 h28 v58 h-28z" fill="#bfe8ff" fill-opacity=".7"/><rect x="146" y="98" width="20" height="9" rx="2" fill="#7c2d12"/><rect x="154.5" y="96" width="3" height="30" fill="#94a3b8"/><rect x="153" y="72" width="6" height="22" fill="#cbd5e1"/><circle cx="152" cy="60" r="2.4" fill="#fff"/><circle cx="160" cy="52" r="1.8" fill="#fff"/><circle cx="156" cy="66" r="1.6" fill="#fff"/><line x1="140" y1="26" x2="172" y2="26" stroke="#0f172a" stroke-width="1.6"/><path d="M128 118 h56 v18 h-56z" fill="#ffffff" fill-opacity=".5" stroke="#5aa58a" stroke-width="2"/><path d="M130 126 h52 v9 h-52z" fill="#bfe8ff" fill-opacity=".7"/></svg>'
+  };
+
+  /* ============================================================
+     Practicals page
+     ============================================================ */
+  let filter = "all";
+  function renderHome() {
+    const root = $("#pxHome"); if (!root) return;
+    const res = store.get("px-results", {});
+    const cards = LIST.filter(p => filter === "all" || p.subject === filter).map(p => {
+      const rows = (res[p.id] || []).length;
+      return '<button type="button" class="px-card" data-open="' + p.id + '" style="--px-c1:' + p.c1 + '">' +
+        '<div class="px-art">' + (ART[p.id] || "") + '<span class="px-sub">' + p.subj + '</span><span class="px-3d">3D</span></div>' +
+        '<div class="px-cbody"><span class="px-no">' + p.no + '</span><b>' + esc(p.title) + '</b><span class="px-en">' + esc(p.en) + '</span>' +
+        '<div class="px-foot"><span>' + (rows ? '<span class="px-done">✓ පාඨාංක ' + rows + 'ක්</span>' : "මිනිත්තු " + p.mins + " පමණ") + '</span>' +
+        '<span class="px-go">' + (rows ? "නැවත විවෘත කරන්න" : "ආරම්භ කරන්න") + '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div></div></button>';
+    }).join("");
+    root.innerHTML =
+      '<div class="px-hero"><small>අ.පො.ස. (උසස් පෙළ) ප්‍රායෝගික</small><h2>Practicals</h2>' +
+      '<p>ජාතික අධ්‍යාපන ආයතනයේ ප්‍රායෝගික අත්පොතට අනුව සකස් කළ ත්‍රිමාණ (3D) පරීක්ෂණාගාරය. උපකරණ හසුරුවමින්, පාඨාංක ගනිමින් පියවරෙන් පියවර පරීක්ෂණය කරන්න.</p></div>' +
+      '<div class="px-filter" role="group" aria-label="විෂයය">' +
+      [["all", "සියල්ල"], ["physics", "භෞතික විද්‍යාව"], ["chemistry", "රසායන විද්‍යාව"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + "</button>").join("") + "</div>" +
+      '<div class="px-grid">' + cards + "</div>" +
+      '<p class="px-soon">තවත් ප්‍රායෝගික පරීක්ෂණ ඉක්මනින් එක් වේ.</p>';
+  }
+  document.addEventListener("click", e => {
+    const f = e.target.closest && e.target.closest("#pxHome [data-f]");
+    if (f) { filter = f.dataset.f; renderHome(); return; }
+    const o = e.target.closest && e.target.closest("#pxHome [data-open]");
+    if (o) open(o.dataset.open);
+  });
+
+  /* ============================================================
+     Loading three.js and a practical's file (once, on first use)
+     ============================================================ */
+  const loaded = {};
+  function script(src) {
+    if (!loaded[src]) loaded[src] = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src + q(ver); s.async = true;
+      s.onload = () => res(); s.onerror = () => { delete loaded[src]; rej(new Error("Could not load " + src)); };
+      document.head.appendChild(s);
+    });
+    return loaded[src];
+  }
+  const three = () => window.THREE ? Promise.resolve() : script("lib/three.min.js");
+
+  /* ============================================================
+     The lab overlay
+     ============================================================ */
+  let lab = null, cur = null, stage = null, sim = null, view = "lab", openToken = 0;
+  function buildLab() {
+    lab = document.createElement("div");
+    lab.className = "px-lab"; lab.hidden = true;
+    lab.setAttribute("role", "dialog"); lab.setAttribute("aria-modal", "true");
+    lab.innerHTML =
+      '<header class="px-top"><button type="button" class="px-x" aria-label="ආපසු"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+      '<div class="px-tt"><small id="pxSub"></small><b id="pxTitle"></b></div>' +
+      '<div class="px-seg" role="group"><button type="button" data-v="lab" aria-pressed="true">පරීක්ෂණය</button><button type="button" data-v="guide" aria-pressed="false">මාර්ගෝපදේශය</button></div></header>' +
+      '<div class="px-body"><div class="px-stage" id="pxStage"><div class="px-labels"></div>' +
+      '<div class="px-hud"><div class="px-views" id="pxViews"></div><div class="px-meter" id="pxMeter" hidden></div></div>' +
+      '<div class="px-watch" id="pxWatch" hidden></div><div class="px-hint off" id="pxHint"></div>' +
+      '<div class="px-load" id="pxLoad"><div><div class="px-spin"></div>ත්‍රිමාණ පරීක්ෂණාගාරය සූදානම් වෙමින්...</div></div></div>' +
+      '<aside class="px-side"><div class="px-pane" data-pane="lab" id="pxPane"></div><div class="px-pane" data-pane="guide" id="pxGuide" hidden></div></aside></div>';
+    document.body.appendChild(lab);
+    $(".px-x", lab).addEventListener("click", () => close());
+    lab.querySelector(".px-seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) setView(b.dataset.v); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && cur) close(); });
+  }
+  function setView(v) {
+    view = v;
+    lab.querySelectorAll(".px-seg [data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    $("#pxPane").hidden = v !== "lab"; $("#pxGuide").hidden = v !== "guide";
+    $(".px-side", lab).scrollTop = 0;
+  }
+
+  async function open(id) {
+    const meta = LIST.find(p => p.id === id); if (!meta) return;
+    if (!lab) buildLab();
+    const token = ++openToken;
+    cur = meta;
+    $("#pxSub").textContent = meta.subj + " · " + meta.no;
+    $("#pxTitle").textContent = meta.title;
+    $("#pxPane").innerHTML = ""; $("#pxGuide").innerHTML = ""; $("#pxViews").innerHTML = "";
+    $("#pxMeter").hidden = true; $("#pxWatch").hidden = true; $("#pxHint").className = "px-hint off";
+    const load = $("#pxLoad"); load.classList.remove("off");
+    load.innerHTML = '<div><div class="px-spin"></div>ත්‍රිමාණ පරීක්ෂණාගාරය සූදානම් වෙමින්...</div>';
+    setView("lab");
+    lab.hidden = false;
+    document.documentElement.classList.add("px-open");
+    requestAnimationFrame(() => requestAnimationFrame(() => lab.classList.add("on")));
+    if (!window.MorrowNative) { try { history.pushState({ px: id }, ""); } catch (e) {} }
+    try {
+      await Promise.all([three(), script(meta.file)]);
+      if (token !== openToken) return;
+      const def = defs[id];
+      $("#pxGuide").innerHTML = '<div class="px-guide">' + def.guide() + "</div>";
+      if (def.afterGuide) def.afterGuide($("#pxGuide"));
+      await new Promise(r => setTimeout(r, 60));             // let the slide-in finish before heavy work
+      if (token !== openToken) return;
+      stage = new Stage($("#pxStage"));
+      sim = def.build(makeCtx(def));
+      load.classList.add("off");
+    } catch (err) {
+      console.error(err);
+      if (token !== openToken) return;
+      load.classList.remove("off");
+      const noGL = /WebGL/i.test(String(err && err.message));
+      load.innerHTML = '<div>' + (noGL ? "මෙම උපාංගයේ ත්‍රිමාණ (WebGL) සහාය නොමැත." : "පරීක්ෂණාගාරය පූරණය කළ නොහැකි විය. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න.") +
+        '<br><button type="button" class="px-btn sm" style="margin-top:10px" id="pxRetry">' + (noGL ? "මාර්ගෝපදේශය කියවන්න" : "නැවත උත්සාහ කරන්න") + "</button></div>";
+      $("#pxRetry").onclick = () => noGL ? setView("guide") : open(id);
+    }
+  }
+
+  function close(fromHistory) {
+    if (!cur) return;
+    openToken++;
+    cur = null;
+    try { sim && sim.dispose && sim.dispose(); } catch (e) {}
+    sim = null;
+    if (stage) { stage.dispose(); stage = null; }
+    lab.classList.remove("on");
+    document.documentElement.classList.remove("px-open");
+    setTimeout(() => { if (!cur) { lab.hidden = true; $("#pxPane").innerHTML = ""; } }, 320);
+    renderHome();
+    if (!fromHistory && !window.MorrowNative && history.state && history.state.px) { try { history.back(); } catch (e) {} }
+  }
+  addEventListener("popstate", () => { if (cur) close(true); });
+  /** Android back button (native-bridge.js asks first). */
+  PX.back = () => { if (!cur) return false; if (view === "guide") { setView("lab"); return true; } close(); return true; };
+  PX.isOpen = () => !!cur;
+  PX.stage = () => stage;
+
+  /* ---------- what a practical gets to work with ---------- */
+  function makeCtx(def) {
+    const pane = $("#pxPane"), meter = $("#pxMeter"), watch = $("#pxWatch"), hint = $("#pxHint"), views = $("#pxViews");
+    let hintT = 0;
+    const ctx = {
+      THREE: window.THREE, stage, pane, def,
+      dark: () => document.documentElement.dataset.theme === "dark",
+      toast: (m, ms) => (window.Lumen && window.Lumen.toast ? window.Lumen.toast(m, ms) : null),
+      results: {
+        all() { return store.get("px-results", {})[def.id] || []; },
+        add(row) { const r = store.get("px-results", {}); (r[def.id] = r[def.id] || []).push(row); store.set("px-results", r); return r[def.id]; },
+        clear() { const r = store.get("px-results", {}); delete r[def.id]; store.set("px-results", r); }
+      },
+      meter(html) { meter.hidden = !html; if (html) meter.innerHTML = html; },
+      watch(html) { watch.hidden = !html; if (html) watch.innerHTML = html; },
+      hint(text, ms) {
+        clearTimeout(hintT);
+        if (!text) { hint.classList.add("off"); return; }
+        hint.textContent = text; hint.classList.remove("off");
+        if (ms !== 0) hintT = setTimeout(() => hint.classList.add("off"), ms || 3500);
+      },
+      /** View buttons over the 3D scene: [[key, label]], onPick(key). */
+      views(list, active, onPick) {
+        views.innerHTML = list.map(v => '<button type="button" data-k="' + v[0] + '" aria-pressed="' + (v[0] === active) + '"' + (v[2] ? " disabled" : "") + ">" + v[1] + "</button>").join("");
+        views.onclick = e => { const b = e.target.closest("[data-k]"); if (!b || b.disabled) return; ctx.setViewBtn(b.dataset.k); onPick(b.dataset.k); };
+      },
+      setViewBtn(k) { views.querySelectorAll("[data-k]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === k))); },
+      enableView(k, on) { const b = views.querySelector('[data-k="' + k + '"]'); if (b) b.disabled = !on; },
+      scrollPane() { const s = $(".px-side", lab); if (s && s.scrollTop > 0) s.scrollTo({ top: 0, behavior: "smooth" }); }
+    };
+    return ctx;
+  }
+
+  /* ============================================================
+     Stage: renderer, camera, orbit controls, labels and an on-demand render loop
+     (draws only while something moves, so phones stay cool and smooth)
+     ============================================================ */
+  function Stage(host) {
+    const T = window.THREE;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let renderer;
+    try { renderer = new T.WebGLRenderer({ antialias: dpr < 2, alpha: true, powerPreference: "high-performance" }); }
+    catch (e) { throw new Error("WebGL unavailable"); }
+    if (!renderer.getContext()) throw new Error("WebGL unavailable");
+    renderer.setPixelRatio(dpr);
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.localClippingEnabled = true;
+    renderer.setClearColor(0x000000, 0);
+    host.insertBefore(renderer.domElement, host.firstChild);
+    const canvas = renderer.domElement;
+    canvas.setAttribute("aria-label", "ත්‍රිමාණ පරීක්ෂණාගාරය");
+
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(38, 1, 0.1, 600);
+    // soft studio light: an environment map for reflections, plus a key light
+    const pmrem = new T.PMREMGenerator(renderer);
+    const env = new T.Scene();
+    const room = new T.Mesh(new T.BoxGeometry(60, 30, 60), new T.MeshBasicMaterial({ color: 0x8a909c, side: T.BackSide }));
+    room.position.y = 10; env.add(room);
+    [[0, 24, 0, 30, 1, 30, 4.2], [-28, 10, 0, 1, 14, 30, 2.4], [28, 12, 10, 1, 10, 18, 1.6], [0, 8, -28, 26, 10, 1, 1.4]].forEach(p => {
+      const m = new T.Mesh(new T.BoxGeometry(p[3], p[4], p[5]), new T.MeshBasicMaterial({ color: new T.Color(1, 1, 1).multiplyScalar(p[6]) }));
+      m.position.set(p[0], p[1], p[2]); env.add(m);
+    });
+    const envTex = pmrem.fromScene(env, 0.04).texture;
+    scene.environment = envTex;
+    env.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    pmrem.dispose();
+    const key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(-14, 30, 18); scene.add(key);
+    scene.add(new T.HemisphereLight(0xffffff, 0x8a8f99, 0.55));
+
+    const labelsEl = host.querySelector(".px-labels");
+    const labels = [];
+    const tickers = new Set();
+    let needs = true, raf = 0, last = 0, alive = true, W = 1, H = 1;
+
+    // ---- orbit (one finger turns, two fingers zoom and pan, wheel zooms) ----
+    const orbit = {
+      enabled: true, target: new T.Vector3(), theta: 0.6, phi: 0.95, dist: 40,
+      minDist: 8, maxDist: 120, minPhi: 0.12, maxPhi: 1.45, panLimit: 30,
+      apply() {
+        this.phi = Math.min(this.maxPhi, Math.max(this.minPhi, this.phi));
+        this.dist = Math.min(this.maxDist, Math.max(this.minDist, this.dist));
+        const s = Math.sin(this.phi);
+        camera.position.set(this.target.x + this.dist * s * Math.sin(this.theta), this.target.y + this.dist * Math.cos(this.phi), this.target.z + this.dist * s * Math.cos(this.theta));
+        camera.up.set(0, 1, 0);
+        camera.lookAt(this.target);
+      }
+    };
+
+    const st = {
+      THREE: T, renderer, scene, camera, orbit, canvas, host,
+      onTap: null,          // (ndc, event) => void
+      onGrab: null,         // (ndc) => {move(ndc), up()} | null : lets a practical drag an object
+      invalidate() { needs = true; schedule(); },
+      tick(fn) { tickers.add(fn); schedule(); return () => tickers.delete(fn); },
+      /** Animate a value 0..1 over ms with easing; step(k) each frame; resolves at the end. */
+      tween(ms, step, ease) {
+        ease = ease || (k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+        return new Promise(res => {
+          let t = 0;
+          const fn = dt => { t += dt; const k = Math.min(1, t / ms); step(ease(k)); if (k >= 1) { tickers.delete(fn); res(); } };
+          tickers.add(fn); schedule();
+        });
+      },
+      /** Glide the orbit camera to a view. */
+      fly(to, ms) {
+        const o = orbit, from = { theta: o.theta, phi: o.phi, dist: o.dist, t: o.target.clone() };
+        let dTheta = (to.theta == null ? o.theta : to.theta) - from.theta;
+        dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
+        const tt = to.target ? new T.Vector3().copy(to.target) : from.t.clone();
+        return st.tween(ms == null ? 900 : ms, k => {
+          o.theta = from.theta + dTheta * k;
+          o.phi = from.phi + ((to.phi == null ? from.phi : to.phi) - from.phi) * k;
+          o.dist = from.dist + ((to.dist == null ? from.dist : to.dist) - from.dist) * k;
+          o.target.lerpVectors(from.t, tt, k);
+          if (o.enabled) o.apply();
+        });
+      },
+      label(text, pos, cls) {
+        const el = document.createElement("div");
+        el.className = "px-lbl" + (cls ? " " + cls : ""); el.innerHTML = text;
+        labelsEl.appendChild(el);
+        const l = { el, pos: pos.clone ? pos.clone() : new T.Vector3(pos[0], pos[1], pos[2]), show: true };
+        l.set = (p) => { l.pos.copy(p); st.invalidate(); return l; };
+        l.text = t => { el.innerHTML = t; return l; };
+        l.visible = v => { l.show = v; el.hidden = !v; st.invalidate(); return l; };
+        l.remove = () => { el.remove(); const i = labels.indexOf(l); if (i >= 0) labels.splice(i, 1); };
+        labels.push(l); st.invalidate();
+        return l;
+      },
+      clearLabels() { labels.splice(0).forEach(l => l.el.remove()); },
+      /** Narrow or widen the lens (1 = normal), e.g. for a close eye-level view. */
+      setZoom(z) { st.zoom = z; resize(); },
+      ndc(e) { const r = canvas.getBoundingClientRect(); return new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); },
+      ray(ndc) { const rc = new T.Raycaster(); rc.setFromCamera(ndc, camera); return rc; },
+      /** Where a screen point hits the horizontal plane y = h. */
+      onPlane(ndc, h) { const r = st.ray(ndc).ray; const t = (h - r.origin.y) / r.direction.y; return t > 0 ? r.origin.clone().addScaledVector(r.direction, t) : null; },
+      dispose
+    };
+
+    function schedule() { if (!raf && alive && !document.hidden) raf = requestAnimationFrame(frame); }
+    function frame(now) {
+      raf = 0;
+      const dt = last ? Math.min(64, now - last) : 16; last = now;
+      tickers.forEach(f => { try { f(dt); } catch (e) { console.error(e); tickers.delete(f); } });
+      renderer.render(scene, camera);
+      placeLabels();
+      needs = false;
+      if (tickers.size) schedule(); else last = 0;
+    }
+    const v3 = new T.Vector3();
+    function placeLabels() {
+      for (const l of labels) {
+        if (!l.show) continue;
+        v3.copy(l.pos).project(camera);
+        const off = v3.z > 1 || v3.x < -1.2 || v3.x > 1.2 || v3.y < -1.2 || v3.y > 1.2;
+        l.el.style.opacity = off ? "0" : "";
+        if (!off) l.el.style.transform = "translate(" + ((v3.x + 1) / 2 * W).toFixed(1) + "px," + ((1 - v3.y) / 2 * H).toFixed(1) + "px) translate(-50%,-50%)";
+      }
+    }
+    function resize() {
+      const r = host.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H;
+      // keep the subject framed on tall phone screens and wide desktops alike
+      camera.fov = (W / H < 0.9 ? 48 : W / H > 1.6 ? 34 : 40) * (st.zoom || 1);
+      camera.updateProjectionMatrix();
+      st.invalidate();
+    }
+    const ro = new ResizeObserver(resize); ro.observe(host);
+    const vis = () => { if (!document.hidden) { last = 0; st.invalidate(); } };
+    document.addEventListener("visibilitychange", vis);
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); });
+    canvas.addEventListener("webglcontextrestored", () => st.invalidate());
+
+    // ---- pointer input ----
+    const pts = new Map();
+    let grab = null, downAt = null, moved = 0, pinch = null, lastTap = 0;
+    canvas.addEventListener("pointerdown", e => {
+      canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 1) {
+        downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0;
+        grab = st.onGrab ? st.onGrab(st.ndc(e), e) : null;
+      } else if (pts.size === 2) {
+        if (grab) { grab.up && grab.up(); grab = null; }
+        const [a, b] = [...pts.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+      }
+    });
+    canvas.addEventListener("pointermove", e => {
+      const p = pts.get(e.pointerId); if (!p) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      p.x = e.clientX; p.y = e.clientY;
+      if (downAt) moved = Math.max(moved, Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y));
+      if (grab) { grab.move(st.ndc(e), e); st.invalidate(); return; }
+      if (!orbit.enabled) return;
+      if (pts.size === 1) {
+        orbit.theta -= dx * 0.0065; orbit.phi -= dy * 0.0055; orbit.apply(); st.invalidate();
+      } else if (pts.size === 2 && pinch) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+        if (pinch.d > 0) orbit.dist *= pinch.d / Math.max(1, d);
+        panBy(cx - pinch.cx, cy - pinch.cy);
+        pinch = { d, cx, cy }; orbit.apply(); st.invalidate();
+      }
+    });
+    const up = e => {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (grab && pts.size === 0) { grab.up && grab.up(); grab = null; downAt = null; st.invalidate(); return; }
+      if (pts.size === 0 && downAt && moved < 8 && performance.now() - downAt.t < 450 && e.type === "pointerup") {
+        const now = performance.now();
+        if (st.onTap) st.onTap(st.ndc(e), e, now - lastTap < 320);
+        lastTap = now;
+      }
+      if (pts.size < 2) pinch = null;
+      if (pts.size === 0) downAt = null;
+    };
+    canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("wheel", e => { if (!orbit.enabled) return; e.preventDefault(); orbit.dist *= Math.exp(e.deltaY * 0.0012); orbit.apply(); st.invalidate(); }, { passive: false });
+    canvas.addEventListener("contextmenu", e => e.preventDefault());
+    function panBy(dx, dy) {
+      const s = orbit.dist * 0.0016;
+      const right = new T.Vector3().setFromMatrixColumn(camera.matrix, 0);
+      const fwd = new T.Vector3().subVectors(orbit.target, camera.position).setY(0).normalize();
+      orbit.target.addScaledVector(right, -dx * s).addScaledVector(fwd, dy * s);
+      const L = orbit.panLimit, c = st.panCenter || new T.Vector3();
+      orbit.target.x = Math.min(c.x + L, Math.max(c.x - L, orbit.target.x));
+      orbit.target.z = Math.min(c.z + L, Math.max(c.z - L, orbit.target.z));
+    }
+
+    function dispose() {
+      alive = false;
+      if (raf) cancelAnimationFrame(raf); raf = 0;
+      tickers.clear();
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", vis);
+      st.clearLabels();
+      scene.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach(mm => { for (const k in mm) { const v = mm[k]; if (v && v.isTexture) v.dispose(); } mm.dispose(); });
+      });
+      envTex.dispose();
+      renderer.dispose();
+      try { renderer.forceContextLoss(); } catch (e) {}
+      canvas.remove();
+    }
+
+    orbit.apply();
+    resize();
+    return st;
+  }
+
+  /* ============================================================
+     Shared 3D helpers for the practicals
+     ============================================================ */
+  PX.kit = function (T) {
+    const canvasTex = (w, h, draw) => {
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      draw(c.getContext("2d"), w, h);
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+      return t;
+    };
+    return {
+      canvasTex,
+      /** A soft round shadow under an object (cheap, no shadow maps). */
+      shadow(w, d, strength) {
+        const tex = canvasTex(128, 128, (g, W) => {
+          const r = g.createRadialGradient(W / 2, W / 2, 0, W / 2, W / 2, W / 2);
+          r.addColorStop(0, "rgba(0,0,0," + (strength || .35) + ")"); r.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = r; g.fillRect(0, 0, W, W);
+        });
+        const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.renderOrder = 1;
+        return m;
+      },
+      /** A flat pencil/ink line on the paper (thin ribbon, crisp on every screen). */
+      ink(a, b, opt) {
+        opt = opt || {};
+        const w = opt.w || 0.045, y = opt.y || 0.02;
+        const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
+        const g = new T.Group();
+        const mat = new T.MeshBasicMaterial({ color: opt.color || 0x2b2f38, transparent: true, opacity: opt.opacity == null ? .9 : opt.opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+        const dash = opt.dash || 0, gap = opt.gap || dash * .7;
+        const segs = [];
+        if (!dash) segs.push([0, len]);
+        else for (let s = 0; s < len; s += dash + gap) segs.push([s, Math.min(len, s + dash)]);
+        for (const [s0, s1] of segs) {
+          const m = new T.Mesh(new T.PlaneGeometry(1, w), mat);
+          m.rotation.x = -Math.PI / 2;
+          m.userData = { s0, s1 };
+          g.add(m);
+        }
+        g.position.set(a.x, y, a.z);
+        g.rotation.y = -Math.atan2(dz, dx);
+        g.renderOrder = 3;
+        g.userData.len = len;
+        /** Draw it to a fraction k (0..1) of its length, for the pencil animation. */
+        g.userData.progress = k => {
+          const L = len * k;
+          g.children.forEach(m => {
+            const { s0, s1 } = m.userData;
+            const e = Math.min(s1, L);
+            m.visible = e > s0;
+            if (m.visible) { m.scale.x = Math.max(1e-4, e - s0); m.position.x = (s0 + e) / 2; }
+          });
+        };
+        g.userData.progress(1);
+        return g;
+      },
+      dispose(o) {
+        o.traverse(n => { if (n.geometry) n.geometry.dispose(); const m = n.material; if (m) (Array.isArray(m) ? m : [m]).forEach(mm => { if (mm.map) mm.map.dispose(); mm.dispose(); }); });
+        if (o.parent) o.parent.remove(o);
+      }
+    };
+  };
+
+  /* ---------- small UI helpers the practicals share ---------- */
+  PX.ui = {
+    step(n, total, title, body, extra) {
+      return '<div class="px-step"><div class="px-prog"><i style="width:' + Math.round(n / total * 100) + '%"></i></div>' +
+        '<div class="px-step-h"><span class="px-step-n">' + n + "</span><b>" + title + "</b><small>" + n + " / " + total + "</small></div>" +
+        (body ? "<p>" + body + "</p>" : "") + (extra || "") + "</div>";
+    },
+    fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d) : "—"; }
+  };
+
+  /* ============================================================
+     Hooks into the page
+     ============================================================ */
+  function boot() {
+    renderHome();
+    // render the cards whenever the Practicals tab is shown
+    new MutationObserver(() => { if (document.documentElement.dataset.tab === "practicals") renderHome(); else if (cur) close(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-tab"] });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
