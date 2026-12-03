@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.0.0",
-    "versionCode":  20000,
-    "file":  "apk/Lumen-2.0.0.apk",
-    "size":  2205372,
-    "sha256":  "074ebc6efbcceb7d9eb678764c0ce9d2de26c313ae1182bf0aa051f134688d75",
-    "date":  "2026-12-02",
-    "notes":  "A calmer design, daily quizzes, streak pauses and instant notifications."
+    "versionName":  "2.3.2",
+    "versionCode":  20302,
+    "file":  "apk/Lumen-2.3.2.apk",
+    "size":  2419443,
+    "sha256":  "bc70261752fff2727ed988e766a84f20b748b98118c2a878efa15ed52a7ee0ce",
+    "date":  "2026-12-03",
+    "notes":  "New: Practicals - A/L physics and chemistry practicals in a 3D lab. Countdown on the timer. Lumen now updates itself."
 }
