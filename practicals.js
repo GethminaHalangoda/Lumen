@@ -23,15 +23,39 @@
       en: "Refractive index of a prism by the critical angle method", mins: 12, c1: "#dbe9ff", c2: "#b9d3ff"
     },
     {
+      id: "spec19", file: "px-spectro.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 19",
+      title: "වර්ණාවලිමානය සීරුමාරු කිරීම සහ එය භාවිතයෙන් ප්‍රිස්මයක වර්තක කෝණය සෙවීම",
+      en: "Adjusting a spectrometer and finding the refracting angle of a prism", mins: 15, c1: "#e4e1ff", c2: "#c9c2ff"
+    },
+    {
+      id: "spec20", file: "px-spectro.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 20",
+      title: "වර්ණාවලිමානය භාවිතයෙන් ප්‍රිස්මයක අවම අපගමන කෝණය සහ ප්‍රිස්මය තනා ඇති ද්‍රව්‍යයේ වර්තන අංකය සෙවීම",
+      en: "Minimum deviation and refractive index with the spectrometer", mins: 12, c1: "#fff1d6", c2: "#ffd99a"
+    },
+    {
       id: "mgrate", file: "px-chem.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 30",
       title: "Mg සහ අම්ලය අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි අම්ල සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Effect of acid concentration on the rate of the Mg + HCl reaction", mins: 15, c1: "#dcf5ea", c2: "#b5e8d2"
+    },
+    {
+      id: "thio31", file: "px-chem2.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 31",
+      title: "Na₂S₂O₃ සහ HNO₃ අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      en: "Effect of concentration on the rate of the Na₂S₂O₃ + HNO₃ reaction", mins: 15, c1: "#fff6d8", c2: "#f6e3a0"
+    },
+    {
+      id: "clock32", file: "px-chem2.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 32",
+      title: "Fe³⁺ සහ I⁻ අතර ප්‍රතික්‍රියාවේ Fe³⁺ සම්බන්ධයෙන් ප්‍රතික්‍රියා පෙළ පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      en: "Order of the Fe³⁺ + I⁻ reaction (iodine clock)", mins: 15, c1: "#e2e6ff", c2: "#b9c3ff"
     }
   ];
   const defs = {};            // registered practicals (from their files)
   const PX = window.PX = { ver, store, esc, register(d) { defs[d.id] = d; } };
 
   const ART = {
+    spec19: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efedff"/><stop offset="1" stop-color="#c7bfff"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxc1)"/><ellipse cx="160" cy="102" rx="78" ry="22" fill="#2b2f38"/><ellipse cx="160" cy="96" rx="70" ry="18" fill="#d8d2c2"/><ellipse cx="160" cy="88" rx="26" ry="8" fill="#3a3f49"/><polygon points="150,82 172,72 172,90" fill="#e3f2ff" stroke="#6f96c9" stroke-width="1.5"/><rect x="40" y="76" width="90" height="12" rx="6" fill="#1d2027"/><rect x="186" y="56" width="90" height="12" rx="6" fill="#1d2027" transform="rotate(-24 186 62)"/><line x1="44" y1="82" x2="160" y2="80" stroke="#ffd166" stroke-width="2"/><line x1="160" y1="80" x2="268" y2="34" stroke="#ffd166" stroke-width="2"/><circle cx="30" cy="82" r="7" fill="#ffe7a1"/></svg>',
+    spec20: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e3"/><stop offset="1" stop-color="#ffd38a"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxc2)"/><ellipse cx="160" cy="104" rx="78" ry="22" fill="#2b2f38"/><ellipse cx="160" cy="98" rx="70" ry="18" fill="#d8d2c2"/><polygon points="160,58 140,96 182,96" fill="#e3f2ff" fill-opacity=".85" stroke="#6f96c9" stroke-width="1.5"/><line x1="30" y1="74" x2="150" y2="78" stroke="#ff9f1c" stroke-width="2.4"/><polyline points="150,78 170,80 290,118" fill="none" stroke="#ff9f1c" stroke-width="2.4"/><line x1="170" y1="80" x2="290" y2="80" stroke="#555" stroke-dasharray="4 4"/><path d="M246 80 A 76 76 0 0 1 242 103" fill="none" stroke="#333" stroke-width="1.5"/><circle cx="24" cy="74" r="8" fill="#ffc23a"/></svg>',
+    thio31: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxc3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3df98"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxc3)"/><rect x="96" y="96" width="128" height="30" fill="#fff" transform="skewX(-20)"/><path d="M132 102 L170 120 M170 102 L132 120" stroke="#111" stroke-width="5" opacity=".35"/><path d="M128 30 h64 v72 a6 6 0 0 1 -6 6 h-52 a6 6 0 0 1 -6 -6z" fill="#fff" fill-opacity=".45" stroke="#c9b26a" stroke-width="2"/><path d="M130 58 h60 v44 a4 4 0 0 1 -4 4 h-52 a4 4 0 0 1 -4 -4z" fill="#f2e7b3" fill-opacity=".92"/></svg>',
+    clock32: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxc4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0ff"/><stop offset="1" stop-color="#b9c2ff"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxc4)"/><path d="M84 40 h52 v66 a6 6 0 0 1 -6 6 h-40 a6 6 0 0 1 -6 -6z" fill="#fff" fill-opacity=".45" stroke="#8a93c9" stroke-width="2"/><path d="M86 70 h48 v36 a4 4 0 0 1 -4 4 h-40 a4 4 0 0 1 -4 -4z" fill="#f4e6a4" fill-opacity=".85"/><path d="M184 40 h52 v66 a6 6 0 0 1 -6 6 h-40 a6 6 0 0 1 -6 -6z" fill="#fff" fill-opacity=".45" stroke="#8a93c9" stroke-width="2"/><path d="M186 64 h48 v42 a4 4 0 0 1 -4 4 h-40 a4 4 0 0 1 -4 -4z" fill="#1d2b78" fill-opacity=".92"/><path d="M146 76 l22 0 m-8 -7 l8 7 -8 7" stroke="#334" stroke-width="3" fill="none"/></svg>',
     prism: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxa1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9f2ff"/><stop offset="1" stop-color="#bcd5ff"/></linearGradient><linearGradient id="pxa2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="1" stop-color="#d7e9ff" stop-opacity=".55"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxa1)"/><path d="M40 118 L280 118 L300 128 L20 128Z" fill="#fff" opacity=".7"/><path d="M160 26 L214 112 L106 112 Z" fill="url(#pxa2)" stroke="#6f9ad8" stroke-width="2" stroke-linejoin="round"/><path d="M128 76 L182 70 L176 112" fill="none" stroke="#ff4d6d" stroke-width="2.4" stroke-linecap="round"/><path d="M176 112 L198 132" stroke="#ff4d6d" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 4"/><circle cx="126" cy="76" r="5" fill="#e11d48"/><circle cx="204" cy="124" r="4.5" fill="#2563eb"/><circle cx="222" cy="136" r="4.5" fill="#16a34a"/></svg>',
     mgrate: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxb1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbf2"/><stop offset="1" stop-color="#b3e6cf"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxb1)"/><rect x="146" y="4" width="10" height="44" fill="#64748b"/><rect x="128" y="34" width="46" height="8" rx="3" fill="#475569"/><path d="M142 14 h28 v84 h-28z" fill="#ffffff" fill-opacity=".55" stroke="#5aa58a" stroke-width="2"/><path d="M142 14 h28 v26 h-28z" fill="#ffffff" fill-opacity=".9"/><path d="M142 40 h28 v58 h-28z" fill="#bfe8ff" fill-opacity=".7"/><rect x="146" y="98" width="20" height="9" rx="2" fill="#7c2d12"/><rect x="154.5" y="96" width="3" height="30" fill="#94a3b8"/><rect x="153" y="72" width="6" height="22" fill="#cbd5e1"/><circle cx="152" cy="60" r="2.4" fill="#fff"/><circle cx="160" cy="52" r="1.8" fill="#fff"/><circle cx="156" cy="66" r="1.6" fill="#fff"/><line x1="140" y1="26" x2="172" y2="26" stroke="#0f172a" stroke-width="1.6"/><path d="M128 118 h56 v18 h-56z" fill="#ffffff" fill-opacity=".5" stroke="#5aa58a" stroke-width="2"/><path d="M130 126 h52 v9 h-52z" fill="#bfe8ff" fill-opacity=".7"/></svg>'
   };
