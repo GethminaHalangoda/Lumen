@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.3.2",
-    "versionCode":  20302,
-    "file":  "apk/Lumen-2.3.2.apk",
-    "size":  2419443,
-    "sha256":  "bc70261752fff2727ed988e766a84f20b748b98118c2a878efa15ed52a7ee0ce",
-    "date":  "2026-12-03",
-    "notes":  "New: Practicals - A/L physics and chemistry practicals in a 3D lab. Countdown on the timer. Lumen now updates itself."
+    "versionName":  "2.3.3",
+    "versionCode":  20303,
+    "file":  "apk/Lumen-2.3.3.apk",
+    "size":  2419391,
+    "sha256":  "f27a1837633cd78e83a736ea74c21b3cd36cb3be81ec1f9306bee137762c3ccf",
+    "date":  "2026-12-04",
+    "notes":  "The study timer now uses Android Live Updates (status bar chip and lock screen where the phone allows it)."
 }
