@@ -594,13 +594,62 @@
 
   const savedTimer = store.get("focus-timer", null);   // read before anything can overwrite it
   const timeEl = $("#time");
+  /* Liquid digits: a digit that changes melts into the next one. Each digit has its own small SVG filter
+     (blur + alpha threshold) whose strength rises and falls smoothly, so digits start and end crisp. */
+  const morphOK = () => !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches && !!Element.prototype.animate;
+  let gooDefs = null;
+  function gooFilter(box) {
+    if (box._goo) return box._goo;
+    const NS = "http://www.w3.org/2000/svg";
+    if (!gooDefs) { const svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true"); svg.style.position = "absolute"; gooDefs = document.createElementNS(NS, "defs"); svg.appendChild(gooDefs); document.body.appendChild(svg); }
+    const f = document.createElementNS(NS, "filter"); f.id = "goo" + Math.random().toString(36).slice(2, 8);
+    f.setAttribute("x", "-30%"); f.setAttribute("y", "-30%"); f.setAttribute("width", "160%"); f.setAttribute("height", "160%"); f.setAttribute("color-interpolation-filters", "sRGB");
+    const blur = document.createElementNS(NS, "feGaussianBlur"), cm = document.createElementNS(NS, "feColorMatrix"); cm.setAttribute("type", "matrix");
+    f.append(blur, cm); gooDefs.appendChild(f);
+    return (box._goo = { id: f.id, blur, cm });
+  }
+  function morphDigit(box, ch, dir) {
+    [...box.querySelectorAll("i.old")].forEach(o => o.remove());          // a change still running: settle it first
+    cancelAnimationFrame(box._raf);
+    const cur = box.firstElementChild;
+    if (!cur) { box.innerHTML = "<i>" + ch + "</i>"; return; }
+    cur.getAnimations().forEach(a => a.finish());
+    if (!morphOK()) { cur.textContent = ch; box.style.filter = ""; return; }
+    const old = cur.cloneNode(true); old.className = "old"; box.appendChild(old);
+    cur.textContent = ch;
+    const D = 850, sm = "cubic-bezier(.45,0,.55,1)", g = gooFilter(box), px = parseFloat(getComputedStyle(box).fontSize) / 57.6;
+    const set = k => {
+      g.blur.setAttribute("stdDeviation", (3.6 * px * k).toFixed(3));
+      g.cm.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 " + (1 + 13 * k).toFixed(3) + " " + (-5.6 * k).toFixed(3));
+    };
+    set(0); box.style.filter = "url(#" + g.id + ")";
+    // the new digit flows in first, then the old one drains away: there is always a full shape, never a gap
+    cur.animate([{ opacity: 0, transform: `translateY(${dir * 3}%)` }, { opacity: 0, offset: .1, easing: sm }, { opacity: 1, transform: "none", offset: .55 }, { opacity: 1, transform: "none" }], { duration: D });
+    old.animate([{ opacity: 1, transform: "none" }, { opacity: 1, offset: .45, easing: sm }, { opacity: 0, transform: `translateY(${-dir * 3}%)`, offset: .9 }, { opacity: 0, transform: `translateY(${-dir * 3}%)` }], { duration: D, fill: "forwards" });
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / D);
+      set(Math.pow(Math.max(0, Math.sin(Math.PI * t)), .8));
+      if (t < 1) box._raf = requestAnimationFrame(step);
+      else { set(0); box.style.filter = ""; old.remove(); }
+    };
+    box._raf = requestAnimationFrame(step);
+  }
   function setTime(str) {
     if (timeEl.children.length !== str.length) {
       timeEl.textContent = "";
       for (const ch of str) { const s = document.createElement("span"); s.className = ch === ":" ? "colon" : "d"; timeEl.appendChild(s); }
     }
     timeEl.classList.toggle("long", str.length > 5);
-    Array.from(str).forEach((ch, i) => { timeEl.children[i].textContent = ch; });
+    let dir = 1;                                                            // stopwatch counts up, Pomodoro down
+    try { if (timer.mode !== "stopwatch") dir = -1; } catch (e) { /* timer not set up yet */ }
+    Array.from(str).forEach((ch, i) => {
+      const box = timeEl.children[i];
+      if (box.className === "colon") { if (box.textContent !== ch) box.textContent = ch; return; }
+      const cur = box.firstElementChild;
+      if ((cur ? cur.textContent : box.textContent) === ch && cur) return;
+      morphDigit(box, ch, dir);
+    });
   }
 
   const timer = {

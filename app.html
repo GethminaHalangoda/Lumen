@@ -263,7 +263,9 @@ main { width: 100%; max-width: 900px; margin: 0 auto; padding: 28px clamp(20px, 
 
 .readout { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; pointer-events: none; }
 .time { display: flex; justify-content: center; font-size: clamp(3rem, 12vw, 4.6rem); font-weight: 600; letter-spacing: -.02em; line-height: 1; }
-.time .d { display: inline-block; width: .62em; text-align: center; }
+.time .d { display: inline-block; width: .62em; text-align: center; position: relative; }
+.time .d > i { display: block; font-style: normal; }
+.time .d > i.old { position: absolute; left: 0; right: 0; top: 0; }
 .time .colon { display: inline-block; width: .3em; text-align: center; transform: translateY(-.06em); }
 .status { font-size: .95rem; color: var(--muted); }
 
@@ -1163,7 +1165,7 @@ html.auth-wait #authBtn .avatar{animation:aw 1.2s ease-in-out infinite}
   .subj-row input.field:focus{border-bottom:1px solid var(--line-strong)!important;border-radius:0}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=2.5.1">
+<link rel="stylesheet" href="practicals.css?v=2.5.2">
 </head>
 <body>
 <div class="app">
@@ -1691,9 +1693,9 @@ html.auth-wait #authBtn .avatar{animation:aw 1.2s ease-in-out infinite}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=2.5.1"></script>
-<script src="app.js?v=2.5.1"></script>
-<script src="practicals.js?v=2.5.1"></script>
+<script src="firebase-config.js?v=2.5.2"></script>
+<script src="app.js?v=2.5.2"></script>
+<script src="practicals.js?v=2.5.2"></script>
 <script>
 (function(){
   var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");
