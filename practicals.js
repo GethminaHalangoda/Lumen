@@ -97,14 +97,37 @@
       '<div class="px-hud"><div class="px-views" id="pxViews"></div><div class="px-meter" id="pxMeter" hidden></div></div>' +
       '<div class="px-watch" id="pxWatch" hidden></div><div class="px-hint off" id="pxHint"></div>' +
       '<div class="px-load" id="pxLoad"><div><div class="px-spin"></div>ත්‍රිමාණ පරීක්ෂණාගාරය සූදානම් වෙමින්...</div></div></div>' +
+      '<button type="button" class="px-grip" id="pxGrip" aria-expanded="true"><i></i><span>ත්‍රිමාණ දසුන සඟවන්න</span></button>' +
       '<aside class="px-side"><div class="px-pane" data-pane="lab" id="pxPane"></div><div class="px-pane" data-pane="guide" id="pxGuide" hidden></div></aside></div>';
     document.body.appendChild(lab);
     $(".px-x", lab).addEventListener("click", () => close());
     lab.querySelector(".px-seg").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) setView(b.dataset.v); });
+    // the handle under the 3D view: tap, or swipe up / down, to hide or show it (phones)
+    const grip = $("#pxGrip", lab);
+    let gy = null, moved = false;
+    grip.addEventListener("pointerdown", e => { gy = e.clientY; moved = false; grip.setPointerCapture && grip.setPointerCapture(e.pointerId); });
+    grip.addEventListener("pointermove", e => {
+      if (gy == null) return;
+      const dy = e.clientY - gy;
+      if (Math.abs(dy) > 24) { moved = true; setMini(dy < 0); gy = null; }
+    });
+    grip.addEventListener("pointerup", () => { if (gy != null && !moved) setMini(!lab.classList.contains("px-mini")); gy = null; });
+    grip.addEventListener("pointercancel", () => { gy = null; });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && cur) close(); });
+  }
+  const phone = () => matchMedia("(max-width: 899px)").matches;
+  /** Hide (slide up) or show the 3D view; on phones the guide gets the whole screen. */
+  function setMini(on) {
+    if (!lab) return;
+    lab.classList.toggle("px-mini", !!on);
+    const g = $("#pxGrip", lab);
+    g.setAttribute("aria-expanded", String(!on));
+    $("span", g).textContent = on ? "ත්‍රිමාණ දසුන පෙන්වන්න" : "ත්‍රිමාණ දසුන සඟවන්න";
+    if (stage) setTimeout(() => stage && stage.invalidate(), 400);
   }
   function setView(v) {
     view = v;
+    if (phone()) setMini(v === "guide");
     lab.querySelectorAll(".px-seg [data-v]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
     $("#pxPane").hidden = v !== "lab"; $("#pxGuide").hidden = v !== "guide";
     $(".px-side", lab).scrollTop = 0;
@@ -113,6 +136,10 @@
   async function open(id) {
     const meta = LIST.find(p => p.id === id); if (!meta) return;
     if (!lab) buildLab();
+    // switching straight from another lab: free the old one first
+    try { sim && sim.dispose && sim.dispose(); } catch (e) {}
+    sim = null;
+    if (stage) { stage.dispose(); stage = null; }
     const token = ++openToken;
     cur = meta;
     $("#pxSub").textContent = meta.subj + " · " + meta.no;
@@ -121,6 +148,7 @@
     $("#pxMeter").hidden = true; $("#pxWatch").hidden = true; $("#pxHint").className = "px-hint off";
     const load = $("#pxLoad"); load.classList.remove("off");
     load.innerHTML = '<div><div class="px-spin"></div>ත්‍රිමාණ පරීක්ෂණාගාරය සූදානම් වෙමින්...</div>';
+    setMini(false);
     setView("lab");
     lab.hidden = false;
     document.documentElement.classList.add("px-open");
