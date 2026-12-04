@@ -102,6 +102,8 @@
     return { T, st, kit, scene, glassMat, liquidMat, beaker, cylinder, pour };
   }
 
+  PX.chemBench = Bench;                                      // shared with px-chem3.js
+
   /* ---------- shared: a run with a stopwatch at a chosen speed ---------- */
   const clock = t => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
   function fitOrder(pts) {                       // slope of lg y vs lg x

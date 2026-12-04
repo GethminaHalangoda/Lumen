@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.4.0",
-    "versionCode":  20400,
-    "file":  "apk/Lumen-2.4.0.apk",
-    "size":  2453201,
-    "sha256":  "032798be08217f5713ec52db2076ec6050a401a68af755efc237cc22c7e03704",
+    "versionName":  "2.5.0",
+    "versionCode":  20500,
+    "file":  "apk/Lumen-2.5.0.apk",
+    "size":  2497090,
+    "sha256":  "ab933ceadd437e0dc80982e34b89d727a922dad4e9c00f3c0addf37a2ec0e6cd",
     "date":  "2026-12-04",
-    "notes":  "4 new 3D practicals: the spectrometer (Physics 19 and 20), the disappearing X and the iodine clock (Chemistry 31 and 32)."
+    "notes":  "8 new 3D practicals: lenses, Quill tube, Charles\u0027 law, equilibrium, pH of salts and a two-indicator titration."
 }
