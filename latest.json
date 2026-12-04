@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.3.3",
-    "versionCode":  20303,
-    "file":  "apk/Lumen-2.3.3.apk",
-    "size":  2419391,
-    "sha256":  "f27a1837633cd78e83a736ea74c21b3cd36cb3be81ec1f9306bee137762c3ccf",
+    "versionName":  "2.4.0",
+    "versionCode":  20400,
+    "file":  "apk/Lumen-2.4.0.apk",
+    "size":  2453201,
+    "sha256":  "032798be08217f5713ec52db2076ec6050a401a68af755efc237cc22c7e03704",
     "date":  "2026-12-04",
-    "notes":  "The study timer now uses Android Live Updates (status bar chip and lock screen where the phone allows it)."
+    "notes":  "4 new 3D practicals: the spectrometer (Physics 19 and 20), the disappearing X and the iodine clock (Chemistry 31 and 32)."
 }
