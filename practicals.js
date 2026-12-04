@@ -33,6 +33,26 @@
       en: "Minimum deviation and refractive index with the spectrometer", mins: 12, c1: "#fff1d6", c2: "#ffd99a"
     },
     {
+      id: "lens211", file: "px-lens.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 21.1",
+      title: "උත්තල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සමපාත ක්‍රමයෙන් ලබා ගැනීම සහ එමඟින් කාචයේ නාභීය දුර සෙවීම",
+      en: "Convex lens: images by no-parallax and the focal length", mins: 15, c1: "#e3f6ff", c2: "#b8e4fb"
+    },
+    {
+      id: "lens212", file: "px-lens.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 21.2",
+      title: "අවතල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සමපාත ක්‍රමයෙන් ලබා ගැනීම සහ එමඟින් කාචයේ නාභීය දුර සෙවීම",
+      en: "Concave lens: images by no-parallax with a mirror strip", mins: 15, c1: "#e9ecff", c2: "#c3caff"
+    },
+    {
+      id: "quill22", file: "px-gas.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 22",
+      title: "ක්විල් නළය භාවිතයෙන් වායුගෝලීය පීඩනය සෙවීම",
+      en: "Atmospheric pressure with the Quill tube", mins: 15, c1: "#eef2f5", c2: "#cdd8e2"
+    },
+    {
+      id: "charles23", file: "px-gas.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 23",
+      title: "නියත පීඩනයේ දී වායුවක පරිමාව හා උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
+      en: "Volume and temperature of a gas at constant pressure (Charles' law)", mins: 15, c1: "#fff0e6", c2: "#ffd2b3"
+    },
+    {
       id: "mgrate", file: "px-chem.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 30",
       title: "Mg සහ අම්ලය අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි අම්ල සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Effect of acid concentration on the rate of the Mg + HCl reaction", mins: 15, c1: "#dcf5ea", c2: "#b5e8d2"
@@ -46,12 +66,41 @@
       id: "clock32", file: "px-chem2.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 32",
       title: "Fe³⁺ සහ I⁻ අතර ප්‍රතික්‍රියාවේ Fe³⁺ සම්බන්ධයෙන් ප්‍රතික්‍රියා පෙළ පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Order of the Fe³⁺ + I⁻ reaction (iodine clock)", mins: 15, c1: "#e2e6ff", c2: "#b9c3ff"
+    },
+    {
+      id: "eq33", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 33",
+      title: "Fe³⁺ සහ SCN⁻ පද්ධතිය භාවිතයෙන් ගතික සමතුලිත පද්ධතියක ලක්ෂණ පරීක්ෂණාත්මකව අධ්‍යයනය කිරීම",
+      en: "Dynamic equilibrium with Fe³⁺ and SCN⁻ (Le Chatelier)", mins: 12, c1: "#ffe9e3", c2: "#ffbfb0"
+    },
+    {
+      id: "no2_34", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 34",
+      title: "NO₂(g) සහ N₂O₄(g) පද්ධතිය කෙරෙහි උෂ්ණත්වයේ බලපෑම පරීක්ෂණාත්මකව අධ්‍යයනය කිරීම",
+      en: "Effect of temperature on the NO₂ / N₂O₄ equilibrium", mins: 12, c1: "#fbeee2", c2: "#e9c6a3"
+    },
+    {
+      id: "ph35", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 35",
+      title: "ලවණවල ජලීය ද්‍රාවණවල ආම්ලික/භාස්මික/උදාසීන ස්වභාවය pH පරීක්ෂා කිරීමෙන් නිර්ණය කිරීම",
+      en: "Acidic, basic or neutral salts by pH", mins: 12, c1: "#eefbe9", c2: "#c9efb9"
+    },
+    {
+      id: "tit36", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 36",
+      title: "ෆිනොල්ප්තලීන් හා මෙතිල් ඔරේන්ජ් භාවිතයෙන් Na₂CO₃ සහ HCl අතර අනුමාපනය",
+      en: "Na₂CO₃ + HCl titration with two indicators", mins: 12, c1: "#fff0f6", c2: "#ffc7df"
     }
   ];
   const defs = {};            // registered practicals (from their files)
   const PX = window.PX = { ver, store, esc, register(d) { defs[d.id] = d; } };
 
   const ART = {
+    lens211: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e3f6ff"/><rect x="0" y="112" width="320" height="26" fill="#d6b48a"/><line x1="10" y1="70" x2="310" y2="70" stroke="#7aa" stroke-dasharray="4 4"/><ellipse cx="150" cy="70" rx="7" ry="30" fill="#cfeeff" stroke="#5a9bd5" stroke-width="2"/><line x1="80" y1="70" x2="80" y2="104" stroke="#555" stroke-width="2"/><circle cx="80" cy="104" r="4" fill="#e11d48"/><line x1="230" y1="70" x2="230" y2="30" stroke="#999" stroke-width="2"/><circle cx="230" cy="30" r="4" fill="#e11d48" opacity=".7"/><line x1="232" y1="70" x2="232" y2="104" stroke="#555" stroke-width="2"/><circle cx="232" cy="104" r="4" fill="#2563eb"/></svg>',
+    lens212: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e9ecff"/><rect x="0" y="112" width="320" height="26" fill="#d6b48a"/><line x1="10" y1="62" x2="310" y2="62" stroke="#88a" stroke-dasharray="4 4"/><path d="M144 32 Q152 62 144 92 L160 92 Q152 62 160 32 Z" fill="#dfe6ff" stroke="#6b7bd5" stroke-width="2"/><line x1="70" y1="62" x2="70" y2="24" stroke="#555" stroke-width="2"/><circle cx="70" cy="24" r="4" fill="#e11d48"/><rect x="190" y="64" width="5" height="48" fill="#c9d3dc" stroke="#889"/><line x1="250" y1="62" x2="250" y2="100" stroke="#555" stroke-width="2"/><circle cx="250" cy="100" r="4" fill="#2563eb"/></svg>',
+    quill22: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef2f5"/><rect x="0" y="118" width="320" height="20" fill="#cdd5dc"/><g transform="rotate(-24 40 116)"><rect x="40" y="108" width="250" height="12" fill="#efe6cc"/><rect x="40" y="104" width="250" height="5" fill="#fff" stroke="#9ab" /><rect x="40" y="105" width="100" height="3" fill="#bfe3ff"/><rect x="140" y="104.5" width="26" height="4" fill="#c9ced6"/></g><rect x="268" y="10" width="6" height="108" fill="#555"/></svg>',
+    charles23: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fff0e6"/><path d="M118 12 h84 v96 h-84z" fill="#fff" fill-opacity=".5" stroke="#d9a07a" stroke-width="2"/><path d="M120 28 h80 v78 h-80z" fill="#cfeaff" fill-opacity=".7"/><rect x="150" y="18" width="5" height="86" fill="#efe6cc"/><rect x="156" y="70" width="3" height="32" fill="#bfe3ff"/><rect x="156" y="62" width="3" height="8" fill="#b0b5bd"/><rect x="170" y="18" width="4" height="86" fill="#fff" stroke="#c33"/><rect x="171" y="60" width="2" height="44" fill="#d62828"/><path d="M150 132 l10 -20 l10 20z" fill="#5a8dff" opacity=".8"/></svg>',
+    eq33: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#ffe9e3"/><path d="M90 24 h18 v80 a9 9 0 0 1 -18 0z" fill="#fff" fill-opacity=".5" stroke="#c99" stroke-width="1.5"/><path d="M91 60 h16 v44 a8 8 0 0 1 -16 0z" fill="#f0913a"/><path d="M128 24 h18 v80 a9 9 0 0 1 -18 0z" fill="#fff" fill-opacity=".5" stroke="#c99" stroke-width="1.5"/><path d="M129 60 h16 v44 a8 8 0 0 1 -16 0z" fill="#f2df9c"/><path d="M166 24 h18 v80 a9 9 0 0 1 -18 0z" fill="#fff" fill-opacity=".5" stroke="#c99" stroke-width="1.5"/><path d="M167 60 h16 v44 a8 8 0 0 1 -16 0z" fill="#a3101b"/><path d="M204 24 h18 v80 a9 9 0 0 1 -18 0z" fill="#fff" fill-opacity=".5" stroke="#c99" stroke-width="1.5"/><path d="M205 60 h16 v44 a8 8 0 0 1 -16 0z" fill="#a3101b"/></svg>',
+    no2_34: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fbeee2"/><path d="M60 48 h56 v62 a6 6 0 0 1 -6 6 h-44 a6 6 0 0 1 -6 -6z" fill="#d6f0ff" fill-opacity=".55" stroke="#bbb"/><path d="M80 20 h16 v80 a8 8 0 0 1 -16 0z" fill="#d9b9a0" stroke="#999"/><path d="M140 48 h56 v62 a6 6 0 0 1 -6 6 h-44 a6 6 0 0 1 -6 -6z" fill="#e2f2ff" fill-opacity=".55" stroke="#bbb"/><path d="M160 20 h16 v80 a8 8 0 0 1 -16 0z" fill="#a8603a" stroke="#999"/><path d="M220 48 h56 v62 a6 6 0 0 1 -6 6 h-44 a6 6 0 0 1 -6 -6z" fill="#ffe2cc" fill-opacity=".55" stroke="#bbb"/><path d="M240 20 h16 v80 a8 8 0 0 1 -16 0z" fill="#6a2a0c" stroke="#999"/></svg>',
+    ph35: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eefbe9"/><path d="M52 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M53 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#57b947"/><path d="M80 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M81 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#1d8f8a"/><path d="M108 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M109 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#57b947"/><path d="M136 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M137 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#f6d32d"/><path d="M164 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M165 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#e8c22d"/><path d="M192 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M193 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#f77f27"/><path d="M220 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M221 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#8cc63f"/><path d="M248 22 h14 v84 a7 7 0 0 1 -14 0z" fill="#fff" fill-opacity=".6" stroke="#aaa"/><path d="M249 58 h12 v48 a6 6 0 0 1 -12 0z" fill="#7cc04a"/></svg>',
+    tit36: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fff0f6"/><rect x="154" y="4" width="10" height="70" fill="#fff" stroke="#99a"/><rect x="155" y="26" width="8" height="48" fill="#e3f2ff"/><rect x="150" y="76" width="18" height="5" fill="#1e40af"/><path d="M130 132 l12 -36 v-10 h34 v10 l12 36z" fill="#fff" fill-opacity=".5" stroke="#d99"/><path d="M133 130 l8 -24 h36 l8 24z" fill="#e0469a" fill-opacity=".75"/></svg>',
+
     spec19: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#efedff"/><stop offset="1" stop-color="#c7bfff"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxc1)"/><ellipse cx="160" cy="102" rx="78" ry="22" fill="#2b2f38"/><ellipse cx="160" cy="96" rx="70" ry="18" fill="#d8d2c2"/><ellipse cx="160" cy="88" rx="26" ry="8" fill="#3a3f49"/><polygon points="150,82 172,72 172,90" fill="#e3f2ff" stroke="#6f96c9" stroke-width="1.5"/><rect x="40" y="76" width="90" height="12" rx="6" fill="#1d2027"/><rect x="186" y="56" width="90" height="12" rx="6" fill="#1d2027" transform="rotate(-24 186 62)"/><line x1="44" y1="82" x2="160" y2="80" stroke="#ffd166" stroke-width="2"/><line x1="160" y1="80" x2="268" y2="34" stroke="#ffd166" stroke-width="2"/><circle cx="30" cy="82" r="7" fill="#ffe7a1"/></svg>',
     spec20: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e3"/><stop offset="1" stop-color="#ffd38a"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxc2)"/><ellipse cx="160" cy="104" rx="78" ry="22" fill="#2b2f38"/><ellipse cx="160" cy="98" rx="70" ry="18" fill="#d8d2c2"/><polygon points="160,58 140,96 182,96" fill="#e3f2ff" fill-opacity=".85" stroke="#6f96c9" stroke-width="1.5"/><line x1="30" y1="74" x2="150" y2="78" stroke="#ff9f1c" stroke-width="2.4"/><polyline points="150,78 170,80 290,118" fill="none" stroke="#ff9f1c" stroke-width="2.4"/><line x1="170" y1="80" x2="290" y2="80" stroke="#555" stroke-dasharray="4 4"/><path d="M246 80 A 76 76 0 0 1 242 103" fill="none" stroke="#333" stroke-width="1.5"/><circle cx="24" cy="74" r="8" fill="#ffc23a"/></svg>',
     thio31: '<svg viewBox="0 0 320 138" aria-hidden="true"><defs><linearGradient id="pxc3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3df98"/></linearGradient></defs><rect width="320" height="138" fill="url(#pxc3)"/><rect x="96" y="96" width="128" height="30" fill="#fff" transform="skewX(-20)"/><path d="M132 102 L170 120 M170 102 L132 120" stroke="#111" stroke-width="5" opacity=".35"/><path d="M128 30 h64 v72 a6 6 0 0 1 -6 6 h-52 a6 6 0 0 1 -6 -6z" fill="#fff" fill-opacity=".45" stroke="#c9b26a" stroke-width="2"/><path d="M130 58 h60 v44 a4 4 0 0 1 -4 4 h-52 a4 4 0 0 1 -4 -4z" fill="#f2e7b3" fill-opacity=".92"/></svg>',
@@ -179,7 +228,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => lab.classList.add("on")));
     if (!window.MorrowNative) { try { history.pushState({ px: id }, ""); } catch (e) {} }
     try {
-      await Promise.all([three(), script(meta.file)]);
+      await Promise.all([three()].concat([].concat(meta.file).map(script)));   // a practical may need a shared file too
       if (token !== openToken) return;
       const def = defs[id];
       $("#pxGuide").innerHTML = '<div class="px-guide">' + def.guide() + "</div>";
@@ -546,7 +595,57 @@
         '<div class="px-step-h"><span class="px-step-n">' + n + "</span><b>" + title + "</b><small>" + n + " / " + total + "</small></div>" +
         (body ? "<p>" + body + "</p>" : "") + (extra || "") + "</div>";
     },
-    fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d) : "—"; }
+    fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d) : "—"; },
+    /** Least-squares straight line through [[x, y]]: {m, c}. */
+    linfit(pts) {
+      const n = pts.length; if (n < 2) return { m: 0, c: 0 };
+      const mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+      let sxy = 0, sxx = 0; pts.forEach(p => { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); });
+      const m = sxx ? sxy / sxx : 0; return { m, c: my - m * mx };
+    },
+    /**
+     * A clean graph on a canvas: points, a best straight line (fit: "line") extended to the axes,
+     * any sign of x and y (the axes cross at zero when zero is in range).
+     * o = {series: [{pts, color, fit}], xLabel, yLabel, xRange: [a, b], yRange: [a, b], dx, dy}
+     */
+    plot(cv, o) {
+      if (!cv) return;
+      const g = cv.getContext("2d"), css = getComputedStyle(document.documentElement);
+      const ink = css.getPropertyValue("--ink").trim() || "#14171f", muted = css.getPropertyValue("--muted").trim() || "#667085";
+      const W = cv.width, H = cv.height, L = 86, R = 22, Tp = 22, B = 66;
+      g.clearRect(0, 0, W, H);
+      const all = o.series.flatMap(s => s.pts.concat(s.curve || []));
+      if (!all.length) return;
+      let [x0, x1] = o.xRange || [Math.min(0, ...all.map(p => p[0])), Math.max(0, ...all.map(p => p[0]))];
+      let [y0, y1] = o.yRange || [Math.min(0, ...all.map(p => p[1])), Math.max(0, ...all.map(p => p[1]))];
+      const padX = (x1 - x0) * .08 || 1, padY = (y1 - y0) * .1 || 1;
+      if (!o.xRange) { x0 -= x0 < 0 ? padX : 0; x1 += padX; }
+      if (!o.yRange) { y0 -= y0 < 0 ? padY : 0; y1 += padY; }
+      const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => H - B - (y - y0) / (y1 - y0) * (H - Tp - B);
+      const nice = span => { const r = span / 5, p = Math.pow(10, Math.floor(Math.log10(r))), f = r / p; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; };
+      const sx = o.dx || nice(x1 - x0), sy = o.dy || nice(y1 - y0);
+      const dec = v => { const s = String(+v.toPrecision(6)); const i = s.indexOf("."); return i < 0 ? 0 : Math.min(4, s.length - i - 1); };
+      g.font = "600 18px system-ui, sans-serif"; g.lineWidth = 1.2;
+      for (let v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9; v += sy) { g.strokeStyle = muted; g.globalAlpha = .22; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.globalAlpha = 1; g.fillStyle = muted; g.textAlign = "right"; g.textBaseline = "middle"; g.fillText(v.toFixed(dec(sy)), L - 8, Y(v)); }
+      for (let v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9; v += sx) { g.strokeStyle = muted; g.globalAlpha = .22; g.beginPath(); g.moveTo(X(v), Tp); g.lineTo(X(v), H - B); g.stroke(); g.globalAlpha = 1; g.fillStyle = muted; g.textAlign = "center"; g.textBaseline = "top"; g.fillText(v.toFixed(dec(sx)), X(v), H - B + 8); }
+      // axes through zero where zero is in range
+      g.strokeStyle = ink; g.lineWidth = 2;
+      const ax = x0 <= 0 && x1 >= 0 ? X(0) : L, ay = y0 <= 0 && y1 >= 0 ? Y(0) : H - B;
+      g.beginPath(); g.moveTo(ax, Tp); g.lineTo(ax, H - B); g.moveTo(L, ay); g.lineTo(W - R, ay); g.stroke();
+      g.fillStyle = ink; g.font = "700 19px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+      g.fillText(o.xLabel || "", (L + W - R) / 2, H - 16);
+      g.save(); g.translate(22, (Tp + H - B) / 2); g.rotate(-Math.PI / 2); g.fillText(o.yLabel || "", 0, 0); g.restore();
+      o.series.forEach(s => {
+        if (s.fit === "line" && s.pts.length >= 2) {
+          const f = PX.ui.linfit(s.pts);
+          g.save(); g.beginPath(); g.rect(L, Tp, W - L - R, H - Tp - B); g.clip();
+          g.strokeStyle = s.color; g.lineWidth = 3; g.setLineDash([10, 8]);
+          g.beginPath(); g.moveTo(X(x0), Y(f.m * x0 + f.c)); g.lineTo(X(x1), Y(f.m * x1 + f.c)); g.stroke(); g.setLineDash([]); g.restore();
+        }
+        g.fillStyle = s.color; s.pts.forEach(p => { g.beginPath(); g.arc(X(p[0]), Y(p[1]), 7, 0, Math.PI * 2); g.fill(); });
+        if (s.curve) { g.strokeStyle = s.color; g.lineWidth = 3; g.beginPath(); s.curve.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); }
+      });
+    }
   };
 
   /* ============================================================
