@@ -605,6 +605,14 @@ html[data-theme="dark"] .hw-due.soon{background:#3b3320;color:#e8cf8a}html[data-
 .hw-prog{color:var(--muted);font-size:.78rem}.hw-items{list-style:none;margin:8px 0 0;padding:0}
 .hw-card .task{padding:8px 2px;border:0;background:none;box-shadow:none;margin:0;animation:none;display:flex;align-items:center;gap:12px}
 .hw-card .task span{flex:1;min-width:0;overflow-wrap:anywhere}
+.hw-it{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hw-it .ck{width:24px;height:24px;flex:none;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;border:2px solid var(--line-strong);background:transparent;color:var(--oc,#fff);transition:background-color .2s,border-color .2s}
+.hw-it .ck svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s}
+.hw-it.d .ck{background:var(--c,var(--accent));border-color:var(--c,var(--accent))}
+.hw-it.d .ck svg{opacity:1;transform:none}
+.hw-it .hw-tx{transition:color .2s}
+.hw-it.d .hw-tx{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+.hw-it:hover .ck{border-color:var(--c,var(--accent))}
 .hw-it.just .ck{animation:pop .35s cubic-bezier(.2,.9,.3,1.6)}
 .hw-rm{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 8px;opacity:.6}.hw-rm:hover{opacity:1}
 .hw-add{display:flex;gap:8px;margin-top:8px}.hw-add .field{flex:1;min-width:0}
@@ -1195,7 +1203,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 .m-taskline .wk-ch{flex:none;margin-left:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 @media (min-width:761px){.wk-sheet{align-items:center}.wk-card{max-width:440px;border-radius:24px;padding:14px 18px 20px;transform:translateY(16px) scale(.98);opacity:0;transition:transform .26s ease,opacity .2s ease}.wk-sheet.open .wk-card{transform:none;opacity:1}.wk-grab{display:none}}
 </style>
-<link rel="stylesheet" href="practicals.css?v=2.6.1">
+<link rel="stylesheet" href="practicals.css?v=2.6.2">
 </head>
 <body>
 <div class="app">
@@ -1733,9 +1741,9 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=2.6.1"></script>
-<script src="app.js?v=2.6.1-2"></script>
-<script src="practicals.js?v=2.6.1"></script>
+<script src="firebase-config.js?v=2.6.2"></script>
+<script src="app.js?v=2.6.2"></script>
+<script src="practicals.js?v=2.6.2"></script>
 <script>
 (function(){
   var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");

@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.6.1",
-    "versionCode":  20601,
-    "file":  "apk/Lumen-2.6.1.apk",
-    "size":  2547597,
-    "sha256":  "49af31d2c67e4f4879becc7a517f2e73360117b68b60bd1ba67b70c43f0e138f",
+    "versionName":  "2.6.2",
+    "versionCode":  20602,
+    "file":  "apk/Lumen-2.6.2.apk",
+    "size":  2548061,
+    "sha256":  "8de37765dedcf7669148392ad8a5cc8d7357c4a33130d5dc0282c1d12ba47068",
     "date":  "2026-12-05",
-    "notes":  "Quizzes format science for you (H2O, dm3, 10^-3) and you can search practicals by number"
+    "notes":  "Homework checklists tick off properly, and sending homework works"
 }

@@ -1387,18 +1387,19 @@
   };
   const hwOrder = (a, b) => (hwDone(a) - hwDone(b)) || ((a.due || "9999") < (b.due || "9999") ? -1 : (a.due || "9999") > (b.due || "9999") ? 1 : a.created - b.created);
 
+  const HW_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function hwCard(x, c) {
     const done = hwDone(x), due = hwDue(x.due), id = escH(x.id);
     let body;
     if (x.mode === "text") {
-      body = '<p class="hw-text">' + escH(x.text) + '</p><div class="task hw-it' + (x.done ? " d" : "") + (hwJust === x.id ? " just" : "") + '"><button type="button" class="ck" data-act="tickText" aria-label="Mark as done"></button><span>' + (x.done ? "Done" : "Mark as done") + "</span></div>";
+      body = '<p class="hw-text">' + escH(x.text) + '</p><div class="task hw-it' + (x.done ? " d" : "") + (hwJust === x.id ? " just" : "") + '" data-act="tickText"><button type="button" class="ck" data-act="tickText" role="checkbox" aria-checked="' + x.done + '" aria-label="Mark as done">' + HW_TICK + '</button><span class="hw-tx">' + (x.done ? "Done" : "Mark as done") + "</span></div>";
     } else {
       const n = x.items.filter(i => i.done).length, pc = x.items.length ? Math.round(n / x.items.length * 100) : 0;
       body = '<div class="hw-bar"><i style="width:' + pc + '%"></i></div><small class="hw-prog">' + n + " of " + x.items.length + " done</small><ul class=\"hw-items\">" +
-        x.items.map(i => '<li class="task hw-it' + (i.done ? " d" : "") + (hwJust === i.id ? " just" : "") + '" data-item="' + escH(i.id) + '"><button type="button" class="ck" data-act="tick" aria-label="Toggle"></button><span>' + escH(i.text) + '</span><button type="button" class="hw-rm" data-act="rm" aria-label="Remove item">✕</button></li>').join("") +
+        x.items.map(i => '<li class="task hw-it' + (i.done ? " d" : "") + (hwJust === i.id ? " just" : "") + '" data-item="' + escH(i.id) + '" data-act="tick"><button type="button" class="ck" data-act="tick" role="checkbox" aria-checked="' + i.done + '" aria-label="' + (i.done ? "Mark not done: " : "Mark done: ") + escH(i.text) + '">' + HW_TICK + '</button><span class="hw-tx">' + escH(i.text) + '</span><button type="button" class="hw-rm" data-act="rm" aria-label="Remove item">✕</button></li>').join("") +
         '</ul><form class="hw-add"><input class="field" type="text" maxlength="160" placeholder="Add an item" aria-label="Add an item"><button type="submit" class="btn ghost small" data-fx="ripple">Add</button></form>';
     }
-    return '<article class="card hw-card' + (done ? " done" : "") + '" style="--c:' + c + '" data-id="' + id + '"><div class="hw-top"><div class="hw-title"><b>' + escH(x.lesson) + "</b>" +
+    return '<article class="card hw-card' + (done ? " done" : "") + '" style="--c:' + c + (hexOk(c) ? ";--oc:" + onColor(hexToRgb(c)) : "") + '" data-id="' + id + '"><div class="hw-top"><div class="hw-title"><b>' + escH(x.lesson) + "</b>" +
       (due && !done ? '<span class="hw-due ' + due.c + '">' + due.t + "</span>" : done ? '<span class="hw-due">Done</span>' : "") + '</div><div class="hw-btns"><button type="button" class="btn ghost small verified-only" data-act="send" data-fx="ripple">Send</button><button type="button" class="btn ghost small" data-act="del" data-fx="ripple">Delete</button></div></div>' + body + "</article>";
   }
 
@@ -1448,6 +1449,7 @@
     const act = e.target.closest("[data-act]"); if (!act) return;
     const card = act.closest(".hw-card"), x = card && hws.find(h => h.id === card.dataset.id); if (!x) return;
     const row = act.closest("[data-item]"), it = row && x.items.find(i => i.id === row.dataset.item);
+    const wasDone = hwDone(x);
     if (act.dataset.act === "tick" && it) { it.done = !it.done; hwJust = it.id; }
     else if (act.dataset.act === "tickText") { x.done = !x.done; hwJust = x.id; }
     else if (act.dataset.act === "rm" && it) x.items = x.items.filter(i => i !== it);
@@ -1455,6 +1457,11 @@
     else if (act.dataset.act === "del") { if (!confirm("Delete this homework?")) return; hws = hws.filter(h => h !== x); }
     else return;
     hwSave();
+    if (!wasDone && hwDone(x)) {                                      // the whole lesson is finished
+      toast(x.lesson + " · all done");
+      const r = act.getBoundingClientRect(); if (H.burst) H.burst(r.left + r.width / 2, r.top + r.height / 2, 14, 1);
+      if (navigator.vibrate) navigator.vibrate(18);
+    }
   });
   $("#hwList").addEventListener("submit", e => {
     if (!e.target.classList.contains("hw-add")) return;
