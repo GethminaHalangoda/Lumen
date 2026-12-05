@@ -975,6 +975,8 @@
   restoreTimer(savedTimer);
   renderTasks();
   showTab("timer");
+  // links can open a tab directly, e.g. app.html#practicals from the landing page
+  { const h = (location.hash || "").slice(1); if (h && h !== "timer" && document.getElementById("panel-" + h)) setTimeout(() => showTab(h), 0); }
 
   const relayout = () => {
     place(navIndicator, $('.tab[aria-selected="true"]'), false);
