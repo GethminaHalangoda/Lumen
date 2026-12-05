@@ -100,6 +100,11 @@ html[data-theme="dark"] .px-views { background: rgba(30,34,44,.72); }
 .px-btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 10px 14px; font: 700 .85rem/1.3 var(--px-si); cursor: pointer; transition: transform .15s, background .2s, opacity .2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .px-btn:active { transform: scale(.96); }
 .px-btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* the next thing to do: a soft, slow pulse so it is always clear which button moves the experiment on */
+.px-btn.pri:not(:disabled) { animation: px-nudge 2.6s ease-in-out 1.2s infinite; }
+.px-btn.pri:not(:disabled):active, .px-btn.pri:not(:disabled):focus-visible { animation: none; }
+@keyframes px-nudge { 0%, 70%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); } 35% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 28%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .px-btn.pri:not(:disabled) { animation: none; } }
 .px-btn.warn { background: #e11d48; border-color: #e11d48; color: #fff; }
 .px-btn.wide { flex: 1; min-width: 140px; }
 .px-btn:disabled { opacity: .4; cursor: default; transform: none; }
@@ -198,3 +203,22 @@ html[data-theme="dark"] .px-views { background: rgba(30,34,44,.72); }
 /* hints over the 3D view wrap onto more lines instead of running off a narrow screen */
 .px-hint { white-space: normal; width: max-content; max-width: calc(100% - 24px); text-align: center; line-height: 1.5; border-radius: 14px; padding: 7px 14px; box-sizing: border-box; }
 .px-meter { max-width: calc(100% - 20px); white-space: normal; }
+
+/* cooling lab: the latest stop-clock readings */
+.px-log { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.px-log span { font: 600 .78rem/1.2 ui-monospace, monospace; padding: 5px 8px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+/* small pieces used by the newer labs */
+.px-chip .bad { color: #dc2626; margin-left: 4px; }
+.px-meter-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: .85rem; }
+.px-meter-row b { min-width: 3.2em; text-align: right; }
+.px-bar { flex: 1; height: 10px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.px-bar i { display: block; height: 100%; width: 0; border-radius: 6px; background: linear-gradient(90deg, #a07a5f, #6d5146); transition: width .2s linear; }
+.px-obs td { white-space: nowrap; padding: 4px; }
+.px-obs .px-chip { padding: 4px 8px; font-size: .74rem; }
+/* search by NIE number or name */
+.px-search { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 0 14px; height: 48px; border-radius: 16px; border: 1px solid var(--line-strong); background: var(--surface); }
+.px-search svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.px-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink); font: 600 .95rem var(--px-si, inherit); }
+.px-search input::placeholder { color: var(--muted); font-weight: 500; }
+.px-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.px-none { grid-column: 1 / -1; margin: 10px 4px; color: var(--muted); font-size: .9rem; line-height: 1.5; }

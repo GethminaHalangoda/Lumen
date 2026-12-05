@@ -38,8 +38,8 @@
     const wall = new T.Mesh(new T.PlaneGeometry(140, 70), new T.MeshStandardMaterial({ color: 0xe8ebf0, roughness: .9 }));
     wall.position.set(4, 34, -26); scene.add(wall);
 
-    const glassMat = (op) => new T.MeshPhysicalMaterial({ color: 0xf2fbff, transparent: true, opacity: op || .2, roughness: .04, metalness: 0, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: .04, side: T.DoubleSide, depthWrite: false });
-    const liquidMat = () => new T.MeshPhysicalMaterial({ color: 0xbfe3ff, transparent: true, opacity: .5, roughness: .08, metalness: 0, envMapIntensity: 1.2, depthWrite: false, side: T.DoubleSide });
+    const glassMat = (op) => new T.MeshPhysicalMaterial({ color: 0xf2fbff, transparent: true, opacity: (op || .2) * .7, roughness: .04, metalness: 0, envMapIntensity: 1.1, clearcoat: 1, clearcoatRoughness: .04, side: T.DoubleSide, depthWrite: false });
+    const liquidMat = () => kit.liquidFx(new T.MeshPhysicalMaterial({ color: 0xbfe3ff, transparent: true, opacity: .5, roughness: .08, metalness: 0, envMapIntensity: 1.2, depthWrite: false, side: T.DoubleSide }));
     const metal = new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .9, roughness: .32 });
     const dark = new T.MeshStandardMaterial({ color: 0x2b3038, metalness: .5, roughness: .5 });
 

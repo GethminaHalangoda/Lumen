@@ -1001,6 +1001,13 @@ html[data-theme="dark"] .qz-done{color:#6ee7a0}
 .qz-c-who{flex:1;min-width:0;display:grid}.qz-c-who b{display:flex;align-items:center;gap:5px;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qz-c-who small{color:var(--muted);font-size:.76rem}
 .qz-subj{flex:none;font-size:.74rem;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 20%,transparent);max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qz-q{margin:14px 0;font-size:1.02rem;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.qz-q sub,.qz-q sup,.qz-t sub,.qz-t sup,.qz-res sub,.qz-res sup,.qz-prev-o sub,.qz-prev-o sup{font-size:.7em;line-height:0;position:relative}
+.qz-q sup,.qz-t sup,.qz-res sup,.qz-prev-o sup{vertical-align:baseline;top:-.5em}
+.qz-q sub,.qz-t sub,.qz-res sub,.qz-prev-o sub{vertical-align:baseline;bottom:-.25em}
+.qz-prev{margin:4px 0 0;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.qz-prev small{color:var(--muted);font-size:.75rem;font-weight:600}
+.qz-prev .qz-q{margin:4px 0 6px}
+.qz-prev-o{display:grid;gap:3px;font-size:.92rem;color:var(--muted)}
 .qz-opts-a{display:grid;gap:8px}
 .qz-card.tf .qz-opts-a{grid-template-columns:1fr 1fr}
 .qz-opt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--ink);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:transform .15s,background-color .25s,border-color .25s}
@@ -1164,8 +1171,31 @@ html.auth-wait #authBtn .avatar{animation:aw 1.2s ease-in-out infinite}
   .subj-row input.field{background:none!important;border:0!important;padding:4px 0!important;box-shadow:none!important;font-weight:600}
   .subj-row input.field:focus{border-bottom:1px solid var(--line-strong)!important;border-radius:0}
 }
+/* "Working on" picker (phone: bottom sheet; website: centred card). Only changes what the timer shows. */
+.wk-sheet{position:fixed;inset:0;z-index:130;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .26s ease}
+.wk-sheet.open{background:rgba(0,0,0,.38)}
+.wk-card{width:100%;max-height:80vh;overflow:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom, 0px));border-radius:26px 26px 0 0;background:var(--surface);color:var(--ink);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+.wk-sheet.open .wk-card{transform:none}
+.wk-grab{width:38px;height:5px;border-radius:5px;margin:4px auto 10px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+.wk-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}.wk-h h2{margin:0;font-size:1.05rem}
+.wk-done{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;padding:8px 4px;cursor:pointer}
+.wk-list{display:grid;gap:6px}
+.wk-opt{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink);font:inherit;font-size:.95rem;text-align:left;cursor:pointer}
+.wk-opt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-opt small{color:var(--muted);font-size:.78rem;flex:none}
+.wk-opt[aria-checked="true"]{background:color-mix(in srgb,var(--accent, #6d74ff) 22%,transparent);font-weight:600}
+.wk-opt[aria-checked="true"]::after{content:"";flex:none;width:12px;height:7px;border-left:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg) translateY(-2px)}
+.wk-opt.quiet{background:none;border:1.5px dashed var(--line-strong);color:var(--muted)}
+.wk-own{display:flex;gap:8px;margin-top:10px}.wk-own .field{flex:1;min-width:0}
+.wk-note{margin:10px 2px 0;font-size:.78rem;color:var(--muted)}
+.now-pick{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit;max-width:100%}
+.now-pick .chg{margin-left:6px;font-size:.82em;font-weight:600;color:var(--accent, #6d74ff);text-decoration:underline;text-underline-offset:3px}
+button.m-taskline{width:100%;border:0;background:none;padding:0;font:inherit;color:var(--muted);cursor:pointer;text-align:left}
+button.m-taskline b{color:var(--ink);font-weight:600}
+.m-taskline .wk-ch{flex:none;margin-left:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+@media (min-width:761px){.wk-sheet{align-items:center}.wk-card{max-width:440px;border-radius:24px;padding:14px 18px 20px;transform:translateY(16px) scale(.98);opacity:0;transition:transform .26s ease,opacity .2s ease}.wk-sheet.open .wk-card{transform:none;opacity:1}.wk-grab{display:none}}
 </style>
-<link rel="stylesheet" href="practicals.css?v=2.5.2">
+<link rel="stylesheet" href="practicals.css?v=2.6.1">
 </head>
 <body>
 <div class="app">
@@ -1242,7 +1272,7 @@ html.auth-wait #authBtn .avatar{animation:aw 1.2s ease-in-out infinite}
       <div class="timer-wrap">
         <section class="m-card m-only" id="mTimerCard"><div class="m-card-h"><span class="m-eyebrow">Session timer</span><span class="m-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> <span id="mStreak">0 day streak</span></span></div><div class="slot-seg"></div><div class="slot-ring"></div><button type="button" class="subj-pill" id="subjPill" aria-haspopup="dialog"><i></i><span>Subject</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="slot-ctl"></div></section>
         
-        <section class="m-card m-only" id="mTargetCard"><div class="m-card-h"><h3>Daily target</h3><span class="m-pct" id="mTgPct">0%</span></div><div class="m-bar"><i id="mTgBar"></i></div><p class="m-cap" id="mTgTx"></p><div class="m-taskline"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg><span id="mTaskTx">No tasks in your queue yet.</span></div></section>
+        <section class="m-card m-only" id="mTargetCard"><div class="m-card-h"><h3>Daily target</h3><span class="m-pct" id="mTgPct">0%</span></div><div class="m-bar"><i id="mTgBar"></i></div><p class="m-cap" id="mTgTx"></p><button type="button" class="m-taskline" id="mTaskBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg><span id="mTaskTx">No tasks in your queue yet.</span><svg class="wk-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></section>
 
         <div class="seg" id="seg" role="group" aria-label="Mode">
           <span class="indicator" id="segIndicator" aria-hidden="true"></span>
@@ -1615,7 +1645,8 @@ html.auth-wait #authBtn .avatar{animation:aw 1.2s ease-in-out infinite}
         <div class="opts qz-type" id="qzType" role="group" aria-label="Quiz type"><button type="button" data-t="mc" aria-pressed="true">Multiple choice</button><button type="button" data-t="tf" aria-pressed="false">True or false</button></div>
         <label class="qz-l">Question<textarea class="field" id="qzQ" rows="3" maxlength="240" placeholder="Ask something you learned today"></textarea></label>
         <div class="qz-opts" id="qzOpts" role="radiogroup" aria-label="Answers"></div>
-        <p class="note qz-hint">Tap the circle next to the right answer. You can post one quiz a day.</p>
+        <div class="qz-prev" id="qzPrev" hidden><small>How it will look</small><p class="qz-q" id="qzPrevQ"></p><div class="qz-prev-o" id="qzPrevO"></div></div>
+        <p class="note qz-hint">Tap the circle next to the right answer. You can post one quiz a day.<br>Science is formatted for you: type H2O, Fe3+, SO4^2-, 22.2 dm3, mol dm-3, 2.0 x 10^-3, -> or &lt;=&gt;.</p>
         <button type="submit" class="btn" id="qzPost" data-fx="ripple">Post quiz</button>
       </form>
       <div class="subjects rk-chips qz-chips" id="qzChips" role="group" aria-label="Filter quizzes"></div>
@@ -1660,6 +1691,15 @@ html.auth-wait #authBtn .avatar{animation:aw 1.2s ease-in-out infinite}
     <div class="slot-subj"></div>
   </div>
 </div>
+<div class="wk-sheet" id="workSheet" role="dialog" aria-modal="true" aria-labelledby="wkTitle" hidden>
+  <div class="wk-card">
+    <div class="wk-grab" aria-hidden="true"></div>
+    <div class="wk-h"><h2 id="wkTitle">What are you working on?</h2><button type="button" class="wk-done" id="wkDone">Done</button></div>
+    <div class="wk-list" id="wkList" role="radiogroup" aria-labelledby="wkTitle"></div>
+    <form class="wk-own" id="wkOwn" autocomplete="off"><input class="field" id="wkInput" type="text" maxlength="120" placeholder="Something else…" aria-label="Something else"><button type="submit" class="btn small">Set</button></form>
+    <p class="wk-note">This only changes what the timer shows. Your task list stays as it is.</p>
+  </div>
+</div>
 <div class="welcome" id="sendDlg" role="dialog" aria-modal="true" aria-labelledby="sdTitle" hidden>
   <div class="welcome-card card send-card">
     <h2 id="sdTitle">Send homework</h2>
@@ -1693,9 +1733,9 @@ html.auth-wait #authBtn .avatar{animation:aw 1.2s ease-in-out infinite}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=2.5.2"></script>
-<script src="app.js?v=2.5.2"></script>
-<script src="practicals.js?v=2.5.2"></script>
+<script src="firebase-config.js?v=2.6.1"></script>
+<script src="app.js?v=2.6.1"></script>
+<script src="practicals.js?v=2.6.1"></script>
 <script>
 (function(){
   var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");

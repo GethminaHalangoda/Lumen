@@ -16,7 +16,7 @@
   /* ---------- test tubes, a rack and a dropper ---------- */
   function Glassware(B) {
     const T = B.T, st = B.st, kit = B.kit, scene = B.scene;
-    function tube(x, z, name, h) {
+    function tube(x, z, name, h, labelUp) {
       h = h || 13;
       const g = new T.Group(); g.position.set(x, 1.2, z);
       const prof = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * Math.PI / 2; prof.push(new T.Vector2(Math.sin(a) * .9, .9 - Math.cos(a) * .9)); }
@@ -40,7 +40,7 @@
         },
         mouth: () => new T.Vector3(g.position.x, g.position.y + h + .3, g.position.z)
       };
-      if (name) t.label = st.label(name, new T.Vector3(x, h + 3.6, z), "tag");
+      if (name) t.label = st.label(name, new T.Vector3(x, h + 3.6 + (labelUp || 0), z), "tag");
       return t;
     }
     function rack(x, z, w) {
@@ -93,7 +93,13 @@
     const B = PX.chemBench(ctx), T = B.T, st = B.st, G = Glassware(B), ui = PX.ui;
     const K = 138;                                                  // equilibrium constant (dm3 mol-1)
     const fracRed = (fe, scn) => { const a = K, b = -(K * (fe + scn) + 1), c = K * fe * scn; const x = (-b - Math.sqrt(b * b - 4 * a * c)) / (2 * a); return x; };
-    const colorOf = (fe, scn, oh) => { const x = fracRed(fe, scn), red = Math.min(1, x / 2.6e-4); return lerpHex(0xf6e7a6, 0xa3101b, red, T).lerp(new T.Color(0xf2df9c), oh ? .55 : 0); };
+    // colour from the amount of [FeSCN]2+ compared with the starting mixture: less -> yellow, the same -> orange, more -> blood red
+    let x0 = 0;
+    const colorOf = (fe, scn, oh) => {
+      const k = fracRed(fe, scn) / (x0 || fracRed(fe, scn));
+      const c = k < 1 ? lerpHex(0xf2cf3a, 0xec7a1c, Math.pow(k, .7), T) : lerpHex(0xec7a1c, 0x9c0a16, Math.min(1, (k - 1) / .7), T);
+      return oh ? c.lerp(new T.Color(0xf0d75a), .5) : c;
+    };
     G.rack(-2, 2, 22);
     const tubes = [1, 2, 3, 4].map((n, i) => G.tube(-9.5 + i * 5, 2, String(n)));
     const bk = B.beaker(14, 2, 2.6, 7, "මිශ්‍රණය");
@@ -104,6 +110,7 @@
     ctx.views([["bench", "මේසය"], ["tubes", "පරීක්ෂා නළ"]], "bench", k => fly(k));
 
     const base = { fe: 1.25e-3, scn: 4.2e-4 };                      // mol dm-3 in the diluted mixture
+    x0 = fracRed(base.fe, base.scn);
     const state = [Object.assign({}, base), Object.assign({}, base), Object.assign({}, base), Object.assign({}, base)];
     const obs = PX.store.get("px-eq33-obs", {});
     let step = 1, busy = false;
@@ -270,10 +277,10 @@
   function build35(ctx) {
     const B = PX.chemBench(ctx), T = B.T, st = B.st, G = Glassware(B), ui = PX.ui;
     G.rack(0, 2, 40);
-    const tubes = SALTS.map((s, i) => G.tube(-17 + i * 4.85, 2, s[0]));
+    const tubes = SALTS.map((s, i) => G.tube(-17 + i * 4.85, 2, s[0], 13, i % 2 ? 3.4 : 0));   // labels staggered so neighbours never overlap
     const paper = new T.Mesh(new T.PlaneGeometry(42, 16), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .9 })); paper.position.set(0, 9, -1.4); B.scene.add(paper);
     const drp = G.dropper(0x57b947);
-    const fly = setupCam(ctx, { rack: { theta: 0, phi: 1.3, dist: st.camera.aspect < .9 ? 58 : 44, target: new T.Vector3(0, 7, 2) } }, "rack");
+    const fly = setupCam(ctx, { rack: { theta: 0, phi: 1.36, dist: st.camera.aspect < .9 ? 57 : 42, target: new T.Vector3(0, 9, 2) } }, "rack");
     ctx.views([["rack", "පරීක්ෂා නළ"]], "rack", k => fly(k));
     let step = 1, busy = false, sel = 0;
     const picks = PX.store.get("px-ph35", {});
@@ -294,6 +301,8 @@
           (p && p.nat ? '<p class="px-tip ' + (p.nat === s[2] ? "px-good" : "") + '">' + (p.nat === s[2] ? "✓ නිවැරදියි. " : "✗ නැවත සලකා බලන්න. ") + explain(sel) + "</p>" : ""));
       }
       ctx.pane.innerHTML = h + table(); wire();
+      tubes.forEach((t, i) => { t.g.position.y = 1.2 + (step === 3 && i === sel ? 1.6 : 0); if (t.label) t.label.pos.y = 13 + 3.6 + (i % 2 ? 3.4 : 0) + (step === 3 && i === sel ? 1.6 : 0); });   // the tube being judged stands up
+      st.invalidate();
     }
     function explain(i) {
       return ["ප්‍රබල අම්ලයක් (HCl) හා ප්‍රබල භස්මයක් (NaOH) අතර ලවණයකි; අයන ජලවිච්ඡේදනය නොවේ.", "දුබල අම්ලයක් (CH₃COOH) හා ප්‍රබල භස්මයක ලවණයකි; CH₃COO⁻ ජලවිච්ඡේදනයෙන් OH⁻ සෑදේ.", "දුබල අම්ලයක් හා දුබල භස්මයක ලවණයකි; අයන දෙකම සමාන ලෙස ජලවිච්ඡේදනය වේ.", "ප්‍රබල අම්ලයක් හා දුබල භස්මයක (NH₃) ලවණයකි; NH₄⁺ ජලවිච්ඡේදනයෙන් H₃O⁺ සෑදේ.", "Zn²⁺ සජලීය අයනය ජලවිච්ඡේදනයෙන් H₃O⁺ නිකුත් කරයි.", "කුඩා, ඉහළ ආරෝපණ Al³⁺ අයනය ප්‍රබල ලෙස ජලවිච්ඡේදනය වී H₃O⁺ සාදයි.", "Mg²⁺ ඉතා සුළු වශයෙන් ජලවිච්ඡේදනය වේ; ද්‍රාවණය ආසන්න වශයෙන් උදාසීන ය.", "ආසුත ජලයේ දියවූ CO₂ නිසා pH 7 ට මඳක් අඩු විය හැකි ය."][i];
@@ -363,7 +372,7 @@
     const drop = new T.Mesh(new T.SphereGeometry(.14, 10, 8), B.liquidMat(0xeaf6ff, .9)); drop.visible = false; B.scene.add(drop);
     const flame = new T.Mesh(new T.ConeGeometry(.9, 3.6, 14, 1, true), new T.MeshBasicMaterial({ color: 0x5a8dff, transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending })); flame.position.set(11, 4, 2); flame.visible = false; B.scene.add(flame);
     const lblB = st.label("0.100 M HCl", new T.Vector3(0, by0 + BURH + 5, -4), "tag"), lblF = st.label("Na₂CO₃ 50.00 cm³", new T.Vector3(0, 12, 0), "tag");
-    const fly = setupCam(ctx, { bench: { theta: .35, phi: 1.12, dist: st.camera.aspect < .9 ? 92 : 76, target: new T.Vector3(0, 26, 0) }, flask: { theta: .25, phi: 1.3, dist: 24, target: new T.Vector3(0, 6, 0) }, burette: { theta: .02, phi: 1.52, dist: 13, target: new T.Vector3(0, 30, -4) } }, "bench");
+    const fly = setupCam(ctx, { bench: { theta: -.5, phi: 1.2, dist: st.camera.aspect < .9 ? 74 : 66, target: new T.Vector3(1, 21, 0) }, flask: { theta: .25, phi: 1.3, dist: 24, target: new T.Vector3(0, 6, 0) }, burette: { theta: .02, phi: 1.52, dist: 13, target: new T.Vector3(0, 30, -4) } }, "bench");
     ctx.views([["bench", "සියල්ල"], ["flask", "ප්ලාස්කුව"], ["burette", "බියුරෙට්ටුව"]], "bench", k => { if (k === "burette") { const v = { theta: .02, phi: 1.52, dist: 13, target: new T.Vector3(0, by0 + yOfReading(S.r0 + S.va), -4) }; st.fly(v); ctx.setViewBtn(k); } else fly(k); });
 
     const S = { r0: 0, va: 0, flow: 0, pp: false, mo: false, warm: false, v1: null, v2: null, curve: [] };

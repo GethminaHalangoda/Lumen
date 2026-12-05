@@ -22,8 +22,8 @@
     const wall = new T.Mesh(new T.PlaneGeometry(140, 70), new T.MeshStandardMaterial({ color: 0xe8ebf0, roughness: .9 }));
     wall.position.set(4, 34, -26); scene.add(wall);
 
-    const glassMat = op => new T.MeshPhysicalMaterial({ color: 0xf2fbff, transparent: true, opacity: op || .18, roughness: .04, metalness: 0, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: .04, side: T.DoubleSide, depthWrite: false });
-    const liquidMat = (color, op) => new T.MeshPhysicalMaterial({ color, transparent: true, opacity: op == null ? .45 : op, roughness: .1, metalness: 0, envMapIntensity: 1.1, depthWrite: false, side: T.DoubleSide });
+    const glassMat = op => new T.MeshPhysicalMaterial({ color: 0xf2fbff, transparent: true, opacity: (op || .18) * .7, roughness: .04, metalness: 0, envMapIntensity: 1.1, clearcoat: 1, clearcoatRoughness: .04, side: T.DoubleSide, depthWrite: false });
+    const liquidMat = (color, op) => kit.liquidFx(new T.MeshPhysicalMaterial({ color, transparent: true, opacity: op == null ? .45 : op, roughness: .1, metalness: 0, envMapIntensity: 1.1, depthWrite: false, side: T.DoubleSide }));
 
     /** A beaker (radius r, height h) with liquid you can fill, colour and cloud. */
     function beaker(x, z, r, h, name) {

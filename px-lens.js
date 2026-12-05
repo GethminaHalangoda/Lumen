@@ -136,7 +136,7 @@
     const vOf = u => u * f / (u - f);                              // image distance (real) for an object at u > f
     const eye = EyeView(ctx, () => { const v = vOf(S.u), xe = Math.max(v, S.p) + 34; return { pos: new T.Vector3(xe, H + .15, S.eyeX), look: new T.Vector3(Math.min(v, S.p), H, 0), zoom: .13 }; });
     const o = st.orbit;
-    const VIEWS = { bench: { theta: .55, phi: 1.12, dist: st.camera.aspect < .9 ? 150 : 120, target: new T.Vector3(0, 8, 0) } };
+    const VIEWS = { bench: st.camera.aspect < .9 ? { theta: -.95, phi: 1.1, dist: 112, target: new T.Vector3(-6, 8, 0) } : { theta: .55, phi: 1.12, dist: 120, target: new T.Vector3(0, 8, 0) } };   // phones: look along the bench so it fills the tall screen
     o.minDist = 20; o.maxDist = 220; o.panLimit = 70; Object.assign(o, VIEWS.bench); o.target.copy(VIEWS.bench.target); o.apply();
     st.panCenter = new T.Vector3(10, 8, 0);
     ctx.views([["bench", "මේසය"], ["eye", "ඇසින්"]], "bench", async k => { if (k === "eye") { await eye.enter(); update(); render(); } else { eye.leave(); update(); render(); st.fly(VIEWS.bench); } });
@@ -253,7 +253,7 @@
     const vOf = u => u * f / (u + f);                              // virtual image distance (same side as the object)
     const eye = EyeView(ctx, () => ({ pos: new T.Vector3(Y + Math.max(S.x, 8) + 34, H + .1, S.eyeX), look: new T.Vector3(Y - S.x * .5, H, 0), zoom: .15 }));
     const o = st.orbit;
-    const VIEWS = { bench: { theta: .6, phi: 1.12, dist: st.camera.aspect < .9 ? 130 : 105, target: new T.Vector3(-5, 8, 0) } };
+    const VIEWS = { bench: st.camera.aspect < .9 ? { theta: -.95, phi: 1.1, dist: 104, target: new T.Vector3(-10, 8, 0) } : { theta: .6, phi: 1.12, dist: 105, target: new T.Vector3(-5, 8, 0) } };
     o.minDist = 20; o.maxDist = 220; o.panLimit = 70; Object.assign(o, VIEWS.bench); o.target.copy(VIEWS.bench.target); o.apply();
     st.panCenter = new T.Vector3(-5, 8, 0);
     ctx.views([["bench", "මේසය"], ["eye", "ඇසින්"]], "bench", async k => { if (k === "eye") { await eye.enter(); update(); render(); } else { eye.leave(); update(); render(); st.fly(VIEWS.bench); } });
