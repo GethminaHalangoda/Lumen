@@ -53,6 +53,26 @@
       en: "Volume and temperature of a gas at constant pressure (Charles' law)", mins: 15, c1: "#fff0e6", c2: "#ffd2b3"
     },
     {
+      id: "press24", file: "px-heat.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 24",
+      title: "නියත පරිමාවේ දී වායුවක පීඩනය හා නිරපේක්ෂ උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
+      en: "Pressure and absolute temperature of a gas at constant volume", mins: 15, c1: "#f0ecff", c2: "#d5cbff"
+    },
+    {
+      id: "mix25", file: "px-heat.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 25",
+      title: "මිශ්‍රණ ක්‍රමයෙන් ඝන ද්‍රව්‍යයක විශිෂ්ට තාප ධාරිතාව සෙවීම",
+      en: "Specific heat capacity of a solid by the method of mixtures", mins: 15, c1: "#fdf0e4", c2: "#f3cfa9"
+    },
+    {
+      id: "cool26", file: "px-heat.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 26",
+      title: "සිසිලන ක්‍රමයෙන් ද්‍රවයක විශිෂ්ට තාප ධාරිතාව සෙවීම",
+      en: "Specific heat capacity of a liquid by the method of cooling", mins: 15, c1: "#e6f4ff", c2: "#bfe0ff"
+    },
+    {
+      id: "ice27", file: "px-heat.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 27",
+      title: "මිශ්‍රණ ක්‍රමයෙන් අයිස්වල ද්‍රවාංකයේ විශිෂ්ට ගුප්ත තාපය සෙවීම",
+      en: "Specific latent heat of fusion of ice by the method of mixtures", mins: 15, c1: "#e9fbff", c2: "#bdeef8"
+    },
+    {
       id: "mgrate", file: "px-chem.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 30",
       title: "Mg සහ අම්ලය අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි අම්ල සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Effect of acid concentration on the rate of the Mg + HCl reaction", mins: 15, c1: "#dcf5ea", c2: "#b5e8d2"
@@ -86,12 +106,40 @@
       id: "tit36", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 36",
       title: "ෆිනොල්ප්තලීන් හා මෙතිල් ඔරේන්ජ් භාවිතයෙන් Na₂CO₃ සහ HCl අතර අනුමාපනය",
       en: "Na₂CO₃ + HCl titration with two indicators", mins: 12, c1: "#fff0f6", c2: "#ffc7df"
+    },
+    {
+      id: "ksp37", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 37",
+      title: "Ca(OH)₂ හි ද්‍රාව්‍යතා ගුණිතය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      en: "Solubility product of Ca(OH)₂ (common ion, temperature and pH)", mins: 15, c1: "#f3f6ec", c2: "#d9e6c3"
+    },
+    {
+      id: "kd38", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 38",
+      title: "ජලය හා බියුටන්-1-ඕල් අතර එතනොයික් අම්ලයේ ව්‍යාප්ති සංගුණකය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      en: "Distribution coefficient of ethanoic acid between water and butan-1-ol", mins: 15, c1: "#fff7e6", c2: "#f7dca5"
+    },
+    {
+      id: "metal39", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 39",
+      title: "විද්‍යුත් රසායනික ශ්‍රේණියේ පොදු ලෝහවල සාපේක්ෂ පිහිටීම් පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      en: "Relative positions of metals in the electrochemical series", mins: 15, c1: "#e8f2ff", c2: "#bcd6f7"
+    },
+    {
+      id: "agcl40", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 40",
+      title: "සම්මත Ag(s), AgCl(s) | Cl⁻(aq) ඉලෙක්ට්‍රෝඩය පිළියෙල කිරීම",
+      en: "Preparing a standard Ag/AgCl reference electrode", mins: 12, c1: "#f1f1f4", c2: "#d4d5dd"
     }
   ];
   const defs = {};            // registered practicals (from their files)
   const PX = window.PX = { ver, store, esc, register(d) { defs[d.id] = d; } };
 
   const ART = {
+    press24: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f0ecff"/><path d="M70 40 h80 v80 h-80z" fill="#cfe6ff" fill-opacity=".6" stroke="#9aa"/><circle cx="108" cy="86" r="22" fill="#fff" fill-opacity=".55" stroke="#7a8cc9" stroke-width="2"/><rect x="104" y="30" width="8" height="38" fill="#fff" stroke="#7a8cc9"/><path d="M108 30 C110 14 170 12 206 26" fill="none" stroke="#7a8cc9" stroke-width="2.5"/><circle cx="230" cy="44" r="30" fill="#fbfbf7" stroke="#2b3038" stroke-width="6"/><line x1="230" y1="44" x2="250" y2="30" stroke="#c81e1e" stroke-width="3"/><path d="M100 132 l8 -16 l8 16z" fill="#5a8dff" opacity=".85"/></svg>',
+    mix25: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdf0e4"/><path d="M60 50 h60 v70 h-60z" fill="#cfe6ff" fill-opacity=".55" stroke="#aab"/><rect x="80" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".6" stroke="#99a"/><g fill="#6f7680"><circle cx="85" cy="100" r="4"/><circle cx="93" cy="96" r="4"/><circle cx="88" cy="90" r="4"/><circle cx="92" cy="104" r="4"/></g><path d="M196 54 h56 v64 h-56z" fill="#d08a57"/><path d="M200 70 h48 v46 h-48z" fill="#a9d6ff" opacity=".85"/><rect x="234" y="24" width="5" height="80" fill="#fff" stroke="#c33"/><rect x="235" y="64" width="3" height="40" fill="#d62828"/><path d="M150 70 q20 -26 40 -6" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="4 4"/></svg>',
+    cool26: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e6f4ff"/><line x1="40" y1="20" x2="40" y2="120" stroke="#333" stroke-width="2"/><line x1="40" y1="120" x2="290" y2="120" stroke="#333" stroke-width="2"/><path d="M42 30 C90 70 160 96 286 108" fill="none" stroke="#1c7ed6" stroke-width="4"/><path d="M42 30 C70 74 110 98 200 112" fill="none" stroke="#e8590c" stroke-width="4"/><circle cx="262" cy="36" r="20" fill="none" stroke="#4c8bf5" stroke-width="4"/><path d="M262 36 l14 -6 M262 36 l-6 14 M262 36 l-14 6 M262 36 l6 -14" stroke="#4c8bf5" stroke-width="5"/></svg>',
+    ice27: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e9fbff"/><path d="M110 40 h90 v84 h-90z" fill="#d08a57"/><path d="M116 62 h78 v60 h-78z" fill="#a9d6ff" opacity=".9"/><rect x="134" y="58" width="16" height="14" rx="3" fill="#f2fbff" stroke="#9bd" transform="rotate(14 142 65)"/><rect x="160" y="62" width="14" height="12" rx="3" fill="#f2fbff" stroke="#9bd"/><rect x="178" y="14" width="5" height="90" fill="#fff" stroke="#c33"/><rect x="179" y="70" width="3" height="34" fill="#d62828"/><g fill="#f2fbff" stroke="#9bd"><rect x="230" y="96" width="18" height="16" rx="3"/><rect x="252" y="100" width="16" height="14" rx="3"/><rect x="240" y="80" width="16" height="14" rx="3"/></g></svg>',
+    ksp37: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6ec"/><path d="M60 40 h70 v80 h-70z" fill="#eef4ff" fill-opacity=".7" stroke="#aab"/><path d="M62 104 h66 v14 h-66z" fill="#f4f4ee"/><g fill="#fff"><circle cx="76" cy="110" r="3"/><circle cx="96" cy="112" r="3"/><circle cx="114" cy="109" r="3"/></g><rect x="200" y="6" width="9" height="70" fill="#fff" stroke="#99a"/><rect x="201" y="26" width="7" height="50" fill="#e3f2ff"/><rect x="196" y="78" width="17" height="5" fill="#1e40af"/><path d="M180 132 l12 -36 v-10 h34 v10 l12 36z" fill="#fff" fill-opacity=".5" stroke="#d99"/><path d="M183 130 l8 -24 h36 l8 24z" fill="#e0469a" fill-opacity=".7"/></svg>',
+    kd38: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fff7e6"/><path d="M130 12 h60 l-6 70 l-20 18 v30 h-8 v-30 l-20 -18z" fill="#fff" fill-opacity=".55" stroke="#b9a06a" stroke-width="2"/><path d="M134 30 h52 l-2 22 h-48z" fill="#f2d48a" opacity=".85"/><path d="M136 52 h48 l-3 30 l-19 16 l-19 -16z" fill="#bfe1ff" opacity=".85"/><line x1="134" y1="52" x2="186" y2="52" stroke="#8a6d2a" stroke-width="1.5"/><rect x="152" y="104" width="16" height="5" fill="#1e40af"/></svg>',
+    metal39: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e8f2ff"/><g stroke="#9aa" fill="#fff" fill-opacity=".6"><path d="M40 20 h18 v86 a9 9 0 0 1 -18 0z"/><path d="M80 20 h18 v86 a9 9 0 0 1 -18 0z"/><path d="M120 20 h18 v86 a9 9 0 0 1 -18 0z"/><path d="M160 20 h18 v86 a9 9 0 0 1 -18 0z"/><path d="M200 20 h18 v86 a9 9 0 0 1 -18 0z"/><path d="M240 20 h18 v86 a9 9 0 0 1 -18 0z"/></g><path d="M41 60 h16 v46 a8 8 0 0 1 -16 0z" fill="#e8eef5"/><path d="M81 60 h16 v46 a8 8 0 0 1 -16 0z" fill="#d6ead2"/><path d="M121 60 h16 v46 a8 8 0 0 1 -16 0z" fill="#6aa7e8"/><path d="M161 60 h16 v46 a8 8 0 0 1 -16 0z" fill="#eef1f4"/><path d="M201 60 h16 v46 a8 8 0 0 1 -16 0z" fill="#eef1f4"/><path d="M241 60 h16 v46 a8 8 0 0 1 -16 0z" fill="#eef1f4"/><rect x="126" y="70" width="6" height="34" fill="#b4542f"/><rect x="46" y="70" width="6" height="34" fill="#8d96a3"/></svg>',
+    agcl40: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f1f1f4"/><path d="M80 60 h120 v66 h-120z" fill="#dff0ff" fill-opacity=".7" stroke="#99a"/><rect x="112" y="24" width="5" height="90" fill="#cfd4da"/><rect x="112" y="80" width="5" height="34" fill="#7a5a48"/><rect x="164" y="24" width="7" height="90" fill="#333"/><g fill="#fff"><circle cx="160" cy="100" r="2.5"/><circle cx="174" cy="92" r="2"/><circle cx="166" cy="84" r="2.5"/></g><rect x="220" y="20" width="70" height="44" rx="6" fill="#2b3038"/><text x="255" y="48" fill="#7cfc9a" font-size="16" font-family="monospace" text-anchor="middle">2.0 V</text><path d="M114 24 C114 6 230 6 236 20" fill="none" stroke="#d62828" stroke-width="2.5"/><path d="M168 24 C168 12 270 10 276 20" fill="none" stroke="#222" stroke-width="2.5"/></svg>',
     lens211: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e3f6ff"/><rect x="0" y="112" width="320" height="26" fill="#d6b48a"/><line x1="10" y1="70" x2="310" y2="70" stroke="#7aa" stroke-dasharray="4 4"/><ellipse cx="150" cy="70" rx="7" ry="30" fill="#cfeeff" stroke="#5a9bd5" stroke-width="2"/><line x1="80" y1="70" x2="80" y2="104" stroke="#555" stroke-width="2"/><circle cx="80" cy="104" r="4" fill="#e11d48"/><line x1="230" y1="70" x2="230" y2="30" stroke="#999" stroke-width="2"/><circle cx="230" cy="30" r="4" fill="#e11d48" opacity=".7"/><line x1="232" y1="70" x2="232" y2="104" stroke="#555" stroke-width="2"/><circle cx="232" cy="104" r="4" fill="#2563eb"/></svg>',
     lens212: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e9ecff"/><rect x="0" y="112" width="320" height="26" fill="#d6b48a"/><line x1="10" y1="62" x2="310" y2="62" stroke="#88a" stroke-dasharray="4 4"/><path d="M144 32 Q152 62 144 92 L160 92 Q152 62 160 32 Z" fill="#dfe6ff" stroke="#6b7bd5" stroke-width="2"/><line x1="70" y1="62" x2="70" y2="24" stroke="#555" stroke-width="2"/><circle cx="70" cy="24" r="4" fill="#e11d48"/><rect x="190" y="64" width="5" height="48" fill="#c9d3dc" stroke="#889"/><line x1="250" y1="62" x2="250" y2="100" stroke="#555" stroke-width="2"/><circle cx="250" cy="100" r="4" fill="#2563eb"/></svg>',
     quill22: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef2f5"/><rect x="0" y="118" width="320" height="20" fill="#cdd5dc"/><g transform="rotate(-24 40 116)"><rect x="40" y="108" width="250" height="12" fill="#efe6cc"/><rect x="40" y="104" width="250" height="5" fill="#fff" stroke="#9ab" /><rect x="40" y="105" width="100" height="3" fill="#bfe3ff"/><rect x="140" y="104.5" width="26" height="4" fill="#c9ced6"/></g><rect x="268" y="10" width="6" height="108" fill="#555"/></svg>',
@@ -112,11 +160,20 @@
   /* ============================================================
      Practicals page
      ============================================================ */
-  let filter = "all";
-  function renderHome() {
-    const root = $("#pxHome"); if (!root) return;
+  let filter = "all", query = "";
+  const numOf = p => (p.no.match(/[\d.]+/) || [""])[0];          // "පරීක්ෂණ අංක 21.1" -> "21.1"
+  /** Search: a number finds the practical with that NIE number (24, 21.1; "2" shows 20–29), words search the titles. */
+  function matches(p) {
+    const q = query.trim().toLowerCase().replace(/^(no\.?|#|අංක)\s*/, "");
+    if (!q) return true;
+    if (/^\d+(\.\d*)?$/.test(q)) return numOf(p).startsWith(q);
+    return (p.title + " " + p.en + " " + p.subj).toLowerCase().includes(q);
+  }
+  function cardsHtml() {
     const res = store.get("px-results", {});
-    const cards = LIST.filter(p => filter === "all" || p.subject === filter).map(p => {
+    const shown = LIST.filter(p => (filter === "all" || p.subject === filter) && matches(p));
+    if (!shown.length) return '<p class="px-none">“' + esc(query.trim()) + '” ට ගැළපෙන ප්‍රායෝගිකයක් නැත. පරීක්ෂණ අංකය (උදා. 24 හෝ 21.1) හෝ නමේ කොටසක් ටයිප් කරන්න.</p>';
+    return shown.map(p => {
       const rows = (res[p.id] || []).length;
       return '<button type="button" class="px-card" data-open="' + p.id + '" style="--px-c1:' + p.c1 + '">' +
         '<div class="px-art">' + (ART[p.id] || "") + '<span class="px-sub">' + p.subj + '</span><span class="px-3d">3D</span></div>' +
@@ -124,14 +181,28 @@
         '<div class="px-foot"><span>' + (rows ? '<span class="px-done">✓ පාඨාංක ' + rows + 'ක්</span>' : "මිනිත්තු " + p.mins + " පමණ") + '</span>' +
         '<span class="px-go">' + (rows ? "නැවත විවෘත කරන්න" : "ආරම්භ කරන්න") + '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div></div></button>';
     }).join("");
+  }
+  function renderHome() {
+    const root = $("#pxHome"); if (!root) return;
     root.innerHTML =
       '<div class="px-hero"><small>අ.පො.ස. (උසස් පෙළ) ප්‍රායෝගික</small><h2>Practicals</h2>' +
       '<p>ජාතික අධ්‍යාපන ආයතනයේ ප්‍රායෝගික අත්පොතට අනුව සකස් කළ ත්‍රිමාණ (3D) පරීක්ෂණාගාරය. උපකරණ හසුරුවමින්, පාඨාංක ගනිමින් පියවරෙන් පියවර පරීක්ෂණය කරන්න.</p></div>' +
       '<div class="px-filter" role="group" aria-label="විෂයය">' +
       [["all", "සියල්ල"], ["physics", "භෞතික විද්‍යාව"], ["chemistry", "රසායන විද්‍යාව"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + "</button>").join("") + "</div>" +
-      '<div class="px-grid">' + cards + "</div>" +
+      '<label class="px-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="pxQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="පරීක්ෂණ අංකයෙන් සොයන්න (උදා. 24)" aria-label="පරීක්ෂණ අංකයෙන් හෝ නමෙන් සොයන්න" value="' + esc(query) + '"></label>' +
+      '<div class="px-grid" id="pxGrid">' + cardsHtml() + "</div>" +
       '<p class="px-soon">තවත් ප්‍රායෝගික පරීක්ෂණ ඉක්මනින් එක් වේ.</p>';
   }
+  document.addEventListener("input", e => {
+    if (e.target.id !== "pxQ") return;
+    query = e.target.value;
+    const g = $("#pxGrid"); if (g) g.innerHTML = cardsHtml();      // only the cards change, so typing keeps going
+  });
+  document.addEventListener("keydown", e => {
+    if (e.target.id !== "pxQ" || e.key !== "Enter") return;
+    const first = $("#pxGrid [data-open]");
+    if (first && document.querySelectorAll("#pxGrid [data-open]").length === 1) { e.target.blur(); open(first.dataset.open); }   // one match: open it
+  });
   document.addEventListener("click", e => {
     const f = e.target.closest && e.target.closest("#pxHome [data-f]");
     if (f) { filter = f.dataset.f; renderHome(); return; }
@@ -534,8 +605,35 @@
       const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
       return t;
     };
+    /** Makes a liquid easy to see on a white bench: real liquids look deeper at their edges (more liquid
+        to look through), so the colour darkens and the body thickens towards the sides. Every liquid in
+        every lab uses this, so they all read clearly without changing how the labs set their colours. */
+    const liquidFx = m => {
+      m.envMapIntensity = Math.min(m.envMapIntensity == null ? 1 : m.envMapIntensity, .55);   // less white shine
+      if (m.roughness != null) m.roughness = Math.max(m.roughness, .22);
+      m.onBeforeCompile = sh => {
+        // part of the colour glows on its own, so the lab lights cannot dull it to grey
+        sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * 0.42;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <dithering_fragment>", `#include <dithering_fragment>
+        {
+          float rim = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+          rim = rim * rim;
+          float luma = dot(gl_FragColor.rgb, vec3(0.299, 0.587, 0.114));
+          gl_FragColor.rgb = max(mix(vec3(luma), gl_FragColor.rgb, 1.35), 0.0);   // the bright lab light washes colours out: win them back
+          gl_FragColor.rgb *= mix(0.86, 0.48, rim);
+          gl_FragColor.a = clamp(gl_FragColor.a * (1.45 + 1.1 * rim), 0.0, 1.0);
+        }`);
+      };
+      m.customProgramCacheKey = () => "lumen-liquid";
+      return m;
+    };
     return {
       canvasTex,
+      liquidFx,
+      /** A liquid material (see liquidFx). */
+      liquid(color, op) {
+        return liquidFx(new T.MeshStandardMaterial({ color, transparent: true, opacity: op == null ? .5 : op, roughness: .22, metalness: 0, depthWrite: false, side: T.DoubleSide }));
+      },
       /** A soft round shadow under an object (cheap, no shadow maps). */
       shadow(w, d, strength) {
         const tex = canvasTex(128, 128, (g, W) => {

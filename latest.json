@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.5.2",
-    "versionCode":  20502,
-    "file":  "apk/Lumen-2.5.2.apk",
-    "size":  2498346,
-    "sha256":  "947e97ccbce8839f44ad67dcc413bbf89eb23449c32e6a890b63d2d9df2d9ffe",
-    "date":  "2026-12-04",
-    "notes":  "Smoother timer: the digits now melt into the next number"
+    "versionName":  "2.6.1",
+    "versionCode":  20601,
+    "file":  "apk/Lumen-2.6.1.apk",
+    "size":  2547597,
+    "sha256":  "49af31d2c67e4f4879becc7a517f2e73360117b68b60bd1ba67b70c43f0e138f",
+    "date":  "2026-12-05",
+    "notes":  "Quizzes format science for you (H2O, dm3, 10^-3) and you can search practicals by number"
 }

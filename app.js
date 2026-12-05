@@ -155,18 +155,64 @@
     renderTasks();
   }
 
-  function renderNow() {
-    const t = tasks.find(x => !x.done);
-    now.textContent = "";
-    if (t) {
-      now.append("Working on ");
-      const s = document.createElement("strong");
-      s.textContent = t.text;
-      now.appendChild(s);
-    } else {
-      now.textContent = "No task selected. Add one in Tasks.";
-    }
+  /* "Working on": what the timer shows. Picked from the open tasks, typed in, or nothing; kept in its own
+     key so the task list itself is never changed. With no pick it shows the first open task, as before. */
+  let workPick = store.get("focus-working-on", null);                  // {id} | {text} | {none:true} | null
+  function workingOn() {
+    const open = tasks.filter(t => !t.done);
+    if (workPick && workPick.none) return null;
+    if (workPick && typeof workPick.text === "string" && workPick.text.trim()) return { text: workPick.text.trim(), own: true };
+    if (workPick && workPick.id != null) { const t = open.find(x => x.id === workPick.id); if (t) return { text: t.text, id: t.id }; }
+    return open[0] ? { text: open[0].text, id: open[0].id } : null;
   }
+  function setWorkPick(p) { workPick = p; store.set("focus-working-on", p); renderNow(); mTaskLine(); }
+  function renderNow() {
+    const w = workingOn();
+    now.textContent = "";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "now-pick"; b.setAttribute("aria-haspopup", "dialog");
+    if (w) {
+      b.append("Working on ");
+      const s = document.createElement("strong"); s.textContent = w.text; b.appendChild(s);
+    } else b.append(tasks.some(t => !t.done) || (workPick && workPick.none) ? "Not working on a task" : "No task selected. Add one in Tasks.");
+    const c = document.createElement("span"); c.className = "chg"; c.textContent = w ? "Change" : "Choose"; b.appendChild(c);
+    b.addEventListener("click", openWork);
+    now.appendChild(b);
+  }
+  const wkSheet = $("#workSheet"), wkList = $("#wkList");
+  function renderWork() {
+    const w = workingOn(), open = tasks.filter(t => !t.done);
+    wkList.textContent = "";
+    const opt = (label, checked, onPick, cls, note) => {
+      const o = document.createElement("button");
+      o.type = "button"; o.className = "wk-opt" + (cls ? " " + cls : ""); o.setAttribute("role", "radio"); o.setAttribute("aria-checked", String(checked));
+      const s = document.createElement("span"); s.textContent = label; o.appendChild(s);
+      if (note) { const n = document.createElement("small"); n.textContent = note; o.appendChild(n); }
+      o.addEventListener("click", () => { onPick(); closeWork(); });
+      wkList.appendChild(o);
+    };
+    open.forEach(t => opt(t.text, !!(w && w.id === t.id), () => setWorkPick({ id: t.id })));
+    if (w && w.own) opt(w.text, true, () => {}, "", "your own");
+    opt("Nothing in particular", !w, () => setWorkPick({ none: true }), "quiet");
+    $("#wkInput").value = "";
+  }
+  function openWork() { renderWork(); wkSheet.hidden = false; requestAnimationFrame(() => wkSheet.classList.add("open")); }
+  function closeWork() {
+    if (wkSheet.hidden) return;
+    wkSheet.classList.remove("open");
+    setTimeout(() => { if (!wkSheet.classList.contains("open")) wkSheet.hidden = true; }, 260);
+  }
+  $("#wkDone").addEventListener("click", closeWork);
+  wkSheet.addEventListener("click", e => { if (e.target === wkSheet) closeWork(); });
+  wkSheet.addEventListener("keydown", e => { if (e.key === "Escape") closeWork(); });
+  $("#wkOwn").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("#wkInput").value.trim();
+    if (v) { setWorkPick({ text: v }); closeWork(); }
+  });
+  { const mb = $("#mTaskBtn"); if (mb) mb.addEventListener("click", openWork); }
+  H.closeWork = closeWork;
+  H.workOpen = () => !wkSheet.hidden;
 
   function renderTasks(popId) {
     mTaskLine();
@@ -1955,8 +2001,11 @@
     el.textContent = d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + " " + d.getDate() + " " + d.toLocaleDateString("en-GB", { month: "short" }).toUpperCase();
   }
   function mTaskLine() {
-    const open = tasks.filter(t => !t.done), el = $("#mTaskTx");
-    if (el) el.textContent = open.length ? open[0].text + (open.length > 1 ? "  +" + (open.length - 1) + " more" : "") : "No tasks in your queue yet.";
+    const open = tasks.filter(t => !t.done), el = $("#mTaskTx"), w = workingOn();
+    if (!el) return;
+    el.textContent = "";
+    if (w) { el.append("Working on "); const b = document.createElement("b"); b.textContent = w.text; el.appendChild(b); }
+    else el.textContent = open.length || (workPick && workPick.none) ? "Not working on a task · tap to choose" : "No tasks in your queue yet.";
   }
   const hm = s => (s >= 3600 ? Math.floor(s / 3600) + "h " : "") + Math.floor(s % 3600 / 60) + "m";
   H.setTarget = (sec, goalSec, signed) => {
@@ -2452,6 +2501,54 @@
         '<button type="button" class="btn qz-new" data-fx="ripple">Create quiz</button>';
     }
   }
+  /* ---------- science formatting for quizzes ----------
+     The quiz is saved exactly as typed; it is only drawn nicely: H2O → H₂O, Fe3+ → Fe³⁺, SO4^2- → SO₄²⁻,
+     22.2 dm3 / dm^3 → dm³, mol dm-3 → mol dm⁻³, 2.0 x 10^-3 → 2.0 × 10⁻³, m1 → m₁, -> → →, <=> → ⇌.
+     The text is escaped first and only digits and signs are wrapped, so it can never inject markup. */
+  const ELEM = new Set("H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am".split(" "));
+  const UNIT = "(?:dm|cm|mm|km|nm|m|s|ms|mol|kg|g|mg|J|kJ|N|Pa|kPa|K|W|kW|Hz|L|A|V|C)";
+  const sup = t => "<sup>" + t.replace(/-/g, "−") + "</sup>", sub = t => "<sub>" + t + "</sub>";
+  function sciFormula(core) {
+    // one formula like 2H2O, Ca(OH)2, NH4+, Fe3+, OH-, Cl2; returns HTML or null when it is not a formula
+    const m = /^(\d*)((?:[A-Z][a-z]?\d*|\(|\)\d*|\[|\]\d*)+)([+\-−]?)$/.exec(core);
+    if (!m) return null;
+    const [, coef, body, sign] = m, syms = body.match(/[A-Z][a-z]?/g) || [];
+    if (!syms.length || !syms.every(s => ELEM.has(s))) return null;
+    if (!/\d/.test(body) && !sign) return null;                     // HCl, NaCl, CO: already fine as they are
+    if (sign && syms.length === 1 && /^[A-Z][a-z]?\d+$/.test(body)) return coef + body.replace(/\d+$/, "") + sup(body.match(/\d+$/)[0] + sign);   // Fe3+, Cu2+
+    if (sign && /\]\d+$/.test(body)) { const d = body.match(/\d+$/)[0]; return coef + body.slice(0, -d.length).replace(/([A-Za-z)\]])(\d+)/g, (_, a, n) => a + sub(n)) + sup(d + sign); }   // [FeSCN]2+, [Cu(NH3)4]2+
+    return coef + body.replace(/([A-Za-z)\]])(\d+)/g, (_, a, d) => a + sub(d)) + (sign ? sup(sign) : "");
+  }
+  function sciWord(word) {
+    const m = /^(.*?)((?:\((?:s|l|g|aq)\))?[.,;:!?]*)$/.exec(word), core = m[1], tail = m[2];   // keeps state symbols: Ca(OH)2(s)
+    let f = sciFormula(core);
+    if (f == null && /[.·]/.test(core) && /[A-Z]/.test(core)) {      // hydrates: CuSO4.5H2O
+      const parts = core.split(/[.·]/), out = parts.map(p => sciFormula(p) || (/^[A-Z]/.test(p) && p.split(/[A-Z]/).length > 1 && [...p.matchAll(/[A-Z][a-z]?/g)].every(s => ELEM.has(s[0])) && /^\d*[A-Za-z()]+$/.test(p) ? p : null));
+      if (out.every(x => x != null)) f = out.join("·");
+    }
+    return f == null ? word : f + tail;
+  }
+  function sci(raw) {
+    let s = String(raw == null ? "" : raw);
+    s = s.replace(/<=>|<->/g, "⇌").replace(/->/g, "→").replace(/>=/g, "≥").replace(/<=/g, "≤").replace(/\+\/-|\+-(?=\s*\d)/g, "±").replace(/!=/g, "≠")
+      .replace(/(\d)\s*[xX*]\s*(?=10\s*\^)/g, "$1 × ").replace(/(\d)\s+[xX*]\s+(?=\d)/g, "$1 × ")
+      .replace(/(\d)\s*(?:deg\s*C|°\s*C|oC)\b/g, "$1 °C").replace(/(\d)\s*deg\b/g, "$1°");
+    s = esc(s);
+    s = s.replace(/\^\{([^}]*)\}/g, (_, t) => sup(t)).replace(/\^\s*([+\-−]?[0-9.]+[+\-]?|[+\-]|[A-Za-z]+)/g, (_, t) => sup(t));
+    // units: dm3 after a number or a unit, any unit with a negative power (mol dm-3, m s-2)
+    s = s.replace(new RegExp("(?<=\\d\\s?|" + UNIT + "\\s)(" + UNIT + ")(\\d)(?![\\w])", "g"), (_, u, d) => u + sup(d))
+      .replace(new RegExp("(?<![\\w])(" + UNIT + ")-(\\d)(?![\\w])", "g"), (_, u, d) => u + sup("-" + d));
+    // words outside tags: formulas, then single-letter variables (m1 → m₁, θ1 → θ₁)
+    return s.split(/(<[^>]+>)/).map((part, i, all) => {
+      if (part.startsWith("<")) return part;
+      const insideSup = i > 0 && /^<su[bp]>$/.test(all[i - 1]);
+      if (insideSup) return part;
+      return part.split(/(\s+)/).map(w => /\s/.test(w) || !w ? w : sciWord(w)).join("")
+        .replace(/(^|[\s(=,])([a-zθλρωμαβ])(\d{1,2})(?=$|[\s),=;:.?!])/g, (_, a, l, d) => a + l + sub(d));
+    }).join("");
+  }
+  H.sci = sci;
+
   function qzCard(q) {
     const a = qzAns(q.id), right = QZ.right[q.id], answered = !!a;
     const head = '<div class="qz-c-h"><span class="avatar">' + av(q) + '</span><div class="qz-c-who"><b>' + esc(q.name || "Someone") + (q.ver ? BADGE : "") + '</b><small>' + qzAgo(q) + '</small></div><span class="qz-subj">' + esc(q.subject) + '</span></div>';
@@ -2459,10 +2556,10 @@
       let cls = "qz-opt";
       if (answered && right !== undefined) { if (i === right) cls += " right"; else if (i === a.p) cls += " wrong"; }
       if (answered && i === a.p) cls += " picked";
-      return '<button type="button" class="' + cls + '" data-q="' + esc(q.id) + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="qz-l">' + (q.type === "tf" ? "" : "ABCD"[i]) + '</span><span class="qz-t">' + esc(o) + '</span></button>';
+      return '<button type="button" class="' + cls + '" data-q="' + esc(q.id) + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="qz-l">' + (q.type === "tf" ? "" : "ABCD"[i]) + '</span><span class="qz-t">' + sci(o) + '</span></button>';
     }).join("");
-    const foot = answered ? '<p class="qz-res ' + (a.ok ? "ok" : "no") + '">' + (a.ok ? "Right answer · +1 point" : "Not this time" + (right >= 0 && right !== undefined ? ". The answer was " + esc(q.opts[right]) + "." : ".")) + "</p>" : "";
-    return '<article class="card qz-card' + (answered ? " done" : "") + (q.type === "tf" ? " tf" : "") + '" data-id="' + esc(q.id) + '">' + head + '<p class="qz-q">' + esc(q.q) + '</p><div class="qz-opts-a">' + opts + "</div>" + foot + "</article>";
+    const foot = answered ? '<p class="qz-res ' + (a.ok ? "ok" : "no") + '">' + (a.ok ? "Right answer · +1 point" : "Not this time" + (right >= 0 && right !== undefined ? ". The answer was " + sci(q.opts[right]) + "." : ".")) + "</p>" : "";
+    return '<article class="card qz-card' + (answered ? " done" : "") + (q.type === "tf" ? " tf" : "") + '" data-id="' + esc(q.id) + '">' + head + '<p class="qz-q">' + sci(q.q) + '</p><div class="qz-opts-a">' + opts + "</div>" + foot + "</article>";
   }
   function renderQuiz() {
     if (!$("#panel-quiz")) return;
@@ -2523,7 +2620,7 @@
     if (!user) return login();
     const sel = $("#qzSubject"), act = H.activeSubject();
     sel.innerHTML = H.getSubjects().map(s => '<option' + (act && act.name === s.name ? " selected" : "") + ">" + esc(s.name) + "</option>").join("");
-    QZ.pick = -1; qzDrawOpts(); $("#qzForm").hidden = false; $("#qzMine").hidden = true; $("#qzQ").focus();
+    QZ.pick = -1; qzDrawOpts(); qzPreview(); $("#qzForm").hidden = false; $("#qzMine").hidden = true; $("#qzQ").focus();
   }
   function qzCloseForm() { $("#qzForm").hidden = true; $("#qzMine").hidden = false; }
   $("#qzType").addEventListener("click", e => {
@@ -2532,6 +2629,17 @@
   });
   $("#qzOpts").addEventListener("click", e => { const m = e.target.closest(".qz-mark"); if (!m) return; QZ.pick = +m.dataset.i; qzDrawOpts(); });
   $("#qzCancel").addEventListener("click", qzCloseForm);
+  // live preview of the formatting, shown only when it changes something
+  function qzPreview() {
+    const q = $("#qzQ").value, opts = QZ.type === "tf" ? [] : $$("#qzOpts .qz-in").map(i => i.value);
+    const changed = [q].concat(opts).some(t => t.trim() && sci(t) !== esc(t));
+    $("#qzPrev").hidden = !changed;
+    if (!changed) return;
+    $("#qzPrevQ").innerHTML = sci(q);
+    $("#qzPrevO").innerHTML = opts.map((o, i) => o.trim() ? "<span>" + "ABCD"[i] + ". " + sci(o) + "</span>" : "").join("");
+  }
+  $("#qzForm").addEventListener("input", qzPreview);
+  $("#qzType").addEventListener("click", () => setTimeout(qzPreview, 0));
   $("#qzForm").addEventListener("submit", async e => {
     e.preventDefault();
     if (!user || QZ.busy) return;

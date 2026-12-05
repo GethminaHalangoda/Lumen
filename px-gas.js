@@ -65,7 +65,7 @@
     const hLine = new T.Mesh(new T.BoxGeometry(1, .08, .08), new T.MeshBasicMaterial({ color: 0xd61f45 })); R.scene.add(hLine);
     const lbl = { h: st.label("h", new T.Vector3(), "tag"), l: st.label("l", new T.Vector3(), "tag"), x: st.label("x", new T.Vector3(), "tag") };
     const o = st.orbit;
-    const VIEWS = { all: { theta: .45, phi: 1.1, dist: st.camera.aspect < .9 ? 210 : 165, target: new T.Vector3(45, 28, 0) }, thread: { theta: .2, phi: 1.2, dist: 45, target: new T.Vector3(40, 10, 0) } };
+    const VIEWS = { all: st.camera.aspect < .9 ? { theta: .9, phi: 1.14, dist: 125, target: new T.Vector3(40, 16, 0) } : { theta: .45, phi: 1.1, dist: 165, target: new T.Vector3(45, 28, 0) }, thread: { theta: .2, phi: 1.2, dist: 45, target: new T.Vector3(40, 10, 0) } };
     o.minDist = 15; o.maxDist = 280; o.panLimit = 80; Object.assign(o, VIEWS.all); o.target.copy(VIEWS.all.target); o.apply();
     st.panCenter = new T.Vector3(45, 25, 0);
     ctx.views([["all", "සියල්ල"], ["thread", "රසදිය කඳ"]], "all", k => { const v = Object.assign({}, VIEWS[k]); if (k === "thread") { const l = lOf(S.th), c = Math.cos(S.th * D2R), s = Math.sin(S.th * D2R); v.target = new T.Vector3((l + d.x / 2) * c, (l + d.x / 2) * s + 1, 0); } st.fly(v); });
@@ -157,7 +157,7 @@
     const BR = 5, BH = 30, by = 18.4;
     const bprof = [[0, .05], [BR - .1, .05], [BR, .2], [BR, BH], [BR + .3, BH + .3]].map(p => new T.Vector2(p[0], p[1]));
     const beaker = new T.Mesh(new T.LatheGeometry(bprof, 40), R.glass(.18)); beaker.position.y = by; beaker.renderOrder = 7; R.scene.add(beaker);
-    const water = new T.Mesh(new T.CylinderGeometry(BR - .08, BR - .08, BH - 4, 40), new T.MeshPhysicalMaterial({ color: 0xcfeaff, transparent: true, opacity: .32, roughness: .05, depthWrite: false })); water.position.y = by + (BH - 4) / 2 + .1; water.renderOrder = 3; R.scene.add(water);
+    const water = new T.Mesh(new T.CylinderGeometry(BR - .08, BR - .08, BH - 4, 40), PX.kit(T).liquidFx(new T.MeshPhysicalMaterial({ color: 0xc4e3ff, transparent: true, opacity: .32, roughness: .05, depthWrite: false, side: T.DoubleSide }))); water.position.y = by + (BH - 4) / 2 + .1; water.renderOrder = 3; R.scene.add(water);
     // the scale, the tube (closed end at the bottom, at the scale's zero), the thermometer and a stirrer
     const sc = new T.Mesh(new T.BoxGeometry(30, .3, 1.8), new T.MeshStandardMaterial({ map: scaleTex(R.kit, 30, 5), roughness: .6 }));
     sc.rotation.z = Math.PI / 2; sc.position.set(-1.2, by + 1.5 + 15, 0); R.scene.add(sc);
