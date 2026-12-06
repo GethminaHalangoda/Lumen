@@ -73,6 +73,31 @@
       en: "Specific latent heat of fusion of ice by the method of mixtures", mins: 15, c1: "#e9fbff", c2: "#bdeef8"
     },
     {
+      id: "steam28", file: ["px-heat.js", "px-heat2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 28",
+      title: "මිශ්‍රණ ක්‍රමයෙන් ජලයේ වාෂ්පීකරණයේ විශිෂ්ට ගුප්ත තාපය සෙවීම",
+      en: "Specific latent heat of vaporization of water by the method of mixtures", mins: 15, c1: "#f1f5fb", c2: "#cfdcef"
+    },
+    {
+      id: "dew29", file: ["px-heat.js", "px-heat2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 29",
+      title: "ඔප දැමූ කැලරිමීටරයක් භාවිතයෙන් වාතයේ සාපේක්ෂ ආර්ද්‍රතාව සෙවීම",
+      en: "Relative humidity of air with a polished calorimeter", mins: 12, c1: "#eef7f6", c2: "#c4e6e1"
+    },
+    {
+      id: "searle30", file: ["px-heat.js", "px-heat2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 30",
+      title: "සර්ල් ක්‍රමයෙන් ලෝහයක තාප සන්නායකතාව සෙවීම",
+      en: "Thermal conductivity of a metal by Searle's method", mins: 15, c1: "#fbf0e6", c2: "#efcfae"
+    },
+    {
+      id: "cell31", file: ["px-heat.js", "px-elec.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 31",
+      title: "ශුෂ්ක කෝෂයක අභ්‍යන්තර ප්‍රතිරෝධය හා විද්‍යුත් ගාමක බලය සෙවීම",
+      en: "Internal resistance and e.m.f. of a dry cell", mins: 12, c1: "#e8f0ff", c2: "#c2d4fb"
+    },
+    {
+      id: "bridge32", file: ["px-heat.js", "px-elec.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 32",
+      title: "මීටර සේතුව භාවිතයෙන් ලෝහයක (Cu) ප්‍රතිරෝධයේ උෂ්ණත්ව සංගුණකය සෙවීම",
+      en: "Temperature coefficient of resistance of copper with a metre bridge", mins: 15, c1: "#fdf3e7", c2: "#f1d6b0"
+    },
+    {
       id: "mgrate", file: "px-chem.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 30",
       title: "Mg සහ අම්ලය අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි අම්ල සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Effect of acid concentration on the rate of the Mg + HCl reaction", mins: 15, c1: "#dcf5ea", c2: "#b5e8d2"
@@ -126,12 +151,47 @@
       id: "agcl40", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 40",
       title: "සම්මත Ag(s), AgCl(s) | Cl⁻(aq) ඉලෙක්ට්‍රෝඩය පිළියෙල කිරීම",
       en: "Preparing a standard Ag/AgCl reference electrode", mins: 12, c1: "#f1f1f4", c2: "#d4d5dd"
+    },
+    {
+      id: "soap41", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 41",
+      title: "රසායනාගාරයේ දී සබන් සාම්පලයක් පිළියෙල කිරීම",
+      en: "Preparing a soap sample in the laboratory", mins: 15, c1: "#fdf8ec", c2: "#efe2bf"
+    },
+    {
+      id: "steam42", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 42",
+      title: "හුමාල ආසවනයෙන් සගන්ධ තෙල් නිස්සාරණය කිරීම",
+      en: "Extracting essential oil (cinnamon) by steam distillation", mins: 15, c1: "#f5f1e8", c2: "#dccfb3"
+    },
+    {
+      id: "bio43", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 43",
+      title: "ජෛව ඩීසල් පිළියෙල කිරීම",
+      en: "Preparing biodiesel", mins: 12, c1: "#fbf6e2", c2: "#ecdc9c"
+    },
+    {
+      id: "vin44", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 44",
+      title: "විනාකිරිවල ඇසිටික් අම්ල ප්‍රතිශතය නිර්ණය කිරීම",
+      en: "Percentage of acetic acid in vinegar", mins: 12, c1: "#fff2f7", c2: "#f6c9dc"
+    },
+    {
+      id: "do45", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 45",
+      title: "වින්ක්ලර් ක්‍රමයෙන් ජලයේ ද්‍රාවිත ඔක්සිජන් ප්‍රමාණය නිර්ණය කිරීම",
+      en: "Dissolved oxygen in water by the Winkler method", mins: 15, c1: "#eaf3ff", c2: "#bcd3f2"
     }
   ];
   const defs = {};            // registered practicals (from their files)
   const PX = window.PX = { ver, store, esc, register(d) { defs[d.id] = d; } };
 
   const ART = {
+    steam28: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f1f5fb"/><rect x="40" y="40" width="54" height="66" rx="8" fill="#b9c0c8"/><path d="M60 40 C60 18 150 14 176 34" fill="none" stroke="#5b4a3a" stroke-width="4"/><rect x="170" y="24" width="18" height="30" rx="6" fill="#fff" fill-opacity=".6" stroke="#99a"/><path d="M188 40 C210 40 220 50 224 70" fill="none" stroke="#99a" stroke-width="3"/><path d="M204 64 h50 v56 h-50z" fill="#d08a57"/><path d="M208 80 h42 v38 h-42z" fill="#a9d6ff" opacity=".9"/><g fill="#fff" opacity=".8"><circle cx="226" cy="74" r="5"/><circle cx="236" cy="66" r="4"/></g><rect x="118" y="20" width="6" height="96" fill="#e9e2d0"/></svg>',
+    dew29: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef7f6"/><path d="M80 40 h60 v80 h-60z" fill="#d08a57"/><path d="M80 40 h60 v80 h-60z" fill="#fff" opacity=".45"/><path d="M84 70 h52 v48 h-52z" fill="#a9d6ff" opacity=".8"/><rect x="104" y="58" width="12" height="10" rx="2" fill="#f2fbff" stroke="#9bd"/><path d="M180 40 h60 v80 h-60z" fill="#d08a57"/><rect x="128" y="12" width="5" height="90" fill="#fff" stroke="#c33"/><rect x="129" y="74" width="3" height="28" fill="#d62828"/><g fill="#fff" opacity=".9"><circle cx="90" cy="60" r="2"/><circle cx="98" cy="86" r="1.6"/><circle cx="124" cy="100" r="2"/><circle cx="88" cy="108" r="1.4"/></g></svg>',
+    searle30: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fbf0e6"/><rect x="40" y="60" width="240" height="30" rx="4" fill="#8b5e34"/><rect x="30" y="68" width="260" height="14" rx="7" fill="#c97b4a"/><rect x="14" y="58" width="26" height="34" rx="6" fill="#b9c0c8"/><path d="M240 64 q8 -10 16 0 q8 10 16 0" fill="none" stroke="#b87333" stroke-width="5"/><g fill="#fff" stroke="#c33"><rect x="98" y="14" width="5" height="56"/><rect x="150" y="14" width="5" height="56"/><rect x="232" y="18" width="5" height="50"/><rect x="262" y="18" width="5" height="50"/></g><g fill="#d62828"><rect x="99" y="34" width="3" height="36"/><rect x="151" y="44" width="3" height="26"/><rect x="233" y="52" width="3" height="16"/><rect x="263" y="56" width="3" height="12"/></g></svg>',
+    cell31: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e8f0ff"/><rect x="40" y="50" width="30" height="60" rx="8" fill="#1f6feb"/><rect x="50" y="42" width="10" height="8" fill="#c0c6cc"/><rect x="110" y="76" width="90" height="18" rx="9" fill="#a87b4f"/><rect x="146" y="68" width="12" height="16" fill="#2b3038"/><rect x="230" y="40" width="64" height="46" rx="6" fill="#2b3038"/><text x="262" y="70" fill="#7cfc9a" font-size="15" font-family="monospace" text-anchor="middle">1.48V</text><path d="M55 42 C55 20 240 18 262 40" fill="none" stroke="#d62828" stroke-width="3"/><path d="M70 100 C100 120 120 110 130 94" fill="none" stroke="#222" stroke-width="3"/></svg>',
+    bridge32: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdf3e7"/><rect x="20" y="96" width="280" height="22" rx="4" fill="#a87b4f"/><rect x="30" y="100" width="260" height="8" fill="#efe6cc"/><line x1="30" y1="96" x2="290" y2="96" stroke="#ccd" stroke-width="2"/><rect x="150" y="80" width="10" height="16" fill="#2b3038"/><path d="M130 30 a26 26 0 0 1 52 0z" fill="#f7f5ee" stroke="#2b3038" stroke-width="4"/><line x1="156" y1="30" x2="160" y2="10" stroke="#c81e1e" stroke-width="2.5"/><rect x="236" y="20" width="44" height="54" rx="6" fill="#cfe6ff" opacity=".7" stroke="#99a"/><rect x="250" y="34" width="16" height="30" rx="5" fill="#b87333"/></svg>',
+    soap41: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdf8ec"/><path d="M110 120 l18 -60 v-30 h40 v30 l18 60z" fill="#fff" fill-opacity=".5" stroke="#c9b26a" stroke-width="2"/><path d="M114 118 l12 -36 h44 l12 36z" fill="#f3ead2"/><g fill="#f7f1df" stroke="#e2d4a8"><circle cx="138" cy="88" r="7"/><circle cx="156" cy="84" r="6"/><circle cx="148" cy="96" r="5"/></g><rect x="214" y="78" width="66" height="36" rx="10" fill="#f6efd9" stroke="#e2d4a8"/><g fill="#fff" stroke="#cce" ><circle cx="232" cy="66" r="7"/><circle cx="248" cy="58" r="5"/><circle cx="262" cy="68" r="6"/></g></svg>',
+    steam42: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f5f1e8"/><circle cx="70" cy="88" r="30" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><path d="M42 96 a30 30 0 0 0 56 0z" fill="#c89b6a" opacity=".8"/><rect x="64" y="30" width="12" height="32" fill="#fff" fill-opacity=".6" stroke="#99a"/><path d="M76 40 L230 82" stroke="#99a" stroke-width="12" stroke-linecap="round" opacity=".5"/><path d="M76 40 L230 82" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M220 92 h40 v34 h-40z" fill="#fff" fill-opacity=".5" stroke="#99a"/><path d="M222 108 h36 v16 h-36z" fill="#f3efe2"/><circle cx="234" cy="96" r="3" fill="#e9d9b0"/><path d="M60 118 l10 -14 l10 14z" fill="#5a8dff" opacity=".8"/></svg>',
+    bio43: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fbf6e2"/><path d="M130 12 h60 l-6 70 l-20 18 v30 h-8 v-30 l-20 -18z" fill="#fff" fill-opacity=".55" stroke="#b9a06a" stroke-width="2"/><path d="M134 30 h52 l-3 32 h-46z" fill="#f1d36a" opacity=".9"/><path d="M137 62 h46 l-3 20 l-17 14 l-17 -14z" fill="#9a6b2f" opacity=".85"/><rect x="236" y="40" width="10" height="70" fill="#f5f1e6"/><path d="M234 40 q7 -26 14 0z" fill="#ffd27a"/><rect x="262" y="40" width="10" height="70" fill="#f5f1e6"/><path d="M262 40 q5 -14 10 0z" fill="#ffa53a"/><circle cx="268" cy="20" r="8" fill="#555" opacity=".35"/></svg>',
+    vin44: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fff2f7"/><rect x="40" y="40" width="40" height="76" rx="8" fill="#fff" fill-opacity=".6" stroke="#99a"/><rect x="43" y="56" width="34" height="58" rx="6" fill="#f5e9c8"/><rect x="52" y="28" width="16" height="12" fill="#c81e1e"/><rect x="194" y="6" width="9" height="70" fill="#fff" stroke="#99a"/><rect x="195" y="26" width="7" height="50" fill="#e3f2ff"/><rect x="190" y="78" width="17" height="5" fill="#1e40af"/><path d="M174 132 l12 -36 v-10 h34 v10 l12 36z" fill="#fff" fill-opacity=".5" stroke="#d99"/><path d="M177 130 l8 -24 h36 l8 24z" fill="#f2a6c8" fill-opacity=".8"/></svg>',
+    do45: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eaf3ff"/><rect x="40" y="34" width="44" height="86" rx="10" fill="#5a3a1e" opacity=".6"/><rect x="44" y="60" width="36" height="56" rx="6" fill="#d9a43a" opacity=".8"/><rect x="44" y="100" width="36" height="16" rx="4" fill="#8a5a2b"/><rect x="54" y="22" width="16" height="12" fill="#3a2a1c"/><rect x="194" y="6" width="9" height="70" fill="#fff" stroke="#99a"/><rect x="195" y="26" width="7" height="50" fill="#e3f2ff"/><rect x="190" y="78" width="17" height="5" fill="#1e40af"/><path d="M174 132 l12 -36 v-10 h34 v10 l12 36z" fill="#fff" fill-opacity=".5" stroke="#99a"/><path d="M177 130 l8 -24 h36 l8 24z" fill="#1b2a6e" fill-opacity=".85"/></svg>',
     press24: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f0ecff"/><path d="M70 40 h80 v80 h-80z" fill="#cfe6ff" fill-opacity=".6" stroke="#9aa"/><circle cx="108" cy="86" r="22" fill="#fff" fill-opacity=".55" stroke="#7a8cc9" stroke-width="2"/><rect x="104" y="30" width="8" height="38" fill="#fff" stroke="#7a8cc9"/><path d="M108 30 C110 14 170 12 206 26" fill="none" stroke="#7a8cc9" stroke-width="2.5"/><circle cx="230" cy="44" r="30" fill="#fbfbf7" stroke="#2b3038" stroke-width="6"/><line x1="230" y1="44" x2="250" y2="30" stroke="#c81e1e" stroke-width="3"/><path d="M100 132 l8 -16 l8 16z" fill="#5a8dff" opacity=".85"/></svg>',
     mix25: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdf0e4"/><path d="M60 50 h60 v70 h-60z" fill="#cfe6ff" fill-opacity=".55" stroke="#aab"/><rect x="80" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".6" stroke="#99a"/><g fill="#6f7680"><circle cx="85" cy="100" r="4"/><circle cx="93" cy="96" r="4"/><circle cx="88" cy="90" r="4"/><circle cx="92" cy="104" r="4"/></g><path d="M196 54 h56 v64 h-56z" fill="#d08a57"/><path d="M200 70 h48 v46 h-48z" fill="#a9d6ff" opacity=".85"/><rect x="234" y="24" width="5" height="80" fill="#fff" stroke="#c33"/><rect x="235" y="64" width="3" height="40" fill="#d62828"/><path d="M150 70 q20 -26 40 -6" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="4 4"/></svg>',
     cool26: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e6f4ff"/><line x1="40" y1="20" x2="40" y2="120" stroke="#333" stroke-width="2"/><line x1="40" y1="120" x2="290" y2="120" stroke="#333" stroke-width="2"/><path d="M42 30 C90 70 160 96 286 108" fill="none" stroke="#1c7ed6" stroke-width="4"/><path d="M42 30 C70 74 110 98 200 112" fill="none" stroke="#e8590c" stroke-width="4"/><circle cx="262" cy="36" r="20" fill="none" stroke="#4c8bf5" stroke-width="4"/><path d="M262 36 l14 -6 M262 36 l-6 14 M262 36 l-14 6 M262 36 l6 -14" stroke="#4c8bf5" stroke-width="5"/></svg>',
@@ -299,7 +359,8 @@
     requestAnimationFrame(() => requestAnimationFrame(() => lab.classList.add("on")));
     if (!window.MorrowNative) { try { history.pushState({ px: id }, ""); } catch (e) {} }
     try {
-      await Promise.all([three()].concat([].concat(meta.file).map(script)));   // a practical may need a shared file too
+      // a practical may need shared files too: load them in order, so each file's helpers exist before the next one runs
+      await Promise.all([three(), [].concat(meta.file).reduce((p, f) => p.then(() => script(f)), Promise.resolve())]);
       if (token !== openToken) return;
       const def = defs[id];
       $("#pxGuide").innerHTML = '<div class="px-guide">' + def.guide() + "</div>";

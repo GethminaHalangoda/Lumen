@@ -51,7 +51,7 @@
       reading: () => Math.round((t.r0 + t.va) * 20) / 20,
       fill(r0) { t.r0 = r0; t.va = 0; t.flow = 0; t.visuals(); },
       setFlask(vol, pHAt) { t.vol0 = vol; t.pHAt = pHAt; t.empty = vol <= 0; t.ind = false; t.va = 0; t.visuals(); },
-      colour() { if (t.empty || !t.pHAt) return { c: new T.Color(0xf4f8ff), op: .4, k: 0 }; const p = t.pHAt(t.va); return t.ind ? pink(p, T) : { c: new T.Color(0xf4f8ff), op: .4, k: 0 }; },
+      colour() { if (t.colourFn && !t.empty) return t.colourFn(t.va); if (t.empty || !t.pHAt) return { c: new T.Color(0xf4f8ff), op: .4, k: 0 }; const p = t.pHAt(t.va); return t.ind ? pink(p, T) : { c: new T.Color(0xf4f8ff), op: .4, k: 0 }; },
       visuals() {
         const top = by0 + TOP_Y - by0 - (t.r0 + t.va) / 50 * 36, bot = 3;
         bLiq.scale.y = Math.max(.01, top - bot); bLiq.position.y = (top + bot) / 2;
@@ -74,6 +74,8 @@
   }
   const flowUI = (t, extra) => '<div class="px-chips">' + [[0, "කරාමය වසන්න"], [.25, "සෙමින්"], [1.2, "වේගයෙන්"]].map(f => '<button type="button" class="px-chip" data-f="' + f[0] + '" aria-pressed="' + (t.flow === f[0]) + '">' + f[1] + "</button>").join("") +
     '<button type="button" class="px-chip" id="pxDrop">බිංදුවක් (0.05)</button></div>' + (extra || "");
+
+  PX.chemKit = { Titrator, flowUI, pHof, pink, lerpHex, on, rnd };   // shared with px-chem5.js
 
   /* ============================================================
      37 Solubility product of Ca(OH)2
