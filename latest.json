@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.6.3",
-    "versionCode":  20603,
-    "file":  "apk/Lumen-2.6.3.apk",
-    "size":  2548661,
-    "sha256":  "fb0384fb530c39812aa135ea350dde3821ae42f5c1f03db48c56e7137b5d00c1",
+    "versionName":  "2.7.0",
+    "versionCode":  20700,
+    "file":  "apk/Lumen-2.7.0.apk",
+    "size":  2597528,
+    "sha256":  "c957ff4b3f1af45c076c355ad7d1d1211dd438212dd9fee7b7164cb80652ea98",
     "date":  "2026-12-06",
-    "notes":  "Important fix: your progress can no longer be reset when signing in"
+    "notes":  "10 new 3D practicals (Physics 28-32, Chemistry 41-45) and a nicer Sinhala font"
 }

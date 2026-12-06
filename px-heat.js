@@ -100,6 +100,8 @@
     await st.tween(ms || 900, k => { obj.position.lerpVectors(from, to, k); obj.position.y += Math.sin(k * Math.PI) * (lift == null ? 6 : lift); st.invalidate(); });
   };
 
+  PX.heatKit = { room, slider, speedChips, on, flyTo, C_CU, C_W, rnd };   // shared with px-heat2.js and px-elec.js
+
   /* ============================================================
      24 Pressure and absolute temperature at constant volume
      ============================================================ */
@@ -543,6 +545,7 @@
       floating.visible = S.pieceLeft > 0; if (floating.visible) { const k = S.pieceLeft / Math.max(1e-6, S.pieceMass); floating.scale.setScalar(.35 + .65 * Math.cbrt(k)); floating.position.set(4 + Math.sin(performance.now() / 500) * .8, cal.level + .4, 4 + Math.cos(performance.now() / 600) * .8); }
       dewFilm.material.opacity = S.tw < dew ? Math.min(.35, (dew - S.tw) * .08) : 0;
       const r = ctx.pane.querySelector("#pxRd"); if (r) r.innerHTML = readout();
+      const dr = ctx.pane.querySelector("#pxDropT"); if (dr && S.t1 != null) dr.textContent = Math.max(0, S.t1 - S.tw).toFixed(1);
       st.invalidate();
     }
     st.tick(dt => {
@@ -574,7 +577,7 @@
           rd + '<div class="px-chips"><button type="button" class="px-chip" id="pxWipe" aria-pressed="' + S.wipe + '">පෙරහන් කඩදාසියෙන් පිසීම ' + (S.wipe ? "✓" : "✗") + '</button></div>' +
           '<div class="px-row"><button type="button" class="px-btn wide" id="pxIce"' + (S.busy || !cubes.some(c => c.visible) ? " disabled" : "") + ">අයිස් කැබැල්ලක් දමන්න</button><button type=\"button\" class=\"px-btn wide\" id=\"pxStir\">කලතන්න</button></div>" +
           '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxT2">අවම θ₂ සටහන් කරන්න</button></div>' +
-          '<p class="px-tip">උෂ්ණත්වය දැනට ' + Math.max(0, drop).toFixed(1) + " °C කින් පහත වැටී ඇත. උෂ්ණත්වය පිනි සලකුණට (" + dew.toFixed(0) + " °C) වඩා පහළ වුවහොත් කැලරිමීටරය මත පිනි තැන්පත් වී දෝෂයක් ඇති වේ.</p>");
+          '<p class="px-tip">උෂ්ණත්වය දැනට <b id="pxDropT">' + Math.max(0, drop).toFixed(1) + "</b> °C කින් පහත වැටී ඇත. උෂ්ණත්වය පිනි සලකුණට (" + dew.toFixed(0) + " °C) වඩා පහළ වුවහොත් කැලරිමීටරය මත පිනි තැන්පත් වී දෝෂයක් ඇති වේ.</p>");
       }
       else if (S.step === 4) h = ui.step(4, TOTAL, "අවසාන ස්කන්ධය", "කැලරිමීටරය සහ එහි අන්තර්ගතය නැවත කිරා m₃ සටහන් කරන්න.", rd + '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxW3"' + (S.busy ? " disabled" : "") + ">කැලරිමීටරය කිරන්න</button></div>");
       else {
