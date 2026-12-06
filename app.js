@@ -2213,10 +2213,12 @@
   $("#authBtn").addEventListener("click", () => user || (!authKnown && lastUser) ? H.showTab("preferences") : login());
   H.authKnown = () => authKnown;
 
+  // A brand-new profile. It never contains days, points, time or session counts: those only ever grow
+  // through increments, so even if this were written over an existing profile by mistake, no progress is lost.
   const newDoc = u => ({
     name: u.displayName || "Student", email: u.email, photoURL: u.photoURL || "", bio: "", dailyGoal: 4, needsSubjects: true,
     subjects: H.getSubjects(), tasks: H.getTasks(), prefs: JSON.parse(JSON.stringify(H.getPrefs())), papers: H.getPapers(), countdowns: H.getCountdowns(), homework: H.getHomework(), schedule: H.getSchedule(), reflections: H.getReflections(),
-    days: {}, totalPoints: 0, totalSec: 0, sessionCount: 0, studying: false, studyingAt: 0,
+    studying: false, studyingAt: 0,
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   });
 
@@ -2235,10 +2237,14 @@
       const myRef = ref;
       unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; render(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
       try {
-        const s = await myRef.get();
-        if (!s.exists) await myRef.set(newDoc(u));
+        // Ask the SERVER, never the phone's cache: offline (or with a stale cache) the cache can answer
+        // "no profile" for an account that has one, and creating a new profile then would wipe it.
+        // If the server cannot be reached, do nothing now; the next sign-in or app start tries again.
+        const s = await myRef.get({ source: "server" });
+        if (ref !== myRef) return;
+        if (!s.exists) await myRef.set(newDoc(u), { merge: true });
         else if (s.data().email !== u.email) await myRef.update({ email: u.email });
-      } catch (e) { if (ref === myRef) H.toast(errMsg("Could not load your profile", e)); }
+      } catch (e) { if (ref === myRef && !/offline|unavailable/i.test(String(e && (e.code || e.message)))) H.toast(errMsg("Could not load your profile", e)); }
     } else {
       if (hadUser) { H.applyTasks([]); H.applySubjects(null); H.applyPapers([]); H.applyHomework([]); H.applyCountdowns(null); H.applySchedule(null); H.applyReflections([]); hadUser = false; }
       if (rk.unsub) { rk.unsub(); rk.unsub = null; } rk.list = null; pr.list = [];
