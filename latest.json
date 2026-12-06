@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.6.2",
-    "versionCode":  20602,
-    "file":  "apk/Lumen-2.6.2.apk",
-    "size":  2548061,
-    "sha256":  "8de37765dedcf7669148392ad8a5cc8d7357c4a33130d5dc0282c1d12ba47068",
-    "date":  "2026-12-05",
-    "notes":  "Homework checklists tick off properly, and sending homework works"
+    "versionName":  "2.6.3",
+    "versionCode":  20603,
+    "file":  "apk/Lumen-2.6.3.apk",
+    "size":  2548661,
+    "sha256":  "fb0384fb530c39812aa135ea350dde3821ae42f5c1f03db48c56e7137b5d00c1",
+    "date":  "2026-12-06",
+    "notes":  "Important fix: your progress can no longer be reset when signing in"
 }
