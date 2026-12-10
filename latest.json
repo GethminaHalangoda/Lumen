@@ -1,9 +1,9 @@
 {
-    "versionName":  "3.0.2",
-    "versionCode":  30002,
-    "file":  "apk/Lumen-3.0.2.apk",
-    "size":  2622423,
-    "sha256":  "cf6cba587be07a24a7e90b3f88f7c3aa43cf9465fcb17d7fc17f94d278435560",
+    "versionName":  "3.1.0",
+    "versionCode":  30100,
+    "file":  "apk/Lumen-3.1.0.apk",
+    "size":  2627503,
+    "sha256":  "b9b3f6604fc96651228883d962dd052495564cea447555f2e0b7f7dc0126e7df",
     "date":  "2026-12-10",
-    "notes":  "Lumen 3: your own 3D streak tree that grows with your streak and changes with the seasons. Tidier homework checklist."
+    "notes":  "Realistic streak tree scene with a street lamp, faster growth and daily watering. Subscription in Settings."
 }
