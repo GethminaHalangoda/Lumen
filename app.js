@@ -2405,6 +2405,32 @@
     $("#days").innerHTML = dh; $("#mDays").innerHTML = dh;
   }
 
+  /* ---------- Streak tree: tap the streak to see a 3D tree that grows with it ---------- */
+  let treeLoading = null;
+  function treeSeed() {
+    if (user && user.uid) return user.uid;
+    try { let k = localStorage.getItem("lumen-tree-seed"); if (!k) { k = Math.random().toString(36).slice(2); localStorage.setItem("lumen-tree-seed", k); } return k; } catch (e) { return "lumen"; }
+  }
+  function openTree() {
+    if (window.LumenTree && LumenTree.isOpen()) return;
+    const go = () => { const s = streakInfo(); LumenTree.open({ days: s.cur, best: s.best, paused: s.paused, today: s.today, seed: treeSeed() }); };
+    if (window.LumenTree) return go();
+    if (!treeLoading) treeLoading = new Promise((res, rej) => {
+      const v = (() => { try { return new URL(document.querySelector('script[src*="app.js"]').src).searchParams.get("v") || ""; } catch (e) { return ""; } })();
+      const sc = document.createElement("script"); sc.src = "streak-tree.js" + (v ? "?v=" + v : ""); sc.async = true;
+      sc.onload = res; sc.onerror = () => { treeLoading = null; rej(); }; document.head.appendChild(sc);
+    });
+    treeLoading.then(go, () => H.toast("Could not open the streak tree. Check your connection."));
+  }
+  H.openTree = openTree;
+  $$(".streak-chip, .ts-streak, .m-streak, .week-head").forEach(el => {
+    el.classList.add("tree-open"); el.setAttribute("role", "button"); el.tabIndex = 0;
+    el.setAttribute("aria-label", "Open your streak tree");
+    el.addEventListener("click", openTree);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openTree(); } });
+  });
+  { const mc = $("#mStreak"); const chip = mc && mc.closest(".m-chip"); if (chip) { chip.classList.add("tree-open"); chip.setAttribute("role", "button"); chip.tabIndex = 0; chip.setAttribute("aria-label", "Open your streak tree"); chip.addEventListener("click", openTree); } }
+
   /* ---------- Progress (reads the live "days" map) ---------- */
   $$("#rngSeg button").forEach(b => b.addEventListener("click", () => {
     $$("#rngSeg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));

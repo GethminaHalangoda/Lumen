@@ -614,9 +614,9 @@ html[data-theme="dark"] .hw-due.soon{background:#3b3320;color:#e8cf8a}html[data-
 .hw-it.d .hw-tx{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
 .hw-it:hover .ck{border-color:var(--c,var(--accent))}
 .hw-it.just .ck{animation:pop .35s cubic-bezier(.2,.9,.3,1.6)}
-/* website only (the app always uses the phone layout): checklist items flow into a grid of small tiles
-   instead of one wide row each, so a long list like 4-1, 5-2, 7-1 ... no longer leaves a wall of empty space */
-@media (min-width:761px){
+/* checklist items flow into a grid of small tiles instead of one wide row each, so a long list like
+   4-1, 5-2, 7-1 ... no longer leaves a wall of empty space (website and app) */
+@media all{
   .hw-card .hw-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
   .hw-card .hw-items .task{position:relative;padding:9px 30px 9px 10px;gap:10px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent);transition:background .15s,border-color .15s}
   .hw-card .hw-items .task:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
@@ -628,7 +628,16 @@ html[data-theme="dark"] .hw-due.soon{background:#3b3320;color:#e8cf8a}html[data-
   .hw-card .hw-items .task:hover .hw-rm,.hw-card .hw-items .hw-rm:focus-visible{opacity:.7}
   .hw-card .hw-add{max-width:460px}
 }
-@media (min-width:761px) and (hover:none){.hw-card .hw-items .hw-rm{opacity:.6}}
+@media (hover:none){.hw-card .hw-items .hw-rm{opacity:.55}}
+@media (max-width:760px){
+  .hw-card{padding:14px 14px 12px}
+  .hw-card .hw-items{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:10px}
+  .hw-card .hw-items .task{padding:8px 24px 8px 8px;gap:8px;border-radius:11px}
+  .hw-card .hw-items .ck{width:19px;height:19px}
+  .hw-card .hw-items .hw-tx{font-size:.86rem}
+  .hw-card .hw-items .hw-rm{right:1px;padding:4px}
+  .hw-bar{margin:10px 0 3px}
+}
 .hw-rm{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 8px;opacity:.6}.hw-rm:hover{opacity:1}
 .hw-add{display:flex;gap:8px;margin-top:8px}.hw-add .field{flex:1;min-width:0}
 .hw-text{margin:12px 0 4px;white-space:pre-wrap;line-height:1.55;font-size:.93rem}
@@ -980,6 +989,7 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
 .day.paused .dot{border-style:dashed;border-color:#7aa7ff;color:#7aa7ff}
 .day.paused .dot svg{display:block!important;stroke:currentColor}
 .streak-chip.paused svg{fill:#7aa7ff}
+.tree-open{cursor:pointer;transition:transform .18s ease,filter .18s ease}.tree-open:hover{filter:brightness(1.08)}.tree-open:active{transform:scale(.97)}.tree-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .streak-chip.paused{color:#7aa7ff}
 .m-str-note{margin:12px 0 0;font-size:.84rem;line-height:1.45;color:var(--muted)}
 .m-str-note.paused{color:#7aa7ff}
@@ -1218,7 +1228,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 .m-taskline .wk-ch{flex:none;margin-left:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 @media (min-width:761px){.wk-sheet{align-items:center}.wk-card{max-width:440px;border-radius:24px;padding:14px 18px 20px;transform:translateY(16px) scale(.98);opacity:0;transition:transform .26s ease,opacity .2s ease}.wk-sheet.open .wk-card{transform:none;opacity:1}.wk-grab{display:none}}
 </style>
-<link rel="stylesheet" href="practicals.css?v=2.7.0">
+<link rel="stylesheet" href="practicals.css?v=3.0.2">
 </head>
 <body>
 <div class="app">
@@ -1756,9 +1766,9 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=2.7.0"></script>
-<script src="app.js?v=2.7.0"></script>
-<script src="practicals.js?v=2.7.0"></script>
+<script src="firebase-config.js?v=3.0.2"></script>
+<script src="app.js?v=3.0.2"></script>
+<script src="practicals.js?v=3.0.2"></script>
 <script>
 (function(){
   var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");

@@ -1,9 +1,9 @@
 {
-    "versionName":  "2.7.0",
-    "versionCode":  20700,
-    "file":  "apk/Lumen-2.7.0.apk",
-    "size":  2597528,
-    "sha256":  "c957ff4b3f1af45c076c355ad7d1d1211dd438212dd9fee7b7164cb80652ea98",
-    "date":  "2026-12-06",
-    "notes":  "10 new 3D practicals (Physics 28-32, Chemistry 41-45) and a nicer Sinhala font"
+    "versionName":  "3.0.2",
+    "versionCode":  30002,
+    "file":  "apk/Lumen-3.0.2.apk",
+    "size":  2622423,
+    "sha256":  "cf6cba587be07a24a7e90b3f88f7c3aa43cf9465fcb17d7fc17f94d278435560",
+    "date":  "2026-12-10",
+    "notes":  "Lumen 3: your own 3D streak tree that grows with your streak and changes with the seasons. Tidier homework checklist."
 }
