@@ -70,6 +70,20 @@ h1.hero-h span.l{display:block}
 /* sections */
 section{position:relative}
 .sec{padding:clamp(80px,12vw,150px) 0}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+@media(max-width:980px){.plans{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.plans{grid-template-columns:1fr}}
+.plan{position:relative;display:flex;flex-direction:column;padding:24px;border-radius:26px;border:1px solid var(--line);background:linear-gradient(180deg,#121214,#0a0a0b)}
+.plan.hot{border-color:rgba(255,100,50,.5);box-shadow:0 0 0 1px rgba(255,90,40,.2),0 30px 70px -34px rgba(255,90,40,.6)}
+.plan .tg{position:absolute;top:20px;right:20px;font-size:.7rem;font-weight:700;color:var(--ember2);border:1px solid rgba(255,130,70,.4);padding:3px 9px;border-radius:999px}
+.plan h3{margin:0;font-size:1.3rem;letter-spacing:-.02em}
+.plan p{margin:6px 0 0;color:var(--muted);font-size:.92rem}
+.plan ul{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:8px;font-size:.9rem;color:#d8d3cd}
+.plan li{display:flex;gap:10px}.plan li::before{content:"";flex:none;width:7px;height:7px;margin-top:.55em;border-radius:50%;background:var(--ember)}
+.plan-pass{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:14px;padding:22px 24px;border-radius:26px;border:1px solid rgba(176,160,255,.4);background:linear-gradient(120deg,rgba(176,160,255,.12),rgba(255,90,40,.06) 60%,#0a0a0b)}
+.plan-pass b{font-size:1.15rem}.plan-pass span{color:var(--muted);font-size:.92rem}
+.plans-cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+
 .kick{display:inline-block;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ember2);font-weight:700;margin-bottom:16px}
 h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing:-.04em;font-weight:700}
 .lead{color:#bdb8b2;font-size:clamp(1rem,1.5vw,1.15rem);max-width:560px;margin:20px 0 0}
@@ -238,7 +252,7 @@ h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="lt" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#101216"/><g transform="translate(256 256) scale(1.6) translate(-125 -120)"><path fill="#eceaf7" d="M60 60A20 20 0 0 1 100 60V160H170A20 20 0 0 1 170 200H60Z"/><path fill="#f0bf9f" d="M114 148A38 38 0 0 1 190 148Z"/></g></symbol></defs></svg><div class="amb" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main"><a class="brand" href="index.html" aria-label="Lumen home"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</a><a class="lnk" href="#how">How it works</a><a class="lnk" href="#practicals">Practicals</a><a class="lnk" href="#features">Features</a><a class="lnk" href="#tabs">Tabs</a><a class="lnk keep" href="download.html">Get the app</a><a class="cta" href="app.html">Open Lumen</a></nav>
+<nav class="nav" aria-label="Main"><a class="brand" href="index.html" aria-label="Lumen home"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</a><a class="lnk" href="#how">How it works</a><a class="lnk" href="#practicals">Practicals</a><a class="lnk" href="#features">Features</a><a class="lnk" href="#tabs">Tabs</a><a class="lnk" href="#pricing">Pricing</a><a class="lnk keep" href="download.html">Get the app</a><a class="cta" href="app.html">Open Lumen</a></nav>
 <header class="stage" id="top">
   <div class="hero-copy">
     <div class="eyebrow" data-reveal><i></i>New · 32 A/L practicals in 3D</div>
@@ -300,12 +314,23 @@ h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing
   <span class="kick" data-reveal>The whole toolkit</span><h2 class="t" data-reveal style="--d:.08s">Fourteen tabs.<br>One calm place.</h2>
   <div class="tabs"><div class="tabc" data-reveal style="--d:0.00s"><b>Timer</b><p>Stopwatch and Pomodoro with a calm, live ring.</p></div><div class="tabc" data-reveal style="--d:0.06s"><b>Practicals <span class="nw">New</span></b><p>32 A/L practicals in 3D, with guides.</p></div><div class="tabc" data-reveal style="--d:0.12s"><b>Quiz <span class="nw">New</span></b><p>A daily question from each friend.</p></div><div class="tabc" data-reveal style="--d:0.06s"><b>Tasks</b><p>A simple list to clear before you rest.</p></div><div class="tabc" data-reveal style="--d:0.12s"><b>Homework</b><p>Lesson-by-lesson homework for each subject.</p></div><div class="tabc" data-reveal style="--d:0.18s"><b>Schedule</b><p>Plan your week like a calendar.</p></div><div class="tabc" data-reveal style="--d:0.00s"><b>Progress</b><p>Streaks, totals and weekly charts.</p></div><div class="tabc" data-reveal style="--d:0.06s"><b>Insights</b><p>Heatmaps, focus windows and reflections.</p></div><div class="tabc" data-reveal style="--d:0.12s"><b>Papers</b><p>Log past-paper marks and watch the trend.</p></div><div class="tabc" data-reveal style="--d:0.18s"><b>Countdown</b><p>Count down to your exam day.</p></div><div class="tabc" data-reveal style="--d:0.00s"><b>Ranking</b><p>Daily and all-time leaderboards.</p></div><div class="tabc" data-reveal style="--d:0.06s"><b>Pulse</b><p>See who is studying right now.</p></div><div class="tabc" data-reveal style="--d:0.12s"><b>Subjects</b><p>Your subjects, in your colours.</p></div><div class="tabc" data-reveal style="--d:0.18s"><b>Preferences</b><p>Theme, tab position and daily goal.</p></div></div>
 </div></section>
+<section class="sec" id="pricing" style="padding-top:0"><div class="wrap">
+  <div data-reveal><span class="kick">Pricing</span><h2 class="t">Start free. Upgrade when you need more.</h2><p style="color:var(--muted);max-width:56ch;margin:16px 0 0">Everything you need to study is free. Paid plans add more practicals each month, and every paid plan starts with a 7-day free trial.</p></div>
+  <div class="plans">
+    <div class="plan" data-reveal style="--d:0s"><h3>Free</h3><p>The full study toolkit, free forever.</p><ul><li>Focus timer, tasks and streaks</li><li>Your 3D streak tree</li><li>Rankings and daily quizzes</li></ul></div>
+    <div class="plan" data-reveal style="--d:.06s"><h3>Starter</h3><p>More practicals and a Premium badge.</p><ul><li>8 practicals per subject a month</li><li>Premium badge</li><li>Post 3 quizzes a day</li></ul></div>
+    <div class="plan hot" data-reveal style="--d:.12s"><span class="tg">Popular</span><h3>Pro</h3><p>Double the practicals for steady A/L prep.</p><ul><li>16 practicals per subject a month</li><li>Post 5 quizzes a day</li><li>Everything in Starter</li></ul></div>
+    <div class="plan" data-reveal style="--d:.18s"><h3>Advanced</h3><p>Every practical, no monthly limits.</p><ul><li>All practicals</li><li>Post 15 quizzes a day</li><li>Everything in Pro</li></ul></div>
+  </div>
+  <div class="plan-pass" data-reveal><div><b>2-Year Pass</b><br><span>Pay once for everything in Advanced for 2 years. Nothing renews.</span></div><a class="btn g" href="pricing.html#pass"><span>See the pass</span></a></div>
+  <div class="plans-cta" data-reveal><a class="btn w" href="pricing.html"><span>See prices and plans</span></a><a class="btn g" href="app.html"><span>Start free</span></a></div>
+</div></section>
 <section class="sec" style="padding-top:0"><div class="wrap"><div class="cta-panel" data-reveal="scale">
   <div><span class="kick">Lumen for Android</span><h2 class="t">Study anywhere.</h2><p>Take your timer, practicals and rankings with you. Download the Android app or keep using Lumen in your browser.</p>
   <div class="cta-btns"><a class="btn w" href="download.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span>Get the Android app</span></a><a class="btn g" href="app.html"><span>Open on the web</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6l6 6-6 6"/></svg></a></div></div>
   <div class="ph"><div class="phone" data-phone></div></div>
 </div></div></section>
-<footer class="foot"><div class="wrap"><div class="foot-top"><div><div class="foot-brand"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</div><p style="color:var(--muted);max-width:30ch;margin:14px 0 0">A calm study timer with 3D practicals, daily quizzes, streaks and rankings.</p></div><div class="foot-cols"><div><h4>Product</h4><a href="app.html">Open Lumen</a><a href="download.html">Download the app</a><a href="index.html">Home</a></div><div><h4>Explore</h4><a href="#how">How it works</a><a href="#practicals">Practicals</a><a href="#features">Features</a><a href="#tabs">Tabs</a></div></div></div></div><div class="foot-word" aria-hidden="true">LUMEN</div><div class="wrap"><div class="legal"><span>Made by Gethmina Halangoda</span><span>&copy; 2026 Lumen</span></div></div></footer>
+<footer class="foot"><div class="wrap"><div class="foot-top"><div><div class="foot-brand"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</div><p style="color:var(--muted);max-width:30ch;margin:14px 0 0">A calm study timer with 3D practicals, daily quizzes, streaks and rankings.</p></div><div class="foot-cols"><div><h4>Product</h4><a href="app.html">Open Lumen</a><a href="download.html">Download the app</a><a href="pricing.html">Pricing</a><a href="index.html">Home</a></div><div><h4>Explore</h4><a href="#how">How it works</a><a href="#practicals">Practicals</a><a href="#features">Features</a><a href="#tabs">Tabs</a><a href="#pricing">Pricing</a></div></div></div><div class="foot-word" aria-hidden="true">LUMEN</div><div class="wrap"><div class="legal"><span>Made by Gethmina Halangoda</span><span>&copy; 2026 Lumen</span></div></div></footer>
 <script>
 (function(){
   var d=document, root=d.documentElement, rm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
