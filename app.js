@@ -2387,6 +2387,9 @@
     $("#chipTxt").textContent = short; $("#wkStreak").textContent = txt; $("#wkBest").textContent = "Best: " + s.best + " days";
     $("#mStreak").textContent = short; $("#mStrTitle").textContent = txt; $("#mBest").textContent = "Best: " + s.best + " days";
     $$(".streak-chip").forEach(c => { c.classList.toggle("paused", s.paused); c.classList.toggle("lit", s.today); });
+    // the leaf on the streak pulses until the tree has been watered today
+    const wet = (() => { try { const d = new Date(); return localStorage.getItem("lumen-tree-watered") === d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); } catch (e) { return false; } })();
+    $$(".streak-chip, .m-chip").forEach(c => { if (c.querySelector(".leaf-cue")) { c.classList.toggle("needs-water", !wet); c.title = wet ? "Your streak tree (watered today)" : "Tap to water your streak tree"; } });
     const note = $("#mStrNote");
     if (note) {
       note.className = "m-str-note" + (s.paused ? " paused" : "");
@@ -2423,6 +2426,21 @@
     treeLoading.then(go, () => H.toast("Could not open the streak tree. Check your connection."));
   }
   H.openTree = openTree;
+
+  /* ---------- Subscription card (Preferences): shows the plan from entitlements/{uid} ---------- */
+  const PLAN_NAMES = { free: "Free", starter: "Starter", pro: "Pro", advanced: "Advanced", pass: "2-Year Pass" };
+  async function loadPlan(u) {
+    const tx = $("#subTx"), pl = $("#subPlan"); if (!tx || !pl) return;
+    let ent = { plan: "free" };
+    if (u && db) { try { const s = await db.collection("entitlements").doc(u.uid).get(); if (s.exists) ent = s.data() || ent; } catch (e) { /* not readable yet: treat as Free */ } }
+    const name = PLAN_NAMES[ent.plan] || "Free", paid = ent.plan && ent.plan !== "free";
+    pl.textContent = name; pl.classList.toggle("paid", !!paid);
+    tx.textContent = !u ? "Sign in to see your plan." : ent.plan === "pass" && ent.validUntil ? "Everything unlocked until " + new Date(ent.validUntil).toLocaleDateString() + "."
+      : paid ? "Thanks for supporting Lumen. Manage your plan any time." : "You're on the Free plan. Upgrade for more practicals and quiz posts.";
+    $("#subPlans").textContent = paid ? "Change plan" : "See plans";
+  }
+  if (auth) auth.onAuthStateChanged(u => loadPlan(u)); else loadPlan(null);
+  window.addEventListener("lumen-tree-watered", () => renderStreak());
   $$(".streak-chip, .ts-streak, .m-streak, .week-head").forEach(el => {
     el.classList.add("tree-open"); el.setAttribute("role", "button"); el.tabIndex = 0;
     el.setAttribute("aria-label", "Open your streak tree");

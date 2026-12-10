@@ -989,6 +989,19 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
 .day.paused .dot{border-style:dashed;border-color:#7aa7ff;color:#7aa7ff}
 .day.paused .dot svg{display:block!important;stroke:currentColor}
 .streak-chip.paused svg{fill:#7aa7ff}
+.leaf-cue{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;border-radius:50%;background:#2f9a5a;color:#fff;flex:none;box-shadow:0 0 0 0 rgba(63,190,110,.5)}
+.leaf-cue svg{width:12px!important;height:12px!important;fill:none!important;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.needs-water .leaf-cue{animation:leafPulse 1.9s ease-in-out infinite}
+@keyframes leafPulse{0%,100%{box-shadow:0 0 0 0 rgba(63,190,110,.55);transform:scale(1)}50%{box-shadow:0 0 0 6px rgba(63,190,110,0);transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.needs-water .leaf-cue{animation:none}}
+.sub-card a.btn{text-decoration:none}
+.sub-plan{font-size:.82rem;font-weight:800;padding:6px 14px;border-radius:999px;background:var(--line);white-space:nowrap}
+.sub-plan.paid{background:linear-gradient(135deg,#ff9a5c,#ff5a2a);color:#fff}
+.sub-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 14px}
+.sub-t{display:grid;gap:3px;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent)}
+.sub-t.hot{border-color:color-mix(in srgb,var(--flame) 55%,transparent)}
+.sub-t b{font-size:.95rem}.sub-t span{font-size:.85rem;font-weight:700;color:var(--flame)}.sub-t small{color:var(--muted);font-size:.74rem;line-height:1.35}
+@media (max-width:760px){.sub-tiers{grid-template-columns:1fr}.sub-t{grid-template-columns:auto 1fr;align-items:baseline;column-gap:10px}.sub-t small{grid-column:1/-1}}
 .tree-open{cursor:pointer;transition:transform .18s ease,filter .18s ease}.tree-open:hover{filter:brightness(1.08)}.tree-open:active{transform:scale(.97)}.tree-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .streak-chip.paused{color:#7aa7ff}
 .m-str-note{margin:12px 0 0;font-size:.84rem;line-height:1.45;color:var(--muted)}
@@ -1228,7 +1241,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 .m-taskline .wk-ch{flex:none;margin-left:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 @media (min-width:761px){.wk-sheet{align-items:center}.wk-card{max-width:440px;border-radius:24px;padding:14px 18px 20px;transform:translateY(16px) scale(.98);opacity:0;transition:transform .26s ease,opacity .2s ease}.wk-sheet.open .wk-card{transform:none;opacity:1}.wk-grab{display:none}}
 </style>
-<link rel="stylesheet" href="practicals.css?v=3.0.2">
+<link rel="stylesheet" href="practicals.css?v=3.1.0">
 </head>
 <body>
 <div class="app">
@@ -1293,7 +1306,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
       <div class="top-r">
         <div class="streak-chip" title="Your current streak">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 5.5 5.6 5.5 10.6a5.5 5.5 0 0 1-11 0c0-2.2 1-3.5 2.2-4.6.2 1.3.8 2.2 1.7 2.7C10.2 8.6 10.5 5.4 12 2.5z"/></svg>
-          <span id="chipTxt">0 day streak</span>
+          <span id="chipTxt">0 day streak</span><span class="leaf-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 18.5C5 10 10 5 19 5c.4 8.6-4.6 13.8-13.5 13.5z"/><path d="M5.5 18.5c2.6-4 6-7 9.5-9"/></svg></span>
         </div>
         <button type="button" class="btn ghost" id="authBtn" data-fx="ripple"><span class="d-only">Sign in with Google</span><span class="m-only">Sign in</span></button>
       </div>
@@ -1303,7 +1316,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
     <!-- ---------- TIMER ---------- -->
     <section class="panel" id="panel-timer" role="tabpanel" aria-labelledby="tab-timer">
       <div class="timer-wrap">
-        <section class="m-card m-only" id="mTimerCard"><div class="m-card-h"><span class="m-eyebrow">Session timer</span><span class="m-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> <span id="mStreak">0 day streak</span></span></div><div class="slot-seg"></div><div class="slot-ring"></div><button type="button" class="subj-pill" id="subjPill" aria-haspopup="dialog"><i></i><span>Subject</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="slot-ctl"></div></section>
+        <section class="m-card m-only" id="mTimerCard"><div class="m-card-h"><span class="m-eyebrow">Session timer</span><span class="m-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg> <span id="mStreak">0 day streak</span><span class="leaf-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.5 18.5C5 10 10 5 19 5c.4 8.6-4.6 13.8-13.5 13.5z"/><path d="M5.5 18.5c2.6-4 6-7 9.5-9"/></svg></span></span></div><div class="slot-seg"></div><div class="slot-ring"></div><button type="button" class="subj-pill" id="subjPill" aria-haspopup="dialog"><i></i><span>Subject</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="slot-ctl"></div></section>
         
         <section class="m-card m-only" id="mTargetCard"><div class="m-card-h"><h3>Daily target</h3><span class="m-pct" id="mTgPct">0%</span></div><div class="m-bar"><i id="mTgBar"></i></div><p class="m-cap" id="mTgTx"></p><button type="button" class="m-taskline" id="mTaskBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg><span id="mTaskTx">No tasks in your queue yet.</span><svg class="wk-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></section>
 
@@ -1615,6 +1628,19 @@ button.m-taskline b{color:var(--ink);font-weight:600}
         <div class="pref"><div><h2>Save profile</h2><p>Name, bio, picture and daily target.</p></div><button type="button" class="btn" id="pSave" data-fx="magnetic ripple">Save changes</button></div>
         <div class="pref"><div><h2>Log out</h2><p>Your data stays safe in your account.</p></div><button type="button" class="btn ghost" id="pOut" data-fx="ripple">Log out</button></div>
       </div>
+      <div class="card prefs sub-card" id="subCard" style="margin-top:14px">
+        <div class="pref">
+          <div><h2>Subscription</h2><p id="subTx">You're on the Free plan.</p></div>
+          <span class="sub-plan" id="subPlan">Free</span>
+        </div>
+        <div class="sub-tiers" role="list">
+          <div class="sub-t" role="listitem"><b>Starter</b><span>US$1 / month</span><small>8 practicals per subject a month, Premium badge</small></div>
+          <div class="sub-t hot" role="listitem"><b>Pro</b><span>US$2 / month</span><small>16 practicals per subject a month</small></div>
+          <div class="sub-t" role="listitem"><b>Advanced</b><span>US$5 / month</span><small>Every practical, no limits</small></div>
+        </div>
+        <div class="pref"><div><h2>Plans</h2><p>Every paid plan starts with a 7-day free trial. Cancel any time.</p></div><a class="btn" id="subPlans" href="https://lumenhq.online/pricing.html" target="_blank" rel="noopener" data-fx="ripple">See plans</a></div>
+        <div class="pref"><div><h2>Billing</h2><p>Change your plan or card, cancel, or download invoices.</p></div><a class="btn ghost" href="https://lumenhq.online/account.html" target="_blank" rel="noopener" data-fx="ripple">Manage</a></div>
+      </div>
       <div class="card prefs" style="margin-top:14px">
         <div class="pref">
           <div><h2>Pomodoro focus</h2><p>The length of each focus session.</p></div>
@@ -1766,9 +1792,9 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=3.0.2"></script>
-<script src="app.js?v=3.0.2"></script>
-<script src="practicals.js?v=3.0.2"></script>
+<script src="firebase-config.js?v=3.1.0"></script>
+<script src="app.js?v=3.1.0"></script>
+<script src="practicals.js?v=3.1.0"></script>
 <script>
 (function(){
   var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");
