@@ -294,7 +294,7 @@
      TABS
      ============================================================ */
   const tabs = $$(".tab");
-  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
+  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", pastpapers: "Past papers", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
   const navIndicator = $("#navIndicator");
   const segIndicator = $("#segIndicator");
   let currentTab = "timer";
@@ -1931,12 +1931,12 @@
      The subject chips live in a bottom sheet opened from the Focus screen.
      ============================================================ */
   const mq = matchMedia("(max-width: 760px)");
-  const MORE = ["practicals", "subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging"];
+  const MORE = ["practicals", "pastpapers", "subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging"];
   const NEWT = [];
   const mTitles = {
     timer: ["", "Lumen"], tasks: ["", "Tasks"], quiz: ["", "Quiz"], progress: ["", "Progress"], more: ["", "More"], ranking: ["", "Rankings"],
     subjects: ["", "Subjects"], papers: ["", "Paper progress"], homework: ["", "Homework"], countdown: ["", "Countdown"], pulse: ["", "Pulse"],
-    preferences: ["", "Settings"], practicals: ["", "Practicals"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
+    preferences: ["", "Settings"], practicals: ["", "Practicals"], pastpapers: ["", "Past papers"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
   };
   const placed = [];
   function putIn(node, slot) {
