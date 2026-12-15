@@ -1,0 +1,59 @@
+/* Lumen Past papers: the page (subject, year, question tiles) and the full-screen question viewer. */
+.pp-home { display: grid; gap: 16px; }
+.pp-subj button.soon { opacity: .55; }
+.pp-subj button i { font-style: normal; font-size: .68rem; font-weight: 800; letter-spacing: .04em; margin-left: 4px; padding: 2px 6px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.pp-years { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 0 -2px; scroll-snap-type: x proximity; }
+.pp-years::-webkit-scrollbar { display: none; }
+.pp-years button { flex: none; scroll-snap-align: start; min-width: 64px; height: 40px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--muted); font: 800 .92rem/1 inherit; font-variant-numeric: tabular-nums; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .15s; }
+.pp-years button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pp-years button:active { transform: scale(.95); }
+.pp-note { margin: -6px 2px 0; color: var(--muted); font-size: .85rem; }
+.pp-paper { padding: 18px 18px 6px !important; }
+.pp-paper header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.pp-paper header b { font-size: 1.05rem; letter-spacing: -.01em; }
+.pp-paper header span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.pp-part { padding: 12px 0 14px; border-top: 1px solid var(--line); }
+.pp-part:first-of-type { border-top: 0; }
+.pp-part h4 { margin: 0 0 10px; font-size: .82rem; font-weight: 800; letter-spacing: .02em; display: flex; gap: 8px; align-items: baseline; }
+.pp-part h4 small { font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.pp-qs { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 8px; }
+.pp-q { position: relative; height: 50px; border-radius: 14px; border: 1px solid var(--line-strong); background: color-mix(in srgb, var(--ink) 3%, var(--surface)); color: var(--ink); font: 800 1rem/1 inherit; font-variant-numeric: tabular-nums; cursor: pointer; transition: transform .15s, border-color .2s, background .2s; }
+.pp-q:hover { border-color: var(--accent); }
+.pp-q:active { transform: scale(.93); }
+.pp-q.seen::after { content: ""; position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.pp-msg { display: grid; justify-items: center; gap: 10px; padding: 36px 16px; color: var(--muted); text-align: center; }
+.pp-msg p { margin: 0; }
+.pp-spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, currentColor 22%, transparent); border-top-color: currentColor; animation: pp-spin .8s linear infinite; }
+@keyframes pp-spin { to { transform: rotate(360deg); } }
+
+/* ---------- viewer ---------- */
+html.pp-open { overflow: hidden; }
+.pp-view { position: fixed; inset: 0; z-index: 2000; display: grid; grid-template-rows: auto 1fr auto; background: #f4f4f1; color: #141416; --vb: rgba(20, 20, 22, .06); --vl: rgba(20, 20, 22, .12); animation: ppv-in .22s ease; }
+.pp-view[hidden] { display: none; }
+@keyframes ppv-in { from { opacity: 0; transform: scale(.985); } }
+.pp-view.inv { background: #000; color: #eceaf7; --vb: rgba(255, 255, 255, .08); --vl: rgba(255, 255, 255, .14); }
+.ppv-top { display: flex; align-items: center; gap: 8px; padding: calc(10px + var(--sat, env(safe-area-inset-top))) 12px 10px; border-bottom: 1px solid var(--vl); }
+.ppv-tt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ppv-tt b { font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ppv-tt small { font-size: .76rem; opacity: .6; font-weight: 600; }
+.ppv-b { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 14px; background: var(--vb); color: inherit; cursor: pointer; transition: background .2s, transform .15s, opacity .2s; }
+.ppv-b svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ppv-b:active { transform: scale(.92); }
+.ppv-b:disabled { opacity: .3; cursor: default; }
+.ppv-b[aria-pressed="true"] { background: #f0bf9f; color: #141416; }
+.ppv-stage { position: relative; overflow: hidden; display: grid; place-items: center; padding: 14px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.ppv-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: 50% 50%; opacity: 0; transition: opacity .2s; will-change: transform; border-radius: 6px; background: #fff; box-shadow: 0 6px 30px rgba(0, 0, 0, .08); }
+.ppv-stage img.on { opacity: 1; }
+/* white text on black: invert the page image; hue-rotate keeps any colour close to its own hue */
+.pp-view.inv .ppv-stage img { filter: invert(1) hue-rotate(180deg); box-shadow: none; }
+.ppv-msg { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: .7; }
+.ppv-msg[hidden] { display: none; }
+.ppv-msg p { margin: 0; }
+.ppv-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px calc(10px + var(--sab, env(safe-area-inset-bottom))); border-top: 1px solid var(--vl); }
+.ppv-zoom { display: flex; align-items: center; gap: 6px; }
+.ppv-pct { min-width: 64px; height: 44px; border: 0; border-radius: 14px; background: none; color: inherit; font: 800 .9rem/1 inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ppv-toast { position: absolute; left: 50%; bottom: calc(80px + var(--sab, env(safe-area-inset-bottom))); transform: translate(-50%, 12px); max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 14px; background: #141416; color: #fff; font-size: .85rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+.pp-view.inv .ppv-toast { background: #eceaf7; color: #141416; }
+.ppv-toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 760px) { .pp-hero h2 { display: none; } .pp-paper { padding: 16px 14px 4px !important; } }
+@media (prefers-reduced-motion: reduce) { .pp-view { animation: none; } .ppv-stage img { transition: none; } }
