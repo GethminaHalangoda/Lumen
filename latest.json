@@ -1,9 +1,9 @@
 {
-    "versionName":  "3.1.0",
-    "versionCode":  30100,
-    "file":  "apk/Lumen-3.1.0.apk",
-    "size":  2627503,
-    "sha256":  "b9b3f6604fc96651228883d962dd052495564cea447555f2e0b7f7dc0126e7df",
-    "date":  "2026-12-10",
-    "notes":  "Realistic streak tree scene with a street lamp, faster growth and daily watering. Subscription in Settings."
+    "versionName":  "3.2.0",
+    "versionCode":  30200,
+    "file":  "apk/Lumen-3.2.0.apk",
+    "size":  2638528,
+    "sha256":  "b5239b6437e85557a99e58339efe2e22c78b72dd567951dfa3507e2e983471f0",
+    "date":  "2026-12-15",
+    "notes":  "New: Past papers. Every Combined Maths question from 2016 to 2025, one at a time, with zoom, white-on-black and save to phone."
 }
