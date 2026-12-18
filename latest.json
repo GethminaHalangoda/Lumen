@@ -1,9 +1,9 @@
 {
-    "versionName":  "3.2.0",
-    "versionCode":  30200,
-    "file":  "apk/Lumen-3.2.0.apk",
-    "size":  2638528,
-    "sha256":  "b5239b6437e85557a99e58339efe2e22c78b72dd567951dfa3507e2e983471f0",
-    "date":  "2026-12-15",
-    "notes":  "New: Past papers. Every Combined Maths question from 2016 to 2025, one at a time, with zoom, white-on-black and save to phone."
+    "versionName":  "4.0.1",
+    "versionCode":  40001,
+    "file":  "apk/Lumen-4.0.1.apk",
+    "size":  2638940,
+    "sha256":  "667976ef5b76b896282a0b59d6bc79c09c7e55b078eb8cee29279119fa9f3c4a",
+    "date":  "2026-12-18",
+    "notes":  "New: Chemistry past papers (2012, 2015-2026). Papers now open each question at the top and scroll clear of the controls."
 }
