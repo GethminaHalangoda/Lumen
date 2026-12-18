@@ -36,6 +36,8 @@
   const layoutOf = sd => sd.papers || LAYOUT[sd.id] || [];
   const paperOf = (sd, id) => layoutOf(sd).find(p => p.id === id) || { id, short: id, long: "", parts: {} };
   const partKeys = (sd, p, y) => Object.keys(y.papers[p] || {}).sort();
+  // which exam a year's papers come from ("2026 A/L"); the index can set "exam" per year for other kinds of papers
+  const examName = y => (y.label || y.year) + " " + (y.exam || "A/L");
 
   let index = null, loading = null, failed = false;
   let st = store.get("pp-view", { subject: "cmaths", year: null });
@@ -87,12 +89,12 @@
   }
   function paperHtml(sd, y, p) {
     const parts = y.papers[p], P = paperOf(sd, p), keys = partKeys(sd, p, y), single = keys.length === 1 && !P.parts[keys[0]];
-    return '<section class="card pp-paper"><header><b>' + esc(y.label || y.year) + " · " + esc(P.short) + "</b><span>" + esc(P.long) + "</span></header>" +
+    return '<section class="card pp-paper"><header><b>' + esc(examName(y)) + " · " + esc(P.short) + "</b><span>" + esc(P.long) + "</span></header>" +
       keys.filter(k => parts[k] && parts[k].length).map(k =>
         '<div class="pp-part">' + (single ? "" : "<h4>Part " + k + (P.parts[k] ? "<small>" + esc(P.parts[k]) + "</small>" : "") + "</h4>") +
         '<div class="pp-qs">' + parts[k].map(q => {
           const key = sd.id + "/" + y.year + "/" + p + "/" + q.q;
-          return '<button type="button" class="pp-q" data-open="' + esc(key) + '" aria-label="' + esc((y.label || y.year) + " " + P.short + (single ? "" : " Part " + k) + " Question " + q.q) + '">' + q.q + "</button>";
+          return '<button type="button" class="pp-q" data-open="' + esc(key) + '" aria-label="' + esc(examName(y) + " " + P.short + (single ? "" : " Part " + k) + " Question " + q.q) + '">' + q.q + "</button>";
         }).join("") + "</div></div>").join("") + "</section>";
   }
 
@@ -104,7 +106,7 @@
     const subj = (SUBJECTS.find(s => s.id === subjectId) || { name: "" }).name;
     keys.forEach(k => (y.papers[paper][k] || []).forEach(q => out.push({
       key: subjectId + "/" + y.year + "/" + paper + "/" + q.q, part: k, q: q.q, f: q.f, w: q.w, h: q.h,
-      label: (y.label || y.year) + " " + P.short + (single ? "" : " · Part " + k) + " · Q" + q.q,
+      label: examName(y) + " " + P.short + (single ? "" : " · Part " + k) + " · Q" + q.q,
       file: "Lumen " + subj + " " + y.year + " " + P.short + (single ? "" : " Part " + k) + " Q" + q.q
     })));
     return out;

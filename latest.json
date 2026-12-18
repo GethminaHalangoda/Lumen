@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.0.1",
-    "versionCode":  40001,
-    "file":  "apk/Lumen-4.0.1.apk",
-    "size":  2638940,
-    "sha256":  "667976ef5b76b896282a0b59d6bc79c09c7e55b078eb8cee29279119fa9f3c4a",
+    "versionName":  "4.0.2",
+    "versionCode":  40002,
+    "file":  "apk/Lumen-4.0.2.apk",
+    "size":  2639020,
+    "sha256":  "5e6758432ff8e3563787dc0463816f70434450cd444ee5b8244b5de7ea6171f7",
     "date":  "2026-12-18",
-    "notes":  "New: Chemistry past papers (2012, 2015-2026). Papers now open each question at the top and scroll clear of the controls."
+    "notes":  "Cleaner Chemistry questions, and each paper now shows its exam (for example 2026 A/L)."
 }
