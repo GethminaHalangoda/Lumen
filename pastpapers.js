@@ -19,11 +19,23 @@
   const SUBJECTS = [
     { id: "cmaths", name: "Combined Mathematics", si: "සංයුක්ත ගණිතය" },
     { id: "physics", name: "Physics", si: "භෞතික විද්‍යාව", soon: true },
-    { id: "chemistry", name: "Chemistry", si: "රසායන විද්‍යාව", soon: true },
+    { id: "chemistry", name: "Chemistry", si: "රසායන විද්‍යාව" },
     { id: "biology", name: "Biology", si: "ජීව විද්‍යාව", soon: true }
   ];
-  const PAPER_NAMES = { pure: "Pure", applied: "Applied" };
-  const PAPER_LONG = { pure: "Pure Mathematics · Paper I", applied: "Applied Mathematics · Paper II" };
+  // how each subject's papers are named and split; the index can override this with its own "papers" list
+  const LAYOUT = {
+    cmaths: [
+      { id: "pure", short: "Pure", long: "Pure Mathematics · Paper I", parts: { A: "Answer all questions", B: "Answer five questions" } },
+      { id: "applied", short: "Applied", long: "Applied Mathematics · Paper II", parts: { A: "Answer all questions", B: "Answer five questions" } }
+    ],
+    chemistry: [
+      { id: "mcq", short: "Paper I", long: "Multiple choice · 50 questions", parts: { A: "" } },
+      { id: "essay", short: "Paper II", long: "Structured and essay", parts: { A: "Answer all four questions", B: "Answer two questions", C: "Answer two questions" } }
+    ]
+  };
+  const layoutOf = sd => sd.papers || LAYOUT[sd.id] || [];
+  const paperOf = (sd, id) => layoutOf(sd).find(p => p.id === id) || { id, short: id, long: "", parts: {} };
+  const partKeys = (sd, p, y) => Object.keys(y.papers[p] || {}).sort();
 
   let index = null, loading = null, failed = false;
   let st = store.get("pp-view", { subject: "cmaths", year: null });
@@ -62,11 +74,11 @@
           '<div class="pp-years" role="group" aria-label="Year">' + sd.years.map(v =>
             '<button type="button" data-year="' + v.year + '" aria-pressed="' + (v.year === st.year) + '">' + esc(v.label || v.year) + "</button>").join("") + "</div>" +
           (y.note ? '<p class="pp-note">' + esc(y.note) + "</p>" : "") +
-          ["pure", "applied"].filter(p => y.papers[p]).map(p => paperHtml(sd, y, p)).join("");
+          layoutOf(sd).map(p => p.id).filter(p => y.papers[p]).map(p => paperHtml(sd, y, p)).join("");
       }
     }
     root.innerHTML =
-      '<div class="px-hero pp-hero"><small>G.C.E. A/L · Sinhala medium</small><h2>Past papers</h2>' +
+      '<div class="px-hero pp-hero"><small>G.C.E. A/L · Sinhala medium</small><h2>Papers</h2>' +
       "<p>Every question from past A/L papers, one at a time. Zoom in, switch to white on black for late nights, and save any question to your phone.</p></div>" +
       '<div class="px-filter pp-subj" role="group" aria-label="Subject">' + SUBJECTS.map(s =>
         '<button type="button" data-subj="' + s.id + '" aria-pressed="' + (s.id === subj.id) + '"' + (s.soon ? ' class="soon"' : "") + ">" + esc(s.name) + (s.soon ? " <i>Soon</i>" : "") + "</button>").join("") + "</div>" +
@@ -74,14 +86,13 @@
     store.set("pp-view", st);
   }
   function paperHtml(sd, y, p) {
-    const parts = y.papers[p];
-    const seen = store.get("pp-seen", {});
-    return '<section class="card pp-paper"><header><b>' + esc(y.label || y.year) + " · " + PAPER_NAMES[p] + "</b><span>" + PAPER_LONG[p] + "</span></header>" +
-      ["A", "B"].filter(k => parts[k] && parts[k].length).map(k =>
-        '<div class="pp-part"><h4>Part ' + k + '<small>' + (k === "A" ? "Answer all questions" : "Answer five questions") + "</small></h4>" +
+    const parts = y.papers[p], P = paperOf(sd, p), keys = partKeys(sd, p, y), single = keys.length === 1 && !P.parts[keys[0]];
+    return '<section class="card pp-paper"><header><b>' + esc(y.label || y.year) + " · " + esc(P.short) + "</b><span>" + esc(P.long) + "</span></header>" +
+      keys.filter(k => parts[k] && parts[k].length).map(k =>
+        '<div class="pp-part">' + (single ? "" : "<h4>Part " + k + (P.parts[k] ? "<small>" + esc(P.parts[k]) + "</small>" : "") + "</h4>") +
         '<div class="pp-qs">' + parts[k].map(q => {
           const key = sd.id + "/" + y.year + "/" + p + "/" + q.q;
-          return '<button type="button" class="pp-q' + (seen[key] ? " seen" : "") + '" data-open="' + esc(key) + '" aria-label="' + esc((y.label || y.year) + " " + PAPER_NAMES[p] + " Part " + k + " Question " + q.q) + '">' + q.q + "</button>";
+          return '<button type="button" class="pp-q" data-open="' + esc(key) + '" aria-label="' + esc((y.label || y.year) + " " + P.short + (single ? "" : " Part " + k) + " Question " + q.q) + '">' + q.q + "</button>";
         }).join("") + "</div></div>").join("") + "</section>";
   }
 
@@ -89,11 +100,12 @@
   function questionList(subjectId, year, paper) {
     const sd = subjectData(subjectId); if (!sd) return [];
     const y = sd.years.find(v => String(v.year) === String(year)); if (!y || !y.papers[paper]) return [];
-    const out = [];
-    ["A", "B"].forEach(k => (y.papers[paper][k] || []).forEach(q => out.push({
+    const out = [], P = paperOf(sd, paper), keys = partKeys(sd, paper, y), single = keys.length === 1 && !P.parts[keys[0]];
+    const subj = (SUBJECTS.find(s => s.id === subjectId) || { name: "" }).name;
+    keys.forEach(k => (y.papers[paper][k] || []).forEach(q => out.push({
       key: subjectId + "/" + y.year + "/" + paper + "/" + q.q, part: k, q: q.q, f: q.f, w: q.w, h: q.h,
-      label: (y.label || y.year) + " " + PAPER_NAMES[paper] + " · Part " + k + " · Q" + q.q,
-      file: "Lumen " + y.year + " " + PAPER_NAMES[paper] + " Part " + k + " Q" + q.q
+      label: (y.label || y.year) + " " + P.short + (single ? "" : " · Part " + k) + " · Q" + q.q,
+      file: "Lumen " + subj + " " + y.year + " " + P.short + (single ? "" : " Part " + k) + " Q" + q.q
     })));
     return out;
   }
@@ -141,7 +153,7 @@
       else if (a === "next") go(pos + 1);
       else if (a === "in") zoomAt(z.s * 1.5);
       else if (a === "out") zoomAt(z.s / 1.5);
-      else if (a === "fit") { z.s = 1; z.x = z.y = 0; apply(true); }
+      else if (a === "fit") { z.s = 1; z.x = 0; z.y = bounds().my; apply(true); }
     });
     gestures($("#ppvStage", vw));
     document.addEventListener("keydown", e => {
@@ -187,10 +199,9 @@
     msg.innerHTML = '<span class="pp-spin" aria-hidden="true"></span>'; msg.hidden = false;
     img.classList.remove("on");
     img.alt = it.label;
-    img.onload = () => { if (tok !== showToken) return; msg.hidden = true; img.classList.add("on"); apply(); };
+    img.onload = () => { if (tok !== showToken) return; msg.hidden = true; img.classList.add("on"); toTop(); };
     img.onerror = () => { if (tok !== showToken) return; msg.innerHTML = "<p>Could not load this question.</p>"; };
     img.src = BASE + it.f;
-    const seen = store.get("pp-seen", {}); seen[it.key] = 1; store.set("pp-seen", seen);
     // warm the next question so stepping forward feels instant
     if (list[pos + 1]) { const n = new Image(); n.src = BASE + list[pos + 1].f; }
   }
@@ -207,8 +218,10 @@
   function bounds() {
     const s = $("#ppvStage", vw), r = s.getBoundingClientRect();
     const iw = img.offsetWidth * z.s, ih = img.offsetHeight * z.s;
-    return { mx: Math.max(0, (iw - r.width) / 2), my: Math.max(0, (ih - r.height) / 2), r };
+    return { mx: Math.max(0, (iw - r.width + 28) / 2), my: Math.max(0, (ih - r.height + 28) / 2), r };
   }
+  // fit to width; a question taller than the screen starts at its top and is dragged/scrolled up
+  function toTop() { z.s = 1; z.x = 0; z.y = bounds().my; apply(); }
   function clampPan() { const b = bounds(); z.x = Math.min(b.mx, Math.max(-b.mx, z.x)); z.y = Math.min(b.my, Math.max(-b.my, z.y)); }
   function apply(anim) {
     clampPan();
@@ -228,18 +241,18 @@
     const pts = new Map(); let start = null, lastTap = 0, swipe = null;
     const rel = (x, y) => { const r = stage.getBoundingClientRect(); return [x - r.left - r.width / 2, y - r.top - r.height / 2]; };
     stage.addEventListener("pointerdown", e => {
-      stage.setPointerCapture && stage.setPointerCapture(e.pointerId);
+      try { stage.setPointerCapture(e.pointerId); } catch (_) { /* not every pointer can be captured */ }
       pts.set(e.pointerId, [e.clientX, e.clientY]);
       if (pts.size === 1) {
         const now = Date.now();
         if (now - lastTap < 300) {                       // double tap: zoom in there, or back to fit
           const [cx, cy] = rel(e.clientX, e.clientY);
-          if (z.s > 1.05) { z.s = 1; z.x = z.y = 0; apply(true); } else zoomAt(2.5, cx, cy);
+          if (z.s > 1.05) { z.s = 1; z.x = 0; z.y = bounds().my; apply(true); } else zoomAt(2.5, cx, cy);
           lastTap = 0; start = null; return;
         }
         lastTap = now;
         start = { x: e.clientX, y: e.clientY, px: z.x, py: z.y };
-        swipe = z.s <= 1.02 ? { x: e.clientX, y: e.clientY } : null;
+        swipe = z.s <= 1.02 ? { x: e.clientX, y: e.clientY, py: z.y } : null;
       } else if (pts.size === 2) {
         const [a, b] = [...pts.values()];
         start = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: z.s, c: rel((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), px: z.x, py: z.y };
@@ -257,7 +270,7 @@
         z.s = ns;
         z.x = c[0] - (start.c[0] - start.px) * k; z.y = c[1] - (start.c[1] - start.py) * k;
         apply();
-      } else if (pts.size === 1 && start.x != null && !swipe) {
+      } else if (pts.size === 1 && start.x != null) {
         z.x = start.px + e.clientX - start.x; z.y = start.py + e.clientY - start.y; apply();
       }
     });
@@ -266,14 +279,15 @@
       pts.delete(e.pointerId);
       if (swipe && pts.size === 0) {                     // at fit size, a sideways swipe changes question
         const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(pos + (dx < 0 ? 1 : -1));
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.8) go(pos + (dx < 0 ? 1 : -1));
       }
-      if (pts.size === 0) { start = null; swipe = null; if (z.s < 1) { z.s = 1; z.x = z.y = 0; } apply(true); }
+      if (pts.size === 0) { start = null; swipe = null; if (z.s < 1) { z.s = 1; z.x = 0; z.y = bounds().my; } apply(true); }
       else if (pts.size === 1) { const [p] = [...pts.values()]; start = { x: p[0], y: p[1], px: z.x, py: z.y }; }
     };
     stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
     stage.addEventListener("wheel", e => {
       e.preventDefault();
+      if (!e.ctrlKey && !e.metaKey) { z.y -= e.deltaY; z.x -= e.deltaX; apply(); return; }
       const [cx, cy] = rel(e.clientX, e.clientY);
       zoomAt(z.s * Math.exp(-e.deltaY * 0.0018), cx, cy, false);
     }, { passive: false });
