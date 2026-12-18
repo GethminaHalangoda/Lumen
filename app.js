@@ -294,7 +294,7 @@
      TABS
      ============================================================ */
   const tabs = $$(".tab");
-  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", pastpapers: "Past papers", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
+  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", pastpapers: "Papers", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
   const navIndicator = $("#navIndicator");
   const segIndicator = $("#segIndicator");
   let currentTab = "timer";
@@ -1936,7 +1936,7 @@
   const mTitles = {
     timer: ["", "Lumen"], tasks: ["", "Tasks"], quiz: ["", "Quiz"], progress: ["", "Progress"], more: ["", "More"], ranking: ["", "Rankings"],
     subjects: ["", "Subjects"], papers: ["", "Paper progress"], homework: ["", "Homework"], countdown: ["", "Countdown"], pulse: ["", "Pulse"],
-    preferences: ["", "Settings"], practicals: ["", "Practicals"], pastpapers: ["", "Past papers"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
+    preferences: ["", "Settings"], practicals: ["", "Practicals"], pastpapers: ["", "Papers"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
   };
   const placed = [];
   function putIn(node, slot) {
