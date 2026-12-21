@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.0.2",
-    "versionCode":  40002,
-    "file":  "apk/Lumen-4.0.2.apk",
-    "size":  2639020,
-    "sha256":  "5e6758432ff8e3563787dc0463816f70434450cd444ee5b8244b5de7ea6171f7",
-    "date":  "2026-12-18",
-    "notes":  "Cleaner Chemistry questions, and each paper now shows its exam (for example 2026 A/L)."
+    "versionName":  "4.1.0",
+    "versionCode":  40100,
+    "file":  "apk/Lumen-4.1.0.apk",
+    "size":  2741259,
+    "sha256":  "a8d3c856d4c346982c50fb58982dde0004756e9f400019e0ad28de6737039a91",
+    "date":  "2026-12-21",
+    "notes":  "20 new 3D practicals: Physics 33-42 and Chemistry 5, 6, 7, 8, 10, 13, 14, 19, 22 and 23."
 }

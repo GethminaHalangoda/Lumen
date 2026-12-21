@@ -75,6 +75,7 @@
     }
     return { tube, rack, dropper, drops };
   }
+  PX.glassware = Glassware;                                  // shared with px-chem7.js
   function setupCam(ctx, views, first) {
     const st = ctx.stage, o = st.orbit;
     o.minDist = 8; o.maxDist = 120; o.panLimit = 30; Object.assign(o, views[first]); o.target.copy(views[first].target); o.apply();
