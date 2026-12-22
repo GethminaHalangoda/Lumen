@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.4",
-    "versionCode":  40204,
-    "file":  "apk/Lumen-4.2.4.apk",
-    "size":  2875591,
-    "sha256":  "b1cd07ab07f49e1fb9bbe10c8b4968fabe2a0f496da6ca7361895e3a5b7a0788",
+    "versionName":  "4.2.5",
+    "versionCode":  40205,
+    "file":  "apk/Lumen-4.2.5.apk",
+    "size":  2876199,
+    "sha256":  "a8ada45d03a52900ca931643b879f904c291caea49f7acd9ded344422e66d446",
     "date":  "2026-12-22",
-    "notes":  "Practicals look cleaner (no black edges, labels no longer overlap), new landscape layout, Lumen scroll handle"
+    "notes":  "New sideways layout: the menu moves to the left and the timer fits on screen"
 }

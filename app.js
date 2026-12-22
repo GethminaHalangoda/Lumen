@@ -1962,11 +1962,14 @@
     if (b) b.setAttribute("aria-current", "page");
     if (lens && b && b.offsetParent) {                     // the highlight glides to the current tab
       lens.style.transition = instant ? "none" : "";
+      const rail = getComputedStyle(b.parentElement).flexDirection === "column";   // sideways phone: the bar is a rail on the left
       lens.style.width = b.offsetWidth + "px";
-      lens.style.transform = "translateX(" + b.offsetLeft + "px)";
+      lens.style.height = rail ? b.offsetHeight + "px" : "";
+      lens.style.transform = rail ? "translate(" + b.offsetLeft + "px," + b.offsetTop + "px)" : "translateX(" + b.offsetLeft + "px)";
       lens.classList.add("on");
     }
   }
+  addEventListener("resize", () => syncMnav(currentTab, true), { passive: true });   // turning the phone moves the bar
   function mobileSync(name) { mHeader(name); syncMnav(name); }
   function applyLayout() {
     if (mq.matches) toMobile(); else toDesktop();

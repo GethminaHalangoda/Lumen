@@ -1280,9 +1280,31 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #panel-timer #now{grid-area:now;margin:0!important}
   #panel-timer .week{grid-area:week;justify-self:stretch;margin-top:6px!important}
 }
+/* the phone layout turned sideways (the Android app): the bottom bar becomes a rail on the left,
+   so it no longer covers half of a 380px-tall screen, and the timer sits dial-left, controls-right */
+@media (orientation:landscape) and (max-height:540px){
+  #mnav.mnav{left:max(10px,env(safe-area-inset-left))!important;right:auto!important;top:calc(8px + var(--sat,0px))!important;bottom:calc(8px + var(--sab,0px))!important;width:72px!important;flex-direction:column!important;justify-content:space-between;padding:6px!important;border-radius:24px!important}
+  .mnav button{flex:1 1 0!important;width:100%;align-content:center;padding:4px 0!important;font-size:.6rem!important}
+  .mnav svg{width:21px!important;height:21px!important}
+  .mnav-lens{top:0!important;bottom:auto!important;left:0!important}
+  .mnav .nd{top:8px!important;right:14px!important}
+  html.native main,main:has(~ .mnav),body:has(.mnav:not([hidden])) main{max-width:none!important;margin:0!important;padding-left:calc(104px + env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important;padding-bottom:16px!important}
+  .mnav ~ * .topbar,body:has(.mnav:not([hidden])) .topbar{margin-left:0!important;margin-right:0!important}
+  .topbar,html.native .topbar{min-height:0!important;padding-top:calc(var(--sat,0px) + 6px)!important;padding-bottom:4px!important;margin-bottom:4px!important}
+  #panel-timer #ringWrap{align-self:start}
+  .m-card{margin-bottom:10px!important}
+  #mTimerCard:not(:has(#ringWrap)){display:none!important}   /* empty when the wide timer layout holds the dial */
+  @media (max-height:430px){ #panel-timer #ringWrap{zoom:.6} #panel-timer .timer-wrap{padding-top:4px!important;row-gap:8px!important} }
+  #mTimerCard:has(#ringWrap){display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ring seg" "ring pill" "ring ctl";align-items:center;justify-items:center;column-gap:20px}
+  #mTimerCard .m-card-h{display:none}
+  #mTimerCard .slot-seg{grid-area:seg}
+  #mTimerCard .slot-ring{grid-area:ring}
+  #mTimerCard #subjPill{grid-area:pill}
+  #mTimerCard .slot-ctl{grid-area:ctl}
+}
 </style>
-<link rel="stylesheet" href="practicals.css?v=4.2.4">
-<link rel="stylesheet" href="pastpapers.css?v=4.2.4">
+<link rel="stylesheet" href="practicals.css?v=4.2.5">
+<link rel="stylesheet" href="pastpapers.css?v=4.2.5">
 </head>
 <body>
 <div class="app">
@@ -1843,10 +1865,10 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=4.2.4"></script>
-<script src="app.js?v=4.2.4"></script>
-<script src="practicals.js?v=4.2.4"></script>
-<script src="pastpapers.js?v=4.2.4"></script>
+<script src="firebase-config.js?v=4.2.5"></script>
+<script src="app.js?v=4.2.5"></script>
+<script src="practicals.js?v=4.2.5"></script>
+<script src="pastpapers.js?v=4.2.5"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){
