@@ -2764,7 +2764,7 @@
     $("#pAv").innerHTML = av({ name: me && me.name, photoURL: photo });
   }
   ["#pName", "#pBio"].forEach(s => $(s).addEventListener("input", () => { dirty = true; }));
-  $$("[data-g]").forEach(b => b.addEventListener("click", () => { goal = Math.min(10, Math.max(4, goal + +b.dataset.g)); $("#goalOut").textContent = goal; dirty = true; }));
+  $$("[data-g]").forEach(b => b.addEventListener("click", () => { goal = Math.min(20, Math.max(4, goal + +b.dataset.g)); $("#goalOut").textContent = goal; dirty = true; }));
   $("#pFile").addEventListener("change", e => {
     const f = e.target.files[0]; if (!f) return;
     const img = new Image();

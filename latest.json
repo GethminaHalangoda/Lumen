@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.0",
-    "versionCode":  40200,
-    "file":  "apk/Lumen-4.2.0.apk",
+    "versionName":  "4.2.1",
+    "versionCode":  40201,
+    "file":  "apk/Lumen-4.2.1.apk",
     "size":  2870479,
-    "sha256":  "638683dbafc50302d01faacc41e723efd2dc3f4fd4651cb79e62e9493b0afebf",
+    "sha256":  "02b3b2f1d375d62a44416923cb5d297c9c4cc60c3847918ad0a4e153e7b80a71",
     "date":  "2026-12-22",
-    "notes":  "36 new 3D practicals: every Physics (1-17) and Chemistry (1-4, 9, 11, 12, 15-18, 20, 21, 24-29) handbook experiment now has a lab"
+    "notes":  "Daily target can now be set up to 20 hours"
 }
