@@ -33,7 +33,7 @@ window.LUMEN_TIERS = [
       "Premium badge",
       "Post 3 quizzes a day",
     ],
-    priceId: { month: "pri_01m97ektkmg9smdesrqdbzf93f", year: "pri_01m97ekv1v09gw3e6c2b8sh07g" },
+    priceId: { month: "pri_01madz54vh7svq7m5dkebtfh7a", year: "pri_01madz54x40xan6xse8xmvd8bs" },
   },
   {
     name: "Pro",
@@ -43,7 +43,7 @@ window.LUMEN_TIERS = [
       "16 practicals per subject each month",
       "Post 5 quizzes a day",
     ],
-    priceId: { month: "pri_01m97ekvz3ph33mas1jdb1ngk1", year: "pri_01m97ekw990ar4q14zbctx12a8" },
+    priceId: { month: "pri_01madz551hgx41njv7qj247qrj", year: "pri_01madz552vfqzat7yqw2x8j4h1" },
     featured: true,
   },
   {
@@ -54,7 +54,7 @@ window.LUMEN_TIERS = [
       "All practicals",
       "Post 15 quizzes a day",
     ],
-    priceId: { month: "pri_01m97ekx6xjt2anx3zgfx23sb6", year: "pri_01m97ekyehkze6kayg8ks1nq2s" },
+    priceId: { month: "pri_01madz5570kgyy5gsj57hwhkfr", year: "pri_01madz5585kexzehtbp6bnk1q0" },
   },
 ];
 
@@ -62,13 +62,13 @@ window.LUMEN_TIERS = [
 window.LUMEN_PASS = {
   name: "2-Year Pass",
   description: "Pay once and unlock everything in Advanced for 2 years. No subscription, nothing renews.",
-  priceId: "pri_01m98cxbc9baatkvp4fvkj9ha8",
+  priceId: "pri_01madz9khbptb293c8ekw4te28",
 };
 
 /** List prices in USD, shown while checkout isn't live yet (see paddle/catalog-ids.json). */
 window.LUMEN_LIST_PRICES = {
-  "pri_01m97ektkmg9smdesrqdbzf93f": "US$1.00", "pri_01m97ekv1v09gw3e6c2b8sh07g": "US$10.00",
-  "pri_01m97ekvz3ph33mas1jdb1ngk1": "US$2.00", "pri_01m97ekw990ar4q14zbctx12a8": "US$15.00",
-  "pri_01m97ekx6xjt2anx3zgfx23sb6": "US$5.00", "pri_01m97ekyehkze6kayg8ks1nq2s": "US$30.00",
-  "pri_01m98cxbc9baatkvp4fvkj9ha8": "US$30.00",
+  "pri_01madz54vh7svq7m5dkebtfh7a": "US$1.00", "pri_01madz54x40xan6xse8xmvd8bs": "US$10.00",
+  "pri_01madz551hgx41njv7qj247qrj": "US$2.00", "pri_01madz552vfqzat7yqw2x8j4h1": "US$15.00",
+  "pri_01madz5570kgyy5gsj57hwhkfr": "US$5.00", "pri_01madz5585kexzehtbp6bnk1q0": "US$30.00",
+  "pri_01madz9khbptb293c8ekw4te28": "US$25.00",
 };
