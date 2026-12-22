@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.1",
-    "versionCode":  40201,
-    "file":  "apk/Lumen-4.2.1.apk",
-    "size":  2870479,
-    "sha256":  "02b3b2f1d375d62a44416923cb5d297c9c4cc60c3847918ad0a4e153e7b80a71",
+    "versionName":  "4.2.2",
+    "versionCode":  40202,
+    "file":  "apk/Lumen-4.2.2.apk",
+    "size":  2872047,
+    "sha256":  "1118016f6a4ee6490230eb26d6c75d17995460a531f7f9e741c57278d888969d",
     "date":  "2026-12-22",
-    "notes":  "Daily target can now be set up to 20 hours"
+    "notes":  "Send feedback from Preferences; plan limits updated (Starter 15, Pro 30, Advanced all 88)"
 }

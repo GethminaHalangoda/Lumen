@@ -1241,8 +1241,8 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 .m-taskline .wk-ch{flex:none;margin-left:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 @media (min-width:761px){.wk-sheet{align-items:center}.wk-card{max-width:440px;border-radius:24px;padding:14px 18px 20px;transform:translateY(16px) scale(.98);opacity:0;transition:transform .26s ease,opacity .2s ease}.wk-sheet.open .wk-card{transform:none;opacity:1}.wk-grab{display:none}}
 </style>
-<link rel="stylesheet" href="practicals.css?v=4.2.1">
-<link rel="stylesheet" href="pastpapers.css?v=4.2.1">
+<link rel="stylesheet" href="practicals.css?v=4.2.2">
+<link rel="stylesheet" href="pastpapers.css?v=4.2.2">
 </head>
 <body>
 <div class="app">
@@ -1646,6 +1646,9 @@ button.m-taskline b{color:var(--ink);font-weight:600}
         <div class="pref"><div><h2>Billing</h2><p>Change your plan or card, cancel, or download invoices.</p></div><a class="btn ghost" href="https://lumenhq.online/account.html" target="_blank" rel="noopener" data-fx="ripple">Manage</a></div>
       </div>
       <div class="card prefs" style="margin-top:14px">
+        <div class="pref"><div><h2>Feedback</h2><p>Tell us what's working, what isn't and what to add next. It takes about a minute.</p></div><a class="btn ghost" href="https://form.typeform.com/to/HC1YkPHu" data-feedback="app" data-fx="ripple">Send feedback</a></div>
+      </div>
+      <div class="card prefs" style="margin-top:14px">
         <div class="pref">
           <div><h2>Pomodoro focus</h2><p>The length of each focus session.</p></div>
           <div class="stepper" data-key="focus" data-min="1" data-max="90">
@@ -1800,10 +1803,11 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=4.2.1"></script>
-<script src="app.js?v=4.2.1"></script>
-<script src="practicals.js?v=4.2.1"></script>
-<script src="pastpapers.js?v=4.2.1"></script>
+<script src="firebase-config.js?v=4.2.2"></script>
+<script src="app.js?v=4.2.2"></script>
+<script src="practicals.js?v=4.2.2"></script>
+<script src="pastpapers.js?v=4.2.2"></script>
+<script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){
   var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");
