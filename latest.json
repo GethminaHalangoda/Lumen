@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.5",
-    "versionCode":  40205,
-    "file":  "apk/Lumen-4.2.5.apk",
-    "size":  2876199,
-    "sha256":  "a8ada45d03a52900ca931643b879f904c291caea49f7acd9ded344422e66d446",
+    "versionName":  "4.2.6",
+    "versionCode":  40206,
+    "file":  "apk/Lumen-4.2.6.apk",
+    "size":  2866482,
+    "sha256":  "b441142302030e61f43f8d2c768f8e330bfb55a406ab78c146f21762c559fbf0",
     "date":  "2026-12-22",
-    "notes":  "New sideways layout: the menu moves to the left and the timer fits on screen"
+    "notes":  "Past paper questions removed"
 }
