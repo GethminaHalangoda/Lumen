@@ -18,6 +18,91 @@
   /* ---------- the practicals (more are added here as they are built) ---------- */
   const LIST = [
     {
+      id: "vern1", file: ["px-heat.js", "px-mech.js", "px-meas.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 1",
+      title: "වර්නියර් කැලිපරය භාවිතය",
+      en: "Using the vernier callipers", mins: 15, c1: "#f2f4f6", c2: "#d4dae1"
+    },
+    {
+      id: "micro2", file: ["px-heat.js", "px-mech.js", "px-meas.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 2",
+      title: "මයික්‍රොමීටර ඉස්කුරුප්පු ආමානය භාවිතය",
+      en: "Using the micrometer screw gauge", mins: 12, c1: "#eaf0fa", c2: "#c3d2ee"
+    },
+    {
+      id: "sphero3", file: ["px-heat.js", "px-mech.js", "px-meas.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 3",
+      title: "ගෝලමානය භාවිතය",
+      en: "Using the spherometer", mins: 12, c1: "#eef6f8", c2: "#c8e2ea"
+    },
+    {
+      id: "tmic4", file: ["px-heat.js", "px-mech.js", "px-meas.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 4",
+      title: "චලිත අන්වීක්ෂය භාවිතය",
+      en: "Using the travelling microscope", mins: 12, c1: "#f1f1f6", c2: "#d2d2e4"
+    },
+    {
+      id: "pgram5", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 5",
+      title: "බල සමාන්තරාස්‍ර නියමය සත්‍යාපනය කිරීම හා එය භාවිතයෙන් වස්තුවක ස්කන්ධය සෙවීම",
+      en: "Parallelogram of forces, and the mass of a body", mins: 15, c1: "#f6f2ea", c2: "#e2d3b8"
+    },
+    {
+      id: "moment6", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 6",
+      title: "සූර්ණ මූලධර්මය භාවිතයෙන් වස්තුවක ස්කන්ධය සෙවීම",
+      en: "Mass of a body by the principle of moments", mins: 12, c1: "#f8f3e4", c2: "#eadbb0"
+    },
+    {
+      id: "utube7", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 7",
+      title: "U නළය භාවිතයෙන් ද්‍රවයක සාපේක්ෂ ඝනත්වය සෙවීම",
+      en: "Relative density of a liquid with a U tube", mins: 12, c1: "#fdf8e6", c2: "#f1e2a8"
+    },
+    {
+      id: "hare8", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 8",
+      title: "හෙයාර් උපකරණය භාවිතයෙන් ද්‍රවයක සාපේක්ෂ ඝනත්වය සෙවීම",
+      en: "Relative density of a liquid with Hare's apparatus", mins: 12, c1: "#eaf4fb", c2: "#bfdcf0"
+    },
+    {
+      id: "float9", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 9",
+      title: "බර කළ පරීක්ෂා නළයක් භාවිතයෙන් ද්‍රවයක ඝනත්වය සෙවීම",
+      en: "Density of a liquid with a weighted test tube", mins: 12, c1: "#eef7fb", c2: "#c8e4f1"
+    },
+    {
+      id: "pend10", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 10",
+      title: "සරල ලෝලකය භාවිතයෙන් ගුරුත්වජ ත්වරණය සෙවීම",
+      en: "g with a simple pendulum", mins: 15, c1: "#eef1fb", c2: "#c9d2f1"
+    },
+    {
+      id: "spring11", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 11",
+      title: "හෙලික්ස් දුන්නකින් එල්ලා ඇති ස්කන්ධය හා එහි දෝලන ආවර්ත කාලය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
+      en: "Mass on a helical spring and its period", mins: 15, c1: "#f3f6f1", c2: "#d4e2cb"
+    },
+    {
+      id: "sono12", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 12",
+      title: "සොනෝමීටරය භාවිතයෙන් සරසුලක සංඛ්‍යාතය සෙවීම",
+      en: "Frequency of a tuning fork with the sonometer", mins: 15, c1: "#fbf3e9", c2: "#ecd3b0"
+    },
+    {
+      id: "sono13", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 13",
+      title: "සොනෝමීටරය භාවිතයෙන් ඇදි තන්තුවක සංඛ්‍යාතය හා කම්පන දිග අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
+      en: "Frequency and vibrating length of a string", mins: 12, c1: "#fcf0ea", c2: "#efcdb9"
+    },
+    {
+      id: "tube14", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 14",
+      title: "සංවෘත අනුනාද නළයක් හා සරසුලක් භාවිතයෙන් ධ්වනි ප්‍රවේගය හා අන්ත ශෝධනය සෙවීම",
+      en: "Speed of sound and end correction (one fork)", mins: 12, c1: "#eaf6fb", c2: "#bfe1ef"
+    },
+    {
+      id: "tube15", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 15",
+      title: "සංවෘත අනුනාද නළයක් හා සරසුල් කට්ටලයක් භාවිතයෙන් ධ්වනි ප්‍රවේගය හා අන්ත ශෝධනය සෙවීම",
+      en: "Speed of sound and end correction (set of forks)", mins: 15, c1: "#e9f3fb", c2: "#bcd8ef"
+    },
+    {
+      id: "depth16", file: ["px-heat.js", "px-optic.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 16",
+      title: "චලිත අන්වීක්ෂය හා වීදුරු කුට්ටියක් භාවිතයෙන් වීදුරුවේ වර්තන අංකය සෙවීම",
+      en: "Refractive index of glass by real and apparent depth", mins: 12, c1: "#eef8f9", c2: "#c6e7ec"
+    },
+    {
+      id: "mindev17", file: ["px-heat.js", "px-optic.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 17",
+      title: "ප්‍රිස්මයක් මගින් කිරණයක අපගමනයේ විචලනය නිරීක්ෂණයෙන් අවම අපගමන කෝණය සෙවීම",
+      en: "Minimum deviation of a prism by the pin method", mins: 15, c1: "#f4f0fb", c2: "#dcd0f2"
+    },
+    {
       id: "prism", file: "px-physics.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 18",
       title: "අවධි කෝණ ක්‍රමයෙන් ප්‍රිස්මයක් තනා ඇති ද්‍රව්‍යයෙහි වර්තන අංකය සෙවීම",
       en: "Refractive index of a prism by the critical angle method", mins: 12, c1: "#dbe9ff", c2: "#b9d3ff"
@@ -148,6 +233,26 @@
       en: "Surface tension of a liquid by Jaeger's method", mins: 15, c1: "#fff8e6", c2: "#f3e1a8"
     },
     {
+      id: "cathode1", file: ["px-chem2.js", "px-chem11.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 1",
+      title: "කැතෝඩ කිරණවල ගුණ ආදර්ශනය කිරීම",
+      en: "Properties of cathode rays", mins: 10, c1: "#eefaf0", c2: "#bfe8c8"
+    },
+    {
+      id: "vsepr2", file: ["px-chem2.js", "px-chem11.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 2",
+      title: "ආකෘති භාවිතයෙන් අණු හා අයනවල හැඩ දැක්වීම",
+      en: "Shapes of molecules and ions (VSEPR models)", mins: 20, c1: "#fdeeee", c2: "#f2c6c6"
+    },
+    {
+      id: "glass3", file: ["px-chem2.js", "px-chem3.js", "px-chem4.js", "px-chem6.js", "px-chem8.js", "px-chem12.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 3",
+      title: "වීදුරු භාණ්ඩ හා සිව් දඬු තුලාව හැසිරවීම",
+      en: "Glassware and the four beam balance", mins: 15, c1: "#eef4fb", c2: "#c9daf0"
+    },
+    {
+      id: "std4", file: ["px-chem2.js", "px-chem3.js", "px-chem4.js", "px-chem6.js", "px-chem8.js", "px-chem12.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 4",
+      title: "සම්මත ද්‍රාවණ පිළියෙල කිරීම",
+      en: "Preparing a standard solution", mins: 12, c1: "#f1f7ef", c2: "#cfe5c6"
+    },
+    {
       id: "o2_5", file: ["px-chem2.js", "px-chem6.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 5",
       title: "වායුවක (O₂) මවුලික පරිමාව පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Molar volume of a gas (oxygen from KMnO₄)", mins: 15, c1: "#f6eefb", c2: "#ddc6ee"
@@ -168,9 +273,24 @@
       en: "Verifying Hess's law by experiment", mins: 20, c1: "#fdf0f0", c2: "#f2c4c4"
     },
     {
+      id: "sblock9", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 9",
+      title: "s ගොනුවේ ලෝහ වාතය, ජලය හා අම්ල සමඟ දක්වන ප්‍රතික්‍රියා සංසන්දනය කිරීම",
+      en: "Reactions of s block metals with air, water and acids", mins: 12, c1: "#f1f6fb", c2: "#cbdcee"
+    },
+    {
       id: "flame10", file: ["px-chem2.js", "px-chem6.js", "px-chem7.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 10",
       title: "දැලි පරීක්ෂාවෙන් සංයෝගවල මූලද්‍රව්‍ය හඳුනා ගැනීම (Li, Na, K, Ca, Sr, Ba)",
       en: "Identifying elements in compounds by the flame test", mins: 12, c1: "#fff4e6", c2: "#ffd0a0"
+    },
+    {
+      id: "anion11", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 11",
+      title: "ඇනායන හඳුනා ගැනීම (SO₄²⁻, SO₃²⁻, S₂O₃²⁻, S²⁻, CO₃²⁻, NO₃⁻, NO₂⁻)",
+      en: "Identification of anions", mins: 15, c1: "#f7f5ee", c2: "#e3dcc4"
+    },
+    {
+      id: "n2air12", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem12.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 12",
+      title: "වාතයේ නයිට්‍රජන් ඇති බව පරීක්ෂණාත්මකව පෙන්වීම",
+      en: "Nitrogen in air: Mg₃N₂ and Nessler's reagent", mins: 10, c1: "#f6f3ee", c2: "#e3d8c4"
     },
     {
       id: "halide13", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem7.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 13",
@@ -183,9 +303,39 @@
       en: "Standardising a thiosulphate solution with KIO₃ and KI", mins: 15, c1: "#f3f0ff", c2: "#cfc6f5"
     },
     {
+      id: "ammonia15", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 15",
+      title: "ඇමෝනියා වායුව හා ඇමෝනියම් ලවණ හඳුනා ගැනීම",
+      en: "Identification of ammonia gas and ammonium salts", mins: 10, c1: "#eef3fc", c2: "#c8d6f3"
+    },
+    {
+      id: "solub16", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 16",
+      title: "s ගොනුවේ මූලද්‍රව්‍යවල ලවණවල ද්‍රාව්‍යතාව පරීක්ෂා කිරීම",
+      en: "Solubility of salts of s block elements", mins: 15, c1: "#f6f7f2", c2: "#dfe3cf"
+    },
+    {
+      id: "dcol18", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 18",
+      title: "ජලීය මාධ්‍යයේ සංකීර්ණ අයනවල වර්ණ හඳුනා ගැනීම",
+      en: "Colours of d block ions in aqueous solution", mins: 8, c1: "#eef7f3", c2: "#c6e6d6"
+    },
+    {
+      id: "therm17", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 17",
+      title: "s ගොනුවේ නයිට්‍රේට, කාබනේට හා බයිකාබනේටවල තාප ස්ථායීතාව පරීක්ෂා කිරීම",
+      en: "Thermal stability of s block carbonates, bicarbonates and nitrates", mins: 15, c1: "#fdf1ea", c2: "#f3cdb3"
+    },
+    {
       id: "fe19", file: ["px-chem2.js", "px-chem4.js", "px-chem6.js", "px-chem8.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 19",
       title: "ආම්ලික KMnO₄ භාවිතයෙන් ෆෙරස් අයන ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම",
       en: "Concentration of an Fe²⁺ solution with acidified KMnO₄", mins: 15, c1: "#fdeef6", c2: "#f1c0da"
+    },
+    {
+      id: "mno20", file: ["px-chem2.js", "px-chem4.js", "px-chem6.js", "px-chem8.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 20",
+      title: "සම්මත ආම්ලික ඔක්සලේට් ද්‍රාවණයක් භාවිතයෙන් KMnO₄ ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම",
+      en: "Standardising KMnO₄ with oxalate", mins: 20, c1: "#f8eef8", c2: "#e2bfe4"
+    },
+    {
+      id: "cplx21", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 21",
+      title: "Cu(II), Ni(II) හා Co(II) ලවණ HCl හා ඇමෝනියා සමඟ දක්වන වර්ණ නිරීක්ෂණය කිරීම",
+      en: "Colours of Cu(II), Ni(II), Co(II) with HCl and ammonia", mins: 10, c1: "#eef2fc", c2: "#c9d3f3"
     },
     {
       id: "mn22", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem7.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 22",
@@ -196,6 +346,36 @@
       id: "ions23", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem7.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 23",
       title: "NaOH හා NH₃ භාවිතයෙන් Ni²⁺, Fe²⁺, Fe³⁺, Cu²⁺ හා Cr³⁺ අයන හඳුනා ගැනීමේ පරීක්ෂා",
       en: "Tests for Ni²⁺, Fe²⁺, Fe³⁺, Cu²⁺ and Cr³⁺ ions", mins: 15, c1: "#eaf6f0", c2: "#bfe3cf"
+    },
+    {
+      id: "alkene24", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 24",
+      title: "ඇල්කීන හා ඇල්කයිනවල ප්‍රතික්‍රියා හා ගුණ නිරීක්ෂණය",
+      en: "Reactions of ethene and ethyne", mins: 12, c1: "#fdf3e4", c2: "#f2d6a8"
+    },
+    {
+      id: "alcohol25", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 25",
+      title: "ඇල්කොහොලවල ගුණ පරීක්ෂා කිරීම",
+      en: "Properties of alcohols", mins: 12, c1: "#f2f7ee", c2: "#d3e6c4"
+    },
+    {
+      id: "phenol26", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 26",
+      title: "ෆීනෝල්හි ගුණ පරීක්ෂා කිරීම",
+      en: "Properties of phenol", mins: 8, c1: "#f4eefa", c2: "#ddcdee"
+    },
+    {
+      id: "carbonyl27", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 27",
+      title: "ඇල්ඩිහයිඩ හා කීටෝන සඳහා පරීක්ෂා",
+      en: "Tests for aldehydes and ketones", mins: 15, c1: "#fbf1e6", c2: "#efcfae"
+    },
+    {
+      id: "acid28", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 28",
+      title: "කාබොක්සිලික් අම්ලවල ගුණ පරීක්ෂා කිරීම",
+      en: "Properties of carboxylic acids", mins: 12, c1: "#eef6f8", c2: "#c7e1e8"
+    },
+    {
+      id: "aniline29", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 29",
+      title: "ඇනිලීන් සඳහා පරීක්ෂා — ඩයසෝනියම් ලවණය හා ඇසෝ සායම",
+      en: "Aniline: diazonium salt and an azo dye", mins: 10, c1: "#fdeee6", c2: "#f5c3a8"
     },
     {
       id: "mgrate", file: "px-chem.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 30",
@@ -282,6 +462,42 @@
   const PX = window.PX = { ver, store, esc, register(d) { defs[d.id] = d; } };
 
   const ART = {
+    vern1: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef4fb"/><rect x="30" y="40" width="260" height="22" fill="#cfd6de" stroke="#667"/><rect x="36" y="40" width="2" height="16" fill="#333"/><rect x="48" y="40" width="2" height="10" fill="#333"/><rect x="60" y="40" width="2" height="10" fill="#333"/><rect x="72" y="40" width="2" height="10" fill="#333"/><rect x="84" y="40" width="2" height="10" fill="#333"/><rect x="96" y="40" width="2" height="16" fill="#333"/><rect x="108" y="40" width="2" height="10" fill="#333"/><rect x="120" y="40" width="2" height="10" fill="#333"/><rect x="132" y="40" width="2" height="10" fill="#333"/><rect x="144" y="40" width="2" height="10" fill="#333"/><rect x="156" y="40" width="2" height="16" fill="#333"/><rect x="168" y="40" width="2" height="10" fill="#333"/><rect x="180" y="40" width="2" height="10" fill="#333"/><rect x="192" y="40" width="2" height="10" fill="#333"/><rect x="204" y="40" width="2" height="10" fill="#333"/><rect x="216" y="40" width="2" height="16" fill="#333"/><rect x="228" y="40" width="2" height="10" fill="#333"/><rect x="240" y="40" width="2" height="10" fill="#333"/><rect x="252" y="40" width="2" height="10" fill="#333"/><rect x="264" y="40" width="2" height="10" fill="#333"/><rect x="276" y="40" width="2" height="16" fill="#333"/><rect x="110" y="62" width="120" height="20" fill="#e6c27a" stroke="#665"/><rect x="114" y="62" width="2" height="12" fill="#333"/><rect x="124" y="62" width="2" height="8" fill="#333"/><rect x="135" y="62" width="2" height="8" fill="#333"/><rect x="146" y="62" width="2" height="8" fill="#333"/><rect x="157" y="62" width="2" height="8" fill="#333"/><rect x="168" y="62" width="2" height="12" fill="#333"/><rect x="178" y="62" width="2" height="8" fill="#333"/><rect x="189" y="62" width="2" height="8" fill="#333"/><rect x="200" y="62" width="2" height="8" fill="#333"/><rect x="211" y="62" width="2" height="8" fill="#333"/><rect x="222" y="62" width="2" height="12" fill="#333"/><rect x="40" y="62" width="12" height="54" fill="#9aa3ad"/><rect x="100" y="62" width="12" height="54" fill="#9aa3ad"/><rect x="58" y="88" width="36" height="26" fill="#7aa6d6"/></svg>',
+    micro2: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f1f4f8"/><path d="M40 40 h40 v60 h-40 z" fill="#9aa3ad"/><path d="M40 40 q-30 30 0 60" fill="none" stroke="#9aa3ad" stroke-width="12"/><rect x="80" y="62" width="40" height="14" fill="#cfd6de"/><rect x="120" y="54" width="90" height="30" fill="#d6dce3" stroke="#667"/><rect x="124" y="54" width="2" height="8" fill="#333"/><rect x="132" y="54" width="2" height="8" fill="#333"/><rect x="140" y="54" width="2" height="8" fill="#333"/><rect x="148" y="54" width="2" height="8" fill="#333"/><rect x="156" y="54" width="2" height="8" fill="#333"/><rect x="164" y="54" width="2" height="8" fill="#333"/><rect x="172" y="54" width="2" height="8" fill="#333"/><rect x="180" y="54" width="2" height="8" fill="#333"/><rect x="188" y="54" width="2" height="8" fill="#333"/><rect x="196" y="54" width="2" height="8" fill="#333"/><rect x="204" y="54" width="2" height="8" fill="#333"/><rect x="210" y="48" width="60" height="42" rx="4" fill="#b8c0c8" stroke="#667"/><rect x="210" y="52" width="10" height="1.5" fill="#333"/><rect x="210" y="56" width="10" height="1.5" fill="#333"/><rect x="210" y="60" width="10" height="1.5" fill="#333"/><rect x="210" y="64" width="10" height="1.5" fill="#333"/><rect x="210" y="68" width="10" height="1.5" fill="#333"/><rect x="210" y="72" width="10" height="1.5" fill="#333"/><rect x="210" y="76" width="10" height="1.5" fill="#333"/><rect x="210" y="80" width="10" height="1.5" fill="#333"/><rect x="210" y="84" width="10" height="1.5" fill="#333"/><rect x="60" y="66" width="20" height="8" fill="#e6c27a"/></svg>',
+    sphero3: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef2f7"/><ellipse cx="160" cy="108" rx="110" ry="14" fill="#cfe1f0" stroke="#99a"/><rect x="154" y="16" width="12" height="80" fill="#9aa3ad"/><path d="M120 100 L160 70 L200 100 M160 70 L160 108" stroke="#555" stroke-width="3" fill="none"/><rect x="176" y="20" width="10" height="70" fill="#d6dce3" stroke="#667"/><circle cx="160" cy="16" r="16" fill="#cfd6de" stroke="#667"/></svg>',
+    tmic4: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f4f1fb"/><rect x="30" y="80" width="220" height="10" fill="#9aa3ad"/><rect x="60" y="40" width="30" height="40" fill="#555"/><rect x="66" y="20" width="18" height="22" fill="#333"/><rect x="200" y="56" width="70" height="40" fill="#cfd6de" stroke="#667"/><circle cx="160" cy="100" r="18" fill="none" stroke="#c87533" stroke-width="5"/><text x="204" y="80" font-size="12" font-family="sans-serif" font-weight="700" fill="#333">0.01 mm</text></svg>',
+    pgram5: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f6f5ef"/><rect x="20" y="10" width="280" height="10" fill="#8a6a46"/><circle cx="70" cy="30" r="10" fill="#bbb"/><circle cx="250" cy="30" r="10" fill="#bbb"/><path d="M70 30 L160 70 L250 30" stroke="#333" stroke-width="2" fill="none"/><line x1="160" y1="70" x2="160" y2="110" stroke="#333" stroke-width="2"/><rect x="146" y="110" width="28" height="18" fill="#c9a227"/><rect x="62" y="40" width="16" height="40" fill="#c9a227"/><rect x="242" y="40" width="16" height="50" fill="#c9a227"/><path d="M160 70 l-30 -40 M160 70 l30 -40" stroke="#d62828" stroke-width="2" stroke-dasharray="4 3"/></svg>',
+    moment6: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f2f7ee"/><path d="M150 118 l10 -40 l10 40z" fill="#8a6a46"/><rect x="20" y="70" width="280" height="8" fill="#e6c27a" stroke="#776"/><rect x="24" y="70" width="1.5" height="5" fill="#333"/><rect x="33" y="70" width="1.5" height="5" fill="#333"/><rect x="42" y="70" width="1.5" height="5" fill="#333"/><rect x="51" y="70" width="1.5" height="5" fill="#333"/><rect x="60" y="70" width="1.5" height="5" fill="#333"/><rect x="69" y="70" width="1.5" height="5" fill="#333"/><rect x="78" y="70" width="1.5" height="5" fill="#333"/><rect x="87" y="70" width="1.5" height="5" fill="#333"/><rect x="96" y="70" width="1.5" height="5" fill="#333"/><rect x="105" y="70" width="1.5" height="5" fill="#333"/><rect x="114" y="70" width="1.5" height="5" fill="#333"/><rect x="123" y="70" width="1.5" height="5" fill="#333"/><rect x="132" y="70" width="1.5" height="5" fill="#333"/><rect x="141" y="70" width="1.5" height="5" fill="#333"/><rect x="150" y="70" width="1.5" height="5" fill="#333"/><rect x="159" y="70" width="1.5" height="5" fill="#333"/><rect x="168" y="70" width="1.5" height="5" fill="#333"/><rect x="177" y="70" width="1.5" height="5" fill="#333"/><rect x="186" y="70" width="1.5" height="5" fill="#333"/><rect x="195" y="70" width="1.5" height="5" fill="#333"/><rect x="204" y="70" width="1.5" height="5" fill="#333"/><rect x="213" y="70" width="1.5" height="5" fill="#333"/><rect x="222" y="70" width="1.5" height="5" fill="#333"/><rect x="231" y="70" width="1.5" height="5" fill="#333"/><rect x="240" y="70" width="1.5" height="5" fill="#333"/><rect x="249" y="70" width="1.5" height="5" fill="#333"/><rect x="258" y="70" width="1.5" height="5" fill="#333"/><rect x="267" y="70" width="1.5" height="5" fill="#333"/><rect x="276" y="70" width="1.5" height="5" fill="#333"/><rect x="285" y="70" width="1.5" height="5" fill="#333"/><rect x="294" y="70" width="1.5" height="5" fill="#333"/><line x1="60" y1="78" x2="60" y2="96" stroke="#333"/><rect x="48" y="96" width="24" height="18" fill="#c9a227"/><line x1="250" y1="78" x2="250" y2="92" stroke="#333"/><rect x="240" y="92" width="20" height="24" fill="#7a8a9a"/></svg>',
+    utube7: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eaf4ff"/><path d="M120 14 v90 a40 40 0 0 0 80 0 v-90" fill="none" stroke="#99a" stroke-width="16"/><path d="M120 50 v54 a40 40 0 0 0 80 0 v-74" fill="none" stroke="#7ab8ef" stroke-width="12"/><path d="M200 22 v10" stroke="#e8a33a" stroke-width="12"/><rect x="226" y="10" width="10" height="120" fill="#e6c27a"/></svg>',
+    hare8: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef6fb"/><rect x="60" y="10" width="200" height="12" fill="#9aa3ad"/><path d="M110 22 v70 M210 22 v70" stroke="#99a" stroke-width="10"/><rect x="105" y="40" width="10" height="56" fill="#7ab8ef"/><rect x="205" y="54" width="10" height="42" fill="#e09a4a"/><path d="M85 90 v36 h50 v-36" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="87" y="98" width="46" height="26" fill="#7ab8ef" opacity=".8"/><path d="M185 90 v36 h50 v-36" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="187" y="98" width="46" height="26" fill="#e09a4a" opacity=".8"/></svg>',
+    float9: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#e9f5fb"/><path d="M90 30 v96 h140 v-96" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="92" y="56" width="136" height="68" fill="#9fd0f5" opacity=".8"/><rect x="150" y="10" width="20" height="96" fill="#fff" fill-opacity=".7" stroke="#667"/><rect x="152" y="86" width="16" height="18" fill="#777"/><rect x="166" y="16" width="4" height="1.5" fill="#333"/><rect x="166" y="22" width="4" height="1.5" fill="#333"/><rect x="166" y="28" width="4" height="1.5" fill="#333"/><rect x="166" y="34" width="4" height="1.5" fill="#333"/><rect x="166" y="40" width="4" height="1.5" fill="#333"/><rect x="166" y="46" width="4" height="1.5" fill="#333"/><rect x="166" y="52" width="4" height="1.5" fill="#333"/><rect x="166" y="58" width="4" height="1.5" fill="#333"/><rect x="166" y="64" width="4" height="1.5" fill="#333"/><rect x="166" y="70" width="4" height="1.5" fill="#333"/></svg>',
+    pend10: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f1f8"/><rect x="20" y="10" width="280" height="8" fill="#8a6a46"/><line x1="160" y1="18" x2="120" y2="106" stroke="#333" stroke-width="2"/><circle cx="120" cy="110" r="10" fill="#c9a227"/><path d="M90 108 q70 22 140 0" stroke="#aaa" stroke-dasharray="4 4" fill="none"/><circle cx="260" cy="70" r="26" fill="#fff" stroke="#333" stroke-width="3"/><line x1="260" y1="70" x2="260" y2="52" stroke="#d62828" stroke-width="3"/></svg>',
+    spring11: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef7f2"/><rect x="20" y="10" width="280" height="8" fill="#8a6a46"/><path d="M160 18 l12 5 l-24 5 l12 0 l12 5 l-24 5 l12 0 l12 5 l-24 5 l12 0 l12 5 l-24 5 l12 0 l12 5 l-24 5 l12 0 l12 5 l-24 5 l12 0 l12 5 l-24 5 l12 0" stroke="#555" stroke-width="2" fill="none"/><rect x="148" y="90" width="24" height="20" fill="#c9a227"/><rect x="200" y="20" width="10" height="110" fill="#e6c27a"/></svg>',
+    sono12: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f7f1ea"/><rect x="20" y="88" width="280" height="30" fill="#b88a52"/><path d="M60 88 l8 -18 l8 18 M230 88 l8 -18 l8 18" fill="#666"/><line x1="40" y1="70" x2="290" y2="70" stroke="#555" stroke-width="2"/><path d="M68 70 q85 -14 170 0" stroke="#d62828" fill="none" stroke-dasharray="3 3"/><rect x="150" y="20" width="20" height="40" fill="#c9a227"/><rect x="290" y="70" width="10" height="40" fill="#c9a227"/></svg>',
+    sono13: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f7f1ea"/><rect x="20" y="88" width="280" height="30" fill="#b88a52"/><path d="M60 88 l8 -18 l8 18 M230 88 l8 -18 l8 18" fill="#666"/><line x1="40" y1="70" x2="290" y2="70" stroke="#555" stroke-width="2"/><path d="M68 70 q85 -14 170 0" stroke="#d62828" fill="none" stroke-dasharray="3 3"/><path d="M140 10 v40 M156 10 v40" stroke="#9aa3ad" stroke-width="6"/><rect x="144" y="50" width="8" height="14" fill="#9aa3ad"/><rect x="290" y="70" width="10" height="40" fill="#c9a227"/></svg>',
+    tube14: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef3fb"/><rect x="100" y="40" width="90" height="94" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="102" y="64" width="86" height="68" fill="#9fd0f5"/><rect x="134" y="10" width="22" height="110" fill="#fff" fill-opacity=".6" stroke="#667"/><rect x="136" y="64" width="18" height="54" fill="#9fd0f5"/><path d="M130 2 v14 M160 2 v14" stroke="#9aa3ad" stroke-width="5"/><path d="M170 30 q10 6 0 14" stroke="#5a8dff" fill="none" stroke-width="2"/><path d="M180 30 q10 6 0 14" stroke="#5a8dff" fill="none" stroke-width="2"/><path d="M190 30 q10 6 0 14" stroke="#5a8dff" fill="none" stroke-width="2"/><text x="220" y="110" font-size="14" font-family="sans-serif" font-weight="700" fill="#333">512 Hz</text></svg>',
+    tube15: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef3fb"/><rect x="100" y="40" width="90" height="94" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="102" y="64" width="86" height="68" fill="#9fd0f5"/><rect x="134" y="10" width="22" height="110" fill="#fff" fill-opacity=".6" stroke="#667"/><rect x="136" y="64" width="18" height="54" fill="#9fd0f5"/><path d="M130 2 v14 M160 2 v14" stroke="#9aa3ad" stroke-width="5"/><path d="M170 30 q10 6 0 14" stroke="#5a8dff" fill="none" stroke-width="2"/><path d="M180 30 q10 6 0 14" stroke="#5a8dff" fill="none" stroke-width="2"/><path d="M190 30 q10 6 0 14" stroke="#5a8dff" fill="none" stroke-width="2"/><text x="220" y="110" font-size="14" font-family="sans-serif" font-weight="700" fill="#333">l ∝ 1/f</text></svg>',
+    depth16: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f4f8"/><rect x="200" y="10" width="14" height="110" fill="#9aa3ad"/><rect x="150" y="40" width="54" height="10" fill="#9aa3ad"/><rect x="150" y="26" width="16" height="44" fill="#333"/><rect x="100" y="90" width="110" height="26" fill="#d8f1f4" stroke="#7ab" opacity=".8"/><path d="M150 120 l8 8 m0 -8 l-8 8" stroke="#1b2a8a" stroke-width="3"/><rect x="40" y="118" width="240" height="8" fill="#2b3038"/></svg>',
+    mindev17: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f8f3ea"/><rect x="20" y="20" width="280" height="110" fill="#9b7650"/><path d="M160 30 L200 100 L120 100 Z" fill="#d8f1f4" stroke="#557" stroke-width="2"/><line x1="50" y1="90" x2="140" y2="66" stroke="#d62828" stroke-width="2"/><line x1="180" y1="66" x2="280" y2="96" stroke="#d62828" stroke-width="2"/><circle cx="70" cy="85" r="4" fill="#222"/><circle cx="105" cy="75" r="4" fill="#222"/><circle cx="220" cy="78" r="4" fill="#222"/><circle cx="260" cy="90" r="4" fill="#222"/></svg>',
+    cathode1: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#10161e"/><rect x="40" y="48" width="240" height="44" rx="22" fill="#cfe" fill-opacity=".18" stroke="#9ab"/><rect x="50" y="56" width="6" height="28" fill="#ccc"/><ellipse cx="276" cy="70" rx="6" ry="21" fill="#6f6"/><path d="M60 70 Q170 70 272 82" stroke="#5f5" stroke-width="3" fill="none"/><rect x="100" y="24" width="140" height="6" fill="#c87533"/><text x="48" y="118" font-size="20" font-family="sans-serif" font-weight="700" fill="#fff">−</text><text x="262" y="118" font-size="20" font-family="sans-serif" font-weight="700" fill="#fff">+</text></svg>',
+    vsepr2: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdf3f3"/><circle cx="160" cy="70" r="20" fill="#333"/><line x1="160" y1="70" x2="160" y2="18" stroke="#999" stroke-width="6"/><circle cx="160" cy="18" r="13" fill="#f2f2f2" stroke="#bbb"/><line x1="160" y1="70" x2="110" y2="104" stroke="#999" stroke-width="6"/><circle cx="110" cy="104" r="13" fill="#f2f2f2" stroke="#bbb"/><line x1="160" y1="70" x2="214" y2="100" stroke="#999" stroke-width="6"/><circle cx="214" cy="100" r="13" fill="#f2f2f2" stroke="#bbb"/><line x1="160" y1="70" x2="196" y2="60" stroke="#999" stroke-width="6"/><circle cx="196" cy="60" r="13" fill="#f2f2f2" stroke="#bbb"/><circle cx="250" cy="40" r="12" fill="#d62828"/><circle cx="276" cy="56" r="9" fill="#f2f2f2" stroke="#bbb"/><circle cx="60" cy="50" r="12" fill="#2f5fd6"/></svg>',
+    glass3: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef4fb"/><path d="M30 64 v60 h44 v-60" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="32" y="114" width="40" height="8" fill="#dbe9f7" opacity=".8"/><path d="M123 40 h14 v26 l26 44 h-66 l26 -44z" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><path d="M102 96 h56 l8 14 h-72z" fill="#dbe9f7" opacity=".85"/><path d="M200 24 h10 v30 a24 24 0 1 1 -10 0z" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="250" y="20" width="14" height="104" fill="#fff" fill-opacity=".5" stroke="#99a"/><rect x="258" y="30" width="6" height="1.5" fill="#333"/><rect x="258" y="39" width="6" height="1.5" fill="#333"/><rect x="258" y="48" width="6" height="1.5" fill="#333"/><rect x="258" y="57" width="6" height="1.5" fill="#333"/><rect x="258" y="66" width="6" height="1.5" fill="#333"/><rect x="258" y="75" width="6" height="1.5" fill="#333"/><rect x="258" y="84" width="6" height="1.5" fill="#333"/><rect x="258" y="93" width="6" height="1.5" fill="#333"/><rect x="258" y="102" width="6" height="1.5" fill="#333"/><rect x="258" y="111" width="6" height="1.5" fill="#333"/></svg>',
+    std4: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f1f7ef"/><path d="M150 14 h16 v44 l24 24 a34 34 0 1 1 -64 0 l24 -24z" fill="#fff" fill-opacity=".55" stroke="#99a" stroke-width="2"/><ellipse cx="158" cy="104" rx="30" ry="18" fill="#eef4ff"/><line x1="148" y1="30" x2="168" y2="30" stroke="#111" stroke-width="2"/><rect x="200" y="96" width="80" height="22" fill="#e9ecef"/><rect x="214" y="80" width="52" height="8" fill="#ccc"/><ellipse cx="240" cy="78" rx="18" ry="6" fill="#f6f6f2"/><text x="30" y="60" font-size="16" font-family="sans-serif" font-weight="700" fill="#333">Na₂CO₃</text><text x="30" y="80" font-size="12" font-family="sans-serif" font-weight="700" fill="#333">1 mol dm⁻³</text></svg>',
+    n2air12: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f6f3ee"/><path d="M130 60 l10 40 h40 l10 -40z" fill="#f3f1ea" stroke="#998"/><rect x="126" y="54" width="68" height="6" fill="#f3f1ea" stroke="#998"/><path d="M120 100 l-20 30 M200 100 l20 30 M160 100 v30" stroke="#6b7280" stroke-width="4"/><path d="M152 132 q8 -24 16 0" fill="#5a8dff" opacity=".8"/><rect x="230" y="20" width="16" height="30" fill="#3b5bdb"/><text x="30" y="40" font-size="14" font-family="sans-serif" font-weight="700" fill="#333">N₂ → Mg₃N₂</text></svg>',
+    sblock9: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="70" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><ellipse cx="79" cy="103" rx="6" ry="4" fill="#e9edf1"/><rect x="110" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><ellipse cx="119" cy="103" rx="6" ry="4" fill="#c8ccd2"/><rect x="150" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="152" y="70" width="14" height="38" rx="7" fill="#e0469a" opacity=".85"/><rect x="190" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="192" y="70" width="14" height="38" rx="7" fill="#f6dce8" opacity=".85"/><rect x="230" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="232" y="70" width="14" height="38" rx="7" fill="#e58ab8" opacity=".85"/><rect x="56" y="96" width="206" height="8" fill="#c8a06a"/><rect x="56" y="120" width="206" height="8" fill="#b88a52"/></svg>',
+    anion11: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="50" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="52" y="70" width="14" height="38" rx="7" fill="#eaf6ff" opacity=".85"/><ellipse cx="59" cy="103" rx="6" ry="4" fill="#f7f7f2"/><rect x="90" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="92" y="70" width="14" height="38" rx="7" fill="#eaf6ff" opacity=".85"/><ellipse cx="99" cy="103" rx="6" ry="4" fill="#f7f7f2"/><rect x="130" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="132" y="70" width="14" height="38" rx="7" fill="#eaf6ff" opacity=".85"/><ellipse cx="139" cy="103" rx="6" ry="4" fill="#1a1a1a"/><rect x="170" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="172" y="70" width="14" height="38" rx="7" fill="#f2e7a8" opacity=".85"/><rect x="210" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="212" y="70" width="14" height="38" rx="7" fill="#f3f1ea" opacity=".85"/><rect x="250" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="252" y="70" width="14" height="38" rx="7" fill="#eaf6ff" opacity=".85"/><rect x="36" y="96" width="246" height="8" fill="#c8a06a"/><rect x="36" y="120" width="246" height="8" fill="#b88a52"/></svg>',
+    ammonia15: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef3fc"/><rect x="80" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="82" y="70" width="14" height="38" rx="7" fill="#f2f6fb" opacity=".85"/><rect x="140" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="142" y="70" width="14" height="38" rx="7" fill="#8a4b12" opacity=".85"/><rect x="196" y="20" width="14" height="40" fill="#3b5bdb"/><path d="M80 14 q10 -10 20 0" stroke="#ccc" stroke-width="6" fill="none"/><rect x="60" y="96" width="120" height="8" fill="#c8a06a"/></svg>',
+    solub16: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="70" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="72" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><rect x="110" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="112" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><ellipse cx="119" cy="103" rx="6" ry="4" fill="#f7f7f2"/><rect x="150" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="152" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><ellipse cx="159" cy="103" rx="6" ry="4" fill="#f7f7f2"/><rect x="190" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="192" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><ellipse cx="199" cy="103" rx="6" ry="4" fill="#f7f7f2"/><rect x="230" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="232" y="70" width="14" height="38" rx="7" fill="#f2d13a" opacity=".85"/><ellipse cx="239" cy="103" rx="6" ry="4" fill="#f2c200"/><rect x="56" y="96" width="206" height="8" fill="#c8a06a"/><rect x="56" y="120" width="206" height="8" fill="#b88a52"/></svg>',
+    therm17: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdf1ea"/><path d="M60 100 l120 -50" stroke="#99a" stroke-width="18" stroke-linecap="round"/><ellipse cx="80" cy="92" rx="10" ry="6" fill="#f7f7f2"/><path d="M180 50 h60 v50" stroke="#777" stroke-width="3" fill="none"/><rect x="231" y="60" width="18" height="60" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="233" y="94" width="14" height="24" rx="7" fill="#f3f3ee" opacity=".85"/><path d="M74 126 q8 -26 16 0" fill="#5a8dff" opacity=".8"/></svg>',
+    dcol18: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="40" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="42" y="70" width="14" height="38" rx="7" fill="#2f6e4f" opacity=".85"/><rect x="74" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="76" y="70" width="14" height="38" rx="7" fill="#f6e3ea" opacity=".85"/><rect x="108" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="110" y="70" width="14" height="38" rx="7" fill="#cfe8c0" opacity=".85"/><rect x="142" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="144" y="70" width="14" height="38" rx="7" fill="#d9a441" opacity=".85"/><rect x="176" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="178" y="70" width="14" height="38" rx="7" fill="#e78aa3" opacity=".85"/><rect x="210" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="212" y="70" width="14" height="38" rx="7" fill="#4fa3e0" opacity=".85"/><rect x="244" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="246" y="70" width="14" height="38" rx="7" fill="#6fbf73" opacity=".85"/><rect x="26" y="96" width="250" height="8" fill="#c8a06a"/><rect x="26" y="120" width="250" height="8" fill="#b88a52"/></svg>',
+    mno20: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f8eef8"/><rect x="150" y="10" width="6" height="110" fill="#9aa3ad"/><rect x="130" y="118" width="70" height="8" fill="#2b3038"/><rect x="170" y="10" width="10" height="70" fill="#fff" fill-opacity=".6" stroke="#99a"/><rect x="172" y="30" width="6" height="48" fill="#7a1a7a"/><path d="M168 82 h14 v26 l26 44 h-66 l26 -44z" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><path d="M147 138 h56 l8 14 h-72z" fill="#f4c6dc" opacity=".85"/></svg>',
+    cplx21: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="100" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="102" y="70" width="14" height="38" rx="7" fill="#1d3fbf" opacity=".85"/><rect x="150" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="152" y="70" width="14" height="38" rx="7" fill="#7b6fd6" opacity=".85"/><rect x="200" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="202" y="70" width="14" height="38" rx="7" fill="#c9a25a" opacity=".85"/><rect x="86" y="96" width="146" height="8" fill="#c8a06a"/><rect x="86" y="120" width="146" height="8" fill="#b88a52"/></svg>',
+    alkene24: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdf3e4"/><path d="M40 90 l90 -30" stroke="#99a" stroke-width="18" stroke-linecap="round"/><path d="M60 110 q8 -24 16 0" fill="#5a8dff" opacity=".8"/><path d="M130 60 h60 v40" stroke="#777" stroke-width="3" fill="none"/><rect x="181" y="50" width="18" height="70" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="183" y="90" width="14" height="28" rx="7" fill="#f4f8ff" opacity=".85"/><rect x="230" y="50" width="18" height="70" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="232" y="90" width="14" height="28" rx="7" fill="#e8a33a" opacity=".85"/></svg>',
+    alcohol25: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="90" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="92" y="70" width="14" height="38" rx="7" fill="#2e8b57" opacity=".85"/><rect x="140" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="142" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><rect x="190" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="192" y="70" width="14" height="38" rx="7" fill="#f28c28" opacity=".85"/><rect x="76" y="96" width="146" height="8" fill="#c8a06a"/><rect x="76" y="120" width="146" height="8" fill="#b88a52"/></svg>',
+    phenol26: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="70" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="72" y="70" width="14" height="38" rx="7" fill="#f1efe8" opacity=".85"/><rect x="120" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="122" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><ellipse cx="129" cy="103" rx="6" ry="4" fill="#f7f7f2"/><rect x="170" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="172" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><rect x="220" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="222" y="70" width="14" height="38" rx="7" fill="#5b2a86" opacity=".85"/><rect x="56" y="96" width="196" height="8" fill="#c8a06a"/><rect x="56" y="120" width="196" height="8" fill="#b88a52"/></svg>',
+    carbonyl27: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="70" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="72" y="70" width="14" height="38" rx="7" fill="#9aa3ad" opacity=".85"/><rect x="120" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="122" y="70" width="14" height="38" rx="7" fill="#2f6fd6" opacity=".85"/><ellipse cx="129" cy="103" rx="6" ry="4" fill="#b5361b"/><rect x="170" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="172" y="70" width="14" height="38" rx="7" fill="#f6c97a" opacity=".85"/><ellipse cx="179" cy="103" rx="6" ry="4" fill="#e8590c"/><rect x="220" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="222" y="70" width="14" height="38" rx="7" fill="#f6d77a" opacity=".85"/><ellipse cx="229" cy="103" rx="6" ry="4" fill="#f2b705"/><rect x="56" y="96" width="196" height="8" fill="#c8a06a"/><rect x="56" y="120" width="196" height="8" fill="#b88a52"/></svg>',
+    acid28: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#f3f6fb"/><rect x="90" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="92" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><rect x="140" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="142" y="70" width="14" height="38" rx="7" fill="#f4f8ff" opacity=".85"/><rect x="190" y="20" width="18" height="90" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="192" y="70" width="14" height="38" rx="7" fill="#9aa3ad" opacity=".85"/><ellipse cx="199" cy="103" rx="6" ry="4" fill="#c8ccd2"/><rect x="76" y="96" width="146" height="8" fill="#c8a06a"/><rect x="76" y="120" width="146" height="8" fill="#b88a52"/></svg>',
+    aniline29: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#fdeee6"/><path d="M60 50 v70 h120 v-70" fill="#fff" fill-opacity=".5" stroke="#99a" stroke-width="2"/><rect x="62" y="80" width="116" height="38" fill="#cfe9f7" opacity=".8"/><rect x="100" y="24" width="18" height="86" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="102" y="70" width="14" height="38" rx="7" fill="#e8590c" opacity=".85"/><ellipse cx="109" cy="103" rx="6" ry="4" fill="#d9480f"/><rect x="140" y="24" width="18" height="86" rx="9" fill="#fff" fill-opacity=".55" stroke="#99a"/><rect x="142" y="74" width="14" height="34" rx="7" fill="#f6e7a0" opacity=".85"/><text x="200" y="70" font-size="16" font-family="sans-serif" font-weight="700" fill="#333">0–5 °C</text><text x="200" y="96" font-size="13" font-family="sans-serif" font-weight="700" fill="#333">Ar−N=N−Ar′</text></svg>',
     pot33: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eaf1ff"/><rect x="20" y="92" width="280" height="22" rx="4" fill="#a87b4f"/><rect x="30" y="96" width="260" height="8" fill="#efe6cc"/><line x1="30" y1="92" x2="290" y2="92" stroke="#ccd" stroke-width="2"/><rect x="196" y="76" width="10" height="16" fill="#2b3038"/><rect x="40" y="22" width="44" height="34" rx="4" fill="#1b1d22"/><rect x="104" y="30" width="22" height="34" rx="4" fill="#fff" fill-opacity=".6" stroke="#99a"/><rect x="140" y="30" width="22" height="34" rx="4" fill="#c97b4a"/><path d="M236 50 a24 24 0 0 1 48 0z" fill="#f7f5ee" stroke="#2b3038" stroke-width="4"/><line x1="260" y1="50" x2="260" y2="30" stroke="#c81e1e" stroke-width="2.5"/></svg>',
     pot34: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef0ff"/><rect x="20" y="92" width="280" height="22" rx="4" fill="#a87b4f"/><rect x="30" y="96" width="260" height="8" fill="#efe6cc"/><rect x="174" y="76" width="10" height="16" fill="#2b3038"/><rect x="40" y="30" width="26" height="46" rx="8" fill="#1f6feb"/><rect x="90" y="40" width="70" height="30" rx="4" fill="#3a2a1c"/><g fill="#c9a24a"><circle cx="104" cy="40" r="4"/><circle cx="118" cy="40" r="4"/><circle cx="132" cy="40" r="4"/><circle cx="146" cy="40" r="4"/></g><line x1="210" y1="70" x2="300" y2="18" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 5"/><g fill="#e8590c"><circle cx="226" cy="61" r="4"/><circle cx="250" cy="47" r="4"/><circle cx="276" cy="32" r="4"/></g></svg>',
     diode35: '<svg viewBox="0 0 320 138" aria-hidden="true"><rect width="320" height="138" fill="#eef6ff"/><line x1="40" y1="118" x2="290" y2="118" stroke="#333" stroke-width="2"/><line x1="40" y1="118" x2="40" y2="16" stroke="#333" stroke-width="2"/><path d="M42 117 C150 116 196 112 214 96 C232 78 244 46 256 18" fill="none" stroke="#1c7ed6" stroke-width="4"/><line x1="198" y1="118" x2="262" y2="16" stroke="#e8590c" stroke-width="2" stroke-dasharray="5 4"/><rect x="80" y="40" width="60" height="18" rx="9" fill="#1a1a1a"/><rect x="124" y="40" width="7" height="18" fill="#d7dadf"/><line x1="60" y1="49" x2="160" y2="49" stroke="#9aa" stroke-width="2"/></svg>',

@@ -226,6 +226,145 @@
     return { dispose() {} };
   }
 
+  /** A volumetric flask with a mark on its neck; cap = its volume in cm³ (the 3D size is the same for any cap). */
+  function volFlask(B, x, z, cap, label) {
+    const T = B.T, st = B.st, vf = new T.Group(); vf.position.set(x, 0, z); B.scene.add(vf);
+    const prof = [[0, .05], [3.3, .05], [3.9, 1.6], [3.6, 4.8], [.9, 7.4], [.9, 16], [1.1, 16.3]].map(p => new T.Vector2(p[0], p[1]));
+    const vg = new T.Mesh(new T.LatheGeometry(prof, 40), B.glassMat(.28)); vg.renderOrder = 7; vf.add(vg);
+    const mark = new T.Mesh(new T.TorusGeometry(.92, .04, 6, 28), new T.MeshBasicMaterial({ color: 0x111111 })); mark.rotation.x = Math.PI / 2; mark.position.y = 12; vf.add(mark);
+    const mat = B.liquidMat(0xeef6e2, .45);
+    const bulb = new T.Mesh(new T.SphereGeometry(3.6, 28, 18), mat); bulb.renderOrder = 3; vf.add(bulb); bulb.visible = false;
+    const neck = new T.Mesh(new T.CylinderGeometry(.84, .84, 1, 18), mat); neck.renderOrder = 3; vf.add(neck); neck.visible = false;
+    const salt = new T.Mesh(new T.CylinderGeometry(1.6, 1.8, .6, 20), new T.MeshStandardMaterial({ color: 0xf4f4ee, roughness: .9 })); salt.position.y = .35; vf.add(salt); salt.visible = false;
+    if (label) st.label(label, new T.Vector3(x, 19, z), "tag");
+    const f = { g: vf, cap, vol: 0, dissolved: 0, salt: false, mat,
+      vis() {
+        const b = .88 * cap, kb = Math.min(1, f.vol / b); bulb.visible = f.vol > cap * .005; bulb.scale.set(.3 + .7 * Math.cbrt(kb), .78 * Math.cbrt(kb), .3 + .7 * Math.cbrt(kb)); bulb.position.y = .2 + 2.8 * Math.cbrt(kb);
+        const n = Math.max(0, f.vol - b) / (cap - b) * 6.3; neck.visible = n > .02; neck.scale.y = Math.max(.01, n); neck.position.y = 5.7 + n / 2;
+        salt.visible = f.salt && f.dissolved < 1; salt.scale.y = 1 - f.dissolved * .95; st.invalidate();
+      },
+      state: () => f.vol >= cap * .995 && f.vol <= cap * 1.0005 ? "සලකුණ මත" : f.vol > cap * 1.0005 ? "සලකුණ ඉක්මවා ඇත!" : "සලකුණට පහළින්",
+      mouth: () => new T.Vector3(x, 16.3, z) };
+    return f;
+  }
+
+  /* ============================================================
+     20 KMnO₄ standardised with an oxalate primary standard
+     ============================================================ */
+  PX.register({ id: "mno20", guide: guide20, build: build20 });
+
+  function build20(ctx) {
+    const B = PX.chemBench(ctx), T = B.T, st = B.st, ui = PX.ui, L = PX.labKit(B);
+    let d = PX.store.get("px-mno20", null);
+    if (!d) { d = { c: .0185 + rnd(0, .003), m: 1.668 + rnd(0, .014) }; PX.store.set("px-mno20", d); }
+    const m = Math.round(d.m * 1000) / 1000, cOx = m / 134.0 / .25, vEnd = cOx * 25 * 2 / 5 / d.c;
+    const tt = Titrator(B, 12, 0, "KMnO₄ (≈ 0.02 M)"); tint(B, tt, 0x7a1a7a);
+    const S = { step: 1, busy: false, hot: 0 };
+    tt.colourFn = va => { const x = (va - vEnd) / .12; return x <= 0 ? { c: new T.Color(0xf4f6f4), op: .35, k: 0 } : { c: lerpHex(0xf4c6dc, 0xc2185b, Math.min(1, x / 3), T), op: .4 + .3 * Math.min(1, x / 3), k: Math.min(1, x) }; };
+    const bal = L.balance(-30, 8, "තුලාව");
+    const vf = volFlask(B, -12, 2, 250, "250 cm³ පරිමාමිතික ෆ්ලාස්කුව"); vf.mat.color.set(0xf6f8f4);
+    const cA = B.cylinder(-24, -8, 0xf4f7ff, "2 M H₂SO₄", 20.4);
+    const burn = L.burner(26, 6);
+    const thermo = L.thermometer(9, 100); thermo.g.visible = false;
+    const pip = pipette(B); pip.g.position.set(-12, 30, 2);
+    const VIEWS = { bench: { theta: -.25, phi: 1.12, dist: st.camera.aspect < .9 ? 92 : 74, target: new T.Vector3(-4, 16, 0) }, vflask: { theta: 0, phi: 1.4, dist: 24, target: new T.Vector3(-12, 11, 2) }, flask: { theta: -.2, phi: 1.3, dist: 30, target: new T.Vector3(16, 7, 2) } };
+    camSet(st, VIEWS, "bench");
+    ctx.views([["bench", "සියල්ල"], ["vflask", "පරිමාමිතික ෆ්ලාස්කුව"], ["flask", "අනුමාපන ප්ලාස්කුව"]], "bench", k => st.fly(VIEWS[k]));
+    // the titration flask cools: θ falls from 70 °C towards the room's 28 °C; below 55 °C the reaction is too slow
+    const theta = () => 28 + 42 * Math.exp(-(performance.now() - S.hot) / 90000);
+    const warm = () => S.hot && theta() >= 55;
+    const readout = () => '<div><small>බියුරෙට්ටු පාඨාංකය</small><b>' + tt.reading().toFixed(2) + ' cm³</b></div><div><small>ආරම්භක පාඨාංකය</small><b>' + tt.r0.toFixed(2) + "</b></div><div><small>ප්ලාස්කුවේ උෂ්ණත්වය</small><b>" + (S.hot ? theta().toFixed(0) : "28") + " °C</b></div>";
+    tt.onFlow = () => { const r = ctx.pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); if (tt.flow > 0 && !warm()) { tt.flow = 0; tt.visuals(); ctx.hint("ද්‍රාවණය සිසිල් වී ඇත; කාමර උෂ්ණත්වයේ දී ප්‍රතික්‍රියාව ඉතා සෙමින් සිදු වේ. නැවත උණුසුම් කරන්න.", 3200); render(); } };
+    const calc = v => { const nOx = cOx * .025, nMn = nOx * 2 / 5; return '<div class="px-calc">(i) 2MnO₄⁻ + 5C₂O₄²⁻ + 16H⁺ → 2Mn²⁺ + 10CO₂ + 8H₂O<br>(ii) [C₂O₄²⁻] = ' + m.toFixed(3) + " g ÷ 134.0 g mol⁻¹ ÷ 0.250 dm³ = " + cOx.toFixed(4) + " mol dm⁻³<br>(iii) C₂O₄²⁻ මවුල (25.00 cm³) = " + nOx.toExponential(3) + " mol ⇒ MnO₄⁻ මවුල = 2/5 × " + nOx.toExponential(3) + " = " + nMn.toExponential(3) + ' mol<br>(iv) <b class="px-good">[MnO₄⁻] = ' + nMn.toExponential(3) + " ÷ (" + v.toFixed(2) + "/1000) = " + (nMn / v * 1000).toFixed(4) + " mol dm⁻³</b></div>"; };
+    function render() {
+      let h; const TOT = 6, b = S.busy ? " disabled" : "";
+      if (S.step === 1) h = ui.step(1, TOT, "Na₂C₂O₄ කිරා ගැනීම", "0.050 mol dm⁻³ ද්‍රාවණ 250 cm³ සඳහා අවශ්‍ය Na₂C₂O₄ ප්‍රමාණය = 0.050 × 0.250 × 134 = 1.675 g. පිරිසිදු වියළි ඔරලෝසු වීදුරුවක් මත එය නිවැරදිව කිරා පුනීලයක් හරහා 250 cm³ පරිමාමිතික ෆ්ලාස්කුවට මාරු කරන්න.",
+        '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxW"' + b + ">Na₂C₂O₄ 1.675 g පමණ කිරා ෆ්ලාස්කුවට දමන්න</button></div>");
+      else if (S.step === 2) h = ui.step(2, TOT, "දිය කිරීම", "ආසුත ජලය ස්වල්පයක් එක් කර සියලු ලවණ සම්පූර්ණයෙන්ම දිය වන තෙක් කරකවන්න.",
+        '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxDis"' + b + ">ආසුත ජලය ස්වල්පයක් එක් කර කරකවන්න</button></div>");
+      else if (S.step === 3) h = ui.step(3, TOT, "250 cm³ සලකුණ දක්වා", "ආසුත ජලය 250 cm³ සලකුණ දක්වා එක් කරන්න. සලකුණ ආසන්නයේ බිංදුවෙන් බිංදුව එක් කර මාවකයේ පතුල සලකුණ මත තබන්න. ඉන් පසු පියන වසා හොඳින් මිශ්‍ර කරන්න.",
+        '<div class="px-readout" id="pxVf"><div><small>ෆ්ලාස්කුවේ පරිමාව</small><b>' + vf.state() + "</b></div></div>" +
+        '<div class="px-row"><button type="button" class="px-btn wide" id="pxWfast"' + b + '>ආසුත ජලය වත් කරන්න</button><button type="button" class="px-btn wide" id="pxWdrop"' + b + ">බිංදුවක් එක් කරන්න</button></div>" +
+        '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxMix"' + b + ">පියන වසා උඩු යටිකුරු කරමින් මිශ්‍ර කරන්න</button></div>");
+      else if (S.step === 4) h = ui.step(4, TOT, "අනුමාපන ප්ලාස්කුව", "පිපෙට්ටුවෙන් ඔක්සලේට් ද්‍රාවණය 25.00 cm³ අනුමාපන ප්ලාස්කුවට ගෙන තනුක H₂SO₄ 15 cm³ එක් කරන්න.",
+        '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxPip"' + b + ">ඔක්සලේට් 25.00 cm³ හා H₂SO₄ 15 cm³ එක් කරන්න</button></div>");
+      else if (S.step === 5) h = ui.step(5, TOT, "උණුසුම් කිරීම", "කාමර උෂ්ණත්වයේ දී මෙම ප්‍රතික්‍රියාව සෙමින් සිදු වන නිසා ප්ලාස්කුවේ ද්‍රාවණය 60 – 70 °C පමණ දක්වා උණුසුම් කරන්න.",
+        '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxHeat"' + b + ">ප්ලාස්කුව 70 °C පමණ දක්වා උණුසුම් කරන්න</button></div>");
+      else h = ui.step(6, TOT, "KMnO₄ සමඟ අනුමාපනය", "බියුරෙට්ටුව KMnO₄ ද්‍රාවණයෙන් පුරවා ඇත. ප්ලාස්කුවේ ද්‍රාවණය උණුසුම්ව තබා ගනිමින්, තත්පර 30 කට වඩා ස්ථායී ලා රෝස පැහැයක් ලැබෙන තෙක් KMnO₄ එක් කරන්න. අන්ත ලක්ෂ්‍ය අතර වෙනස 0.1 cm³ ට අඩු වන තෙක් තුන් වරක් නැවත කර සාමාන්‍යය ගන්න.",
+        '<div class="px-readout" id="pxRd">' + readout() + "</div>" + flowUI(tt) + '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxEnd">අන්ත ලක්ෂ්‍යය සටහන් කරන්න</button><button type="button" class="px-btn wide" id="pxRe">නැවත උණුසුම් කරන්න</button></div><div class="px-row"><button type="button" class="px-btn wide" id="pxNew">නව අනුමාපනයක්</button></div>' +
+        '<p class="px-tip">ඉඟිය: KMnO₄ තද වර්ණවත් නිසා බියුරෙට්ටුවේ මාවකයේ ඉහළ මට්ටම කියවන්න. MnO₄⁻ (දම්) Mn²⁺ (අවර්ණ) බවට ඔක්සිහරණය වන නිසා KMnO₄ තමාම දර්ශකය වේ.</p>');
+      ctx.pane.innerHTML = h + trialTable(ctx.results.all(), "භාවිත වූ KMnO₄ පරිමාව / cm³", calc); wire();
+    }
+    const rdVf = () => { const r = ctx.pane.querySelector("#pxVf"); if (r) r.innerHTML = '<div><small>ෆ්ලාස්කුවේ පරිමාව</small><b>' + vf.state() + "</b></div>"; };
+    async function heat() {
+      const f = tt.flask, home = f.position.clone(), at = new T.Vector3(14, 11.2, 6);
+      thermo.g.visible = true;
+      await st.tween(800, k => { f.position.lerpVectors(home, at, k); f.position.y += Math.sin(k * Math.PI) * 5; thermo.g.position.set(12 + f.position.x, f.position.y + 1, f.position.z); });
+      burn.on(true); await st.tween(2200, k => { thermo.set(28 + 42 * k); }); burn.on(false);
+      await st.tween(800, k => { f.position.lerpVectors(at, home, k); f.position.y += Math.sin(k * Math.PI) * 5; thermo.g.position.set(12 + f.position.x, f.position.y + 1, f.position.z); });
+      f.position.copy(home); S.hot = performance.now();
+    }
+    function wire() {
+      const pane = ctx.pane;
+      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      flowWire(pane, tt);
+      on(pane, "#pxW", async () => { S.busy = true; render(); bal.show(m.toFixed(3) + " g"); await st.tween(1200, () => {}); bal.show("0.000 g"); vf.salt = true; vf.vis(); S.step = 2; S.busy = false; st.fly(VIEWS.vflask); render(); });
+      on(pane, "#pxDis", async () => {
+        S.busy = true; render(); const v0 = vf.vol;
+        await st.tween(1000, k => { vf.vol = v0 + 100 * k; vf.vis(); });
+        await st.tween(1400, k => { vf.g.rotation.y = Math.sin(k * Math.PI * 6) * .3; vf.dissolved = k; vf.vis(); }); vf.g.rotation.y = 0;
+        S.busy = false; S.step = 3; render();
+      });
+      on(pane, "#pxWfast", async () => {
+        if (vf.vol > 245) { ctx.hint("සලකුණට ඉතා ආසන්නයි. දැන් බිංදුවෙන් බිංදුව එක් කරන්න.", 2400); return; }
+        S.busy = true; render(); const v0 = vf.vol, add = 244 + rnd(0, 1) - v0;
+        await st.tween(1400, k => { vf.vol = v0 + add * k; vf.vis(); }); S.busy = false; render();
+      });
+      on(pane, "#pxWdrop", () => { vf.vol = Math.round((vf.vol + .05) * 100) / 100; vf.vis(); rdVf(); if (vf.vol > 250.125) ctx.hint("සලකුණ ඉක්මවා ගොස් ඇත. සාන්ද්‍රණය නිවැරදි නොවේ; නැවත සකස් කළ යුතු ය.", 3200); });
+      on(pane, "#pxMix", async () => {
+        if (vf.vol > 250.125) { vf.vol = 0; vf.dissolved = 0; vf.salt = false; vf.vis(); S.step = 1; ctx.hint("සලකුණ ඉක්මවූ ද්‍රාවණය ඉවත් කරන ලදී. නැවත කිරා ආරම්භ කරන්න.", 3000); render(); return; }
+        if (vf.vol < 248.75) { ctx.hint("මාවකයේ පතුල සලකුණ මත වන තෙක් ජලය එක් කරන්න", 2400); return; }
+        S.busy = true; render(); await st.tween(1600, k => { vf.g.rotation.z = Math.sin(k * Math.PI * 3) * Math.PI * .9; }); vf.g.rotation.z = 0;
+        S.busy = false; S.step = 4; st.fly(VIEWS.bench); render();
+      });
+      on(pane, "#pxPip", async () => {
+        S.busy = true; render(); tt.fill(Math.round(rnd(.1, 1) * 20) / 20); tt.setFlask(0, null);
+        await pip.carry(new T.Vector3(-12, 18, 2), new T.Vector3(12, 19, 0), 0xf6f8f4, k => { tt.vol0 = 25 * k; tt.empty = false; tt.visuals(); });
+        vf.vol -= 25; vf.vis();
+        await B.pour(cA, { mouth: () => new T.Vector3(12, 10.2, 0), vol: 0, r: 3, set() {} }, 15, 0xf4f7ff, k => { tt.vol0 = 25 + 15 * k; tt.visuals(); }, true);
+        tt.setFlask(40, () => 1); tt.ind = true; tt.visuals(); S.hot = 0;
+        S.busy = false; S.step = 5; st.fly(VIEWS.flask); render();
+      });
+      const doHeat = async () => { S.busy = true; render(); tt.flow = 0; tt.visuals(); await heat(); S.busy = false; S.step = 6; render(); };
+      on(pane, "#pxHeat", doHeat); on(pane, "#pxRe", doHeat);
+      on(pane, "#pxEnd", () => {
+        tt.flow = 0; tt.visuals();
+        if (tt.colour().k <= .05) { ctx.hint("ස්ථායී ලා රෝස පැහැයක් තවම නැත. බිංදුවෙන් බිංදුව KMnO₄ එක් කරන්න.", 2800); return; }
+        const v = Math.round(tt.va * 20) / 20;
+        if (v - vEnd > .2) ctx.hint("අන්ත ලක්ෂ්‍යය ඉක්මවා ගොස් ඇත (" + (v - vEnd).toFixed(2) + " cm³ අමතරව).", 3600);
+        ctx.results.add({ v, ts: Date.now() }); render();
+      });
+      on(pane, "#pxNew", () => { if (vf.vol < 25) { ctx.hint("ඔක්සලේට් ද්‍රාවණය ප්‍රමාණවත් නැත. නව ද්‍රාවණයක් සකස් කරන්න.", 2600); vf.vol = 0; vf.dissolved = 0; vf.salt = false; vf.vis(); S.step = 1; render(); return; } tt.flow = 0; S.step = 4; render(); });
+    }
+    tt.fill(.5); vf.vis(); render();
+    ctx.hint("ඇඟිල්ලකින් කරකවන්න · ඇඟිලි දෙකකින් විශාලනය කරන්න", 3200);
+    return { dispose() {} };
+  }
+  PX.titKit = { tint, pipette, flowWire, trialTable, volFlask, camSet };
+
+  function guide20() {
+    return SRC + "20</div><h3>සම්මත ආම්ලික ඔක්සලේට් ද්‍රාවණයක් භාවිතයෙන් KMnO₄ ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම</h3>" +
+      "<h4>අරමුණු</h4><p>පහත දෑ සඳහා අවශ්‍ය දැනුම ලබා දීම:<br>1. ප්‍රාථමික සම්මත ද්‍රාවණයක් දන්නා සාන්ද්‍රණයකින් පිළියෙල කිරීම<br>2. රෙඩොක්ස් අනුමාපනය මගින් MnO₄⁻ අයන ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම</p>" +
+      "<h4>පූර්ව විද්‍යාගාර ප්‍රශ්න</h4><p>1. K₂C₂O₄ ප්‍රාථමික සම්මතයක් ලෙස භාවිත කරන්නේ ඇයි දැයි පැහැදිලි කරන්න.<br>2. ප්‍රාථමික සම්මතයක ගුණ ලැයිස්තුගත කරන්න.<br>3. ඔබ දන්නා ප්‍රාථමික සම්මත නම් කරන්න.<br>4. ආම්ලික මාධ්‍යයේ Mn හි වඩාත් ස්ථායී ඔක්සිකරණ අවස්ථාව කුමක් ද?</p>" +
+      "<h4>හැඳින්වීම</h4><p>පොටෑසියම් පර්මැංගනේට් ප්‍රබල ඔක්සිකාරකයකි. MnO₄⁻ අයන නිසා එයට තද දම් පැහැයක් ඇති අතර Mn²⁺ අයනය බවට ඔක්සිහරණය වූ විට එය අවර්ණ වේ. මෙම වර්ණ වෙනස බොහෝ අවස්ථාවල අනුමාපනයක අන්ත ලක්ෂ්‍යය නිර්ණය කිරීමට භාවිත වේ. KMnO₄ ප්‍රාථමික සම්මතයක් නොවන නිසා එහි සත්‍ය සාන්ද්‍රණය සෙවීමට Na₂C₂O₄ වැනි ප්‍රාථමික සම්මතයකින් MnO₄⁻ ද්‍රාවණය අනුමාපනය කිරීම වැදගත් ය. මෙම පරීක්ෂණයේ රෙඩොක්ස් ප්‍රතික්‍රියාව පහත දැක්වේ.</p>" +
+      '<div class="eq">2MnO₄⁻(aq) + 5C₂O₄²⁻(aq) + 16H⁺(aq) → 2Mn²⁺(aq) + 10CO₂(g) + 8H₂O(l)</div>' +
+      "<h4>උපකරණ හා රසායන ද්‍රව්‍ය</h4><p>අනුමාපන ප්ලාස්කු, පරිමාමිතික ෆ්ලාස්කුවක් (250 cm³), බියුරෙට්ටුවක්, පිපෙට්ටුවක්, සුදු පෝසිලේන් ටයිලයක්, ඔරලෝසු වීදුරුවක්; Na₂C₂O₄ ද්‍රාවණය (0.050 mol dm⁻³), KMnO₄ ද්‍රාවණය (≈ 0.02 mol dm⁻³), H₂SO₄ අම්ලය (2 mol dm⁻³), ආසුත ජලය.</p>" +
+      "<h4>ක්‍රමය</h4><p><b>සම්මත ඔක්සලේට් ද්‍රාවණය පිළියෙල කිරීම</b> (K₂C₂O₄ නොමැති නම් ඔක්සලික් අම්ලය): 0.050 mol dm⁻³ ද්‍රාවණ 250 cm³ ක් සෑදීමට අවශ්‍ය Na₂C₂O₄ හෝ H₂C₂O₄ ප්‍රමාණය ගණනය කර නිවැරදිව කිරා ගන්න. පිරිසිදු හා වියළි ඔරලෝසු වීදුරුවක් භාවිත කිරීමට වග බලා ගන්න. පුනීලයක් භාවිතයෙන් එය 250 cm³ පරිමාමිතික ෆ්ලාස්කුවට මාරු කරන්න. ආසුත ජලය ස්වල්පයක් එක් කර සියලු ලවණ සම්පූර්ණයෙන්ම දිය වන තෙක් කරකවන්න. ඉන් පසු 250 cm³ සලකුණ දක්වා ආසුත ජලය එක් කර ඔක්සලේට් අයනවල 0.050 mol dm⁻³ ද්‍රාවණය සාදා ගන්න.</p>" +
+      "<p><b>අනුමාපනය:</b> පිපෙට්ටුවක් භාවිතයෙන් ඔක්සලේට් ද්‍රාවණය 25.00 cm³ අනුමාපන ප්ලාස්කුවට මැන ගන්න. තනුක H₂SO₄ 15 cm³ එක් කරන්න. ද්‍රාවණය උණුසුම් කරන්න. ඉන් පසු බියුරෙට්ටුව KMnO₄ ද්‍රාවණයෙන් පුරවා, අනුමාපන ප්ලාස්කුවේ අන්තර්ගතය තත්පර 30 කට වඩා ස්ථායී රෝස පැහැයක් ගන්නා තෙක් අනුමාපනය කරන්න. මෙම ප්‍රතික්‍රියාව කාමර උෂ්ණත්වයේ දී සෙමින් සිදු වන නිසා KMnO₄ එක් කරන අතරතුර අනුමාපන ප්ලාස්කුවේ අන්තර්ගතය උණුසුම්ව තබා ගැනීමට වග බලා ගන්න. අන්ත ලක්ෂ්‍යවල බියුරෙට්ටු පාඨාංක අතර වෙනස 0.1 cm³ ට අඩු වන තෙක් අනුමාපනය තුන් වරක් නැවත කරන්න. ගණනය සඳහා සාමාන්‍ය පාඨාංකය ගන්න.</p>" +
+      "<h4>ප්‍රතිඵල</h4><table><tr><th></th><th>අත්හදා බැලීම 1</th><th>2</th><th>3</th><th>සාමාන්‍යය</th></tr><tr><th>භාවිත වූ KMnO₄ පරිමාව (cm³)</th><td></td><td></td><td></td><td></td></tr></table>" +
+      "<h4>ගණනය</h4><p>MnO₄⁻ අයන ද්‍රාවණයේ සාන්ද්‍රණය ගණනය කරන්න.</p>";
+  }
+
   /* ============================================================
      Guides (NIE A/L Chemistry Practical Handbook, Experiments 14 and 19), in Sinhala
      ============================================================ */

@@ -222,3 +222,8 @@ html[data-theme="dark"] .px-views { background: rgba(30,34,44,.72); }
 .px-search input::placeholder { color: var(--muted); font-weight: 500; }
 .px-search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .px-none { grid-column: 1 / -1; margin: 10px 4px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+/* typed readings (instrument labs) */
+.px-in-row { display: flex; gap: 8px; align-items: stretch; margin: 8px 0; }
+.px-in { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); font: 700 1.05rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; outline: 0; }
+.px-in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.px-scale { display: block; width: 100%; max-width: 520px; margin: 6px auto; border-radius: 12px; background: #f4f1e6; }
