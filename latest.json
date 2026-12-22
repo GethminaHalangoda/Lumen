@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.2",
-    "versionCode":  40202,
-    "file":  "apk/Lumen-4.2.2.apk",
+    "versionName":  "4.2.3",
+    "versionCode":  40203,
+    "file":  "apk/Lumen-4.2.3.apk",
     "size":  2872047,
-    "sha256":  "1118016f6a4ee6490230eb26d6c75d17995460a531f7f9e741c57278d888969d",
+    "sha256":  "41889910e2d8732da521f083c4ebc0c89153f85c2e992c47d51c566b1e006273",
     "date":  "2026-12-22",
-    "notes":  "Send feedback from Preferences; plan limits updated (Starter 15, Pro 30, Advanced all 88)"
+    "notes":  "Tidier Send feedback button in Settings"
 }
