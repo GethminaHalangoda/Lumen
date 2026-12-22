@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.6",
-    "versionCode":  40206,
-    "file":  "apk/Lumen-4.2.6.apk",
-    "size":  2866482,
-    "sha256":  "b441142302030e61f43f8d2c768f8e330bfb55a406ab78c146f21762c559fbf0",
+    "versionName":  "4.2.7",
+    "versionCode":  40207,
+    "file":  "apk/Lumen-4.2.7.apk",
+    "size":  2871426,
+    "sha256":  "8c85ee0cc916ebd6f8b4345d633c58b1aed4cbd8ab99294d70210c6e76a78ced",
     "date":  "2026-12-22",
-    "notes":  "Past paper questions removed"
+    "notes":  "Three new opening animations that take turns: your streak tree, a greeting with your exam countdown, and a flame test."
 }
