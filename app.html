@@ -1240,9 +1240,49 @@ button.m-taskline{width:100%;border:0;background:none;padding:0;font:inherit;col
 button.m-taskline b{color:var(--ink);font-weight:600}
 .m-taskline .wk-ch{flex:none;margin-left:auto;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 @media (min-width:761px){.wk-sheet{align-items:center}.wk-card{max-width:440px;border-radius:24px;padding:14px 18px 20px;transform:translateY(16px) scale(.98);opacity:0;transition:transform .26s ease,opacity .2s ease}.wk-sheet.open .wk-card{transform:none;opacity:1}.wk-grab{display:none}}
+
+/* ---------- phones turned sideways: short and wide ----------
+   The desktop layout is too tall for ~375px of height, so: the sidebar becomes a slim icon rail,
+   the page header shrinks to one line, and cards lose their big padding so the content fits. */
+@media (orientation:landscape) and (max-height:540px) and (min-width:761px){
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .app{grid-template-columns:76px 1fr!important}
+  html[data-nav="right"] .app{grid-template-columns:1fr 76px!important}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .sidebar{width:62px!important;margin:8px 0 8px 10px!important;top:8px!important;height:calc(100dvh - 16px)!important;padding:12px 6px!important;gap:10px!important;border-radius:22px!important;overflow-y:auto}
+  html[data-nav="right"] .sidebar{margin:8px 10px 8px 0!important}
+  .sidebar .brand{justify-content:center;padding:0!important;font-size:0!important;gap:0!important}
+  .sidebar .brand .brand-logo{width:30px;height:30px}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .sidebar .nav{padding-top:2px!important;gap:2px!important}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .sidebar .tab{position:relative;justify-content:center;gap:0!important;padding:10px 0!important;font-size:0!important;margin-top:0!important;border-radius:14px!important}
+  html:not([data-nav="top"]):not([data-nav="bottom"]) .sidebar .tab::before{display:none!important}
+  .sidebar .tab svg.i{width:21px;height:21px;margin:0!important}
+  .sidebar .tab .new-px{position:absolute;top:6px;right:9px;width:8px;height:8px;min-width:0;padding:0!important;border-radius:50%;font-size:0!important;line-height:0;box-shadow:0 0 0 2px var(--bg)}
+  .sidebar .side-get{display:none!important}
+  main{padding:8px 14px 20px 6px!important}
+  .topbar{padding:10px 16px!important;margin-bottom:10px!important;border-radius:20px!important;align-items:center}
+  .topbar h1{font-size:1.25rem!important;letter-spacing:-.02em}
+  .titles .pg-sub{margin-top:2px!important;font-size:.78rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .streak-chip{padding:6px 12px!important}
+  .topbar #authBtn{padding:8px 14px!important;font-size:.85rem!important}
+  .card{padding:16px 18px!important}
+  .timer-wrap{padding:16px 18px!important;gap:10px!important}
+  .panel{gap:12px!important}
+  /* header on one line: title left, streak and sign-in right */
+  .topbar{flex-wrap:nowrap!important;gap:12px!important}
+  .topbar .titles{min-width:0;flex:1}
+  .topbar .top-r{margin:0 0 0 auto!important;flex:none}
+  /* timer: the dial on the left, its controls beside it, the week underneath */
+  #panel-timer .timer-wrap{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ring seg" "ring subj" "ring cd" "ring ctrl" "ring now" "week week";align-items:center;justify-items:center;column-gap:22px!important;row-gap:10px!important}
+  #panel-timer #seg{grid-area:seg}
+  #panel-timer #subjects{grid-area:subj;flex-wrap:wrap;justify-content:center}
+  #panel-timer #cdBadge{grid-area:cd;margin:0!important}
+  #panel-timer #ringWrap{grid-area:ring;zoom:.72;margin:0!important}
+  #panel-timer .controls{grid-area:ctrl;margin:0!important}
+  #panel-timer #now{grid-area:now;margin:0!important}
+  #panel-timer .week{grid-area:week;justify-self:stretch;margin-top:6px!important}
+}
 </style>
-<link rel="stylesheet" href="practicals.css?v=4.2.3">
-<link rel="stylesheet" href="pastpapers.css?v=4.2.3">
+<link rel="stylesheet" href="practicals.css?v=4.2.4">
+<link rel="stylesheet" href="pastpapers.css?v=4.2.4">
 </head>
 <body>
 <div class="app">
@@ -1803,10 +1843,10 @@ button.m-taskline b{color:var(--ink);font-weight:600}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=4.2.3"></script>
-<script src="app.js?v=4.2.3"></script>
-<script src="practicals.js?v=4.2.3"></script>
-<script src="pastpapers.js?v=4.2.3"></script>
+<script src="firebase-config.js?v=4.2.4"></script>
+<script src="app.js?v=4.2.4"></script>
+<script src="practicals.js?v=4.2.4"></script>
+<script src="pastpapers.js?v=4.2.4"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){
@@ -1823,5 +1863,6 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   sync();setInterval(sync,1000);
 })();
 </script>
+<script src="lumen-scroll.js?v=4.2.4" defer></script>
 </body>
 </html>

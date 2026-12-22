@@ -57,7 +57,8 @@ html.px-open body { overflow: hidden; }
 
 .px-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .px-stage { position: relative; flex: none; height: min(52svh, 520px); min-height: 250px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #f7f8fb, #dfe3ea 70%, #cfd5df); touch-action: none; user-select: none; -webkit-user-select: none; }
-html[data-theme="dark"] .px-stage { background: radial-gradient(120% 90% at 50% 0%, #2a2f3b, #171a22 70%, #10121a); }
+/* the labs are lit, light rooms in both themes: a dark backdrop showed as black patches wherever a bench or floor ends */
+html[data-theme="dark"] .px-stage { background: radial-gradient(120% 90% at 50% 0%, #e9ecf1, #d3d8e0 70%, #c3c9d3); }
 .px-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; touch-action: none; }
 .px-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .px-lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.88); color: #1b2130; font: 800 .72rem/1.35 var(--px-si); white-space: nowrap; box-shadow: 0 2px 6px -2px rgba(0,0,0,.3); will-change: transform; transition: opacity .2s; }
@@ -134,6 +135,9 @@ html[data-theme="dark"] .px-views { background: rgba(30,34,44,.72); }
 .px-tbl table { width: 100%; border-collapse: collapse; font: 600 .8rem/1.4 var(--px-si); font-variant-numeric: tabular-nums; }
 .px-tbl th, .px-tbl td { padding: 8px 10px; text-align: center; border-top: 1px solid var(--line); white-space: nowrap; }
 .px-tbl th { font-size: .7rem; color: var(--muted); font-weight: 800; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+/* long words (steps, observations) wrap instead of stretching the table off screen; numbers stay on one line */
+.px-tbl th { white-space: normal; min-width: 3.2em; }
+.px-tbl td:first-child { white-space: normal; min-width: 7.5em; max-width: 15em; }
 .px-tbl tr.new td { animation: pxRow 1.2s ease; }
 @keyframes pxRow { from { background: color-mix(in srgb, var(--accent) 22%, transparent); } }
 .px-tbl .px-empty { padding: 14px; color: var(--muted); font: 500 .82rem/1.6 var(--px-si); text-align: center; border-top: 1px solid var(--line); }
@@ -227,3 +231,17 @@ html[data-theme="dark"] .px-views { background: rgba(30,34,44,.72); }
 .px-in { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); background: color-mix(in srgb, var(--ink) 4%, transparent); color: var(--ink); font: 700 1.05rem/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; outline: 0; }
 .px-in:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .px-scale { display: block; width: 100%; max-width: 520px; margin: 6px auto; border-radius: 12px; background: #f4f1e6; }
+
+/* ---------- phones turned sideways: 3D view on the left, steps and readings on the right ---------- */
+@media (orientation: landscape) and (max-height: 540px) {
+  .px-lab { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+  .px-top { padding: 5px 10px !important; gap: 8px; }
+  .px-x { width: 32px; height: 32px; }
+  .px-tt small { display: none; }
+  .px-tt b { font-size: .84rem; }
+  .px-seg button { padding: 5px 10px; font-size: .74rem; }
+  .px-body { flex-direction: row; }
+  .px-stage, .px-lab.px-mini .px-stage { flex: 1; height: auto !important; min-height: 0 !important; }
+  .px-grip { display: none !important; }
+  .px-side { flex: none; width: min(44vw, 380px); border-left: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 40%, var(--bg)); }
+}

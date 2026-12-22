@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.3",
-    "versionCode":  40203,
-    "file":  "apk/Lumen-4.2.3.apk",
-    "size":  2872047,
-    "sha256":  "41889910e2d8732da521f083c4ebc0c89153f85c2e992c47d51c566b1e006273",
+    "versionName":  "4.2.4",
+    "versionCode":  40204,
+    "file":  "apk/Lumen-4.2.4.apk",
+    "size":  2875591,
+    "sha256":  "b1cd07ab07f49e1fb9bbe10c8b4968fabe2a0f496da6ca7361895e3a5b7a0788",
     "date":  "2026-12-22",
-    "notes":  "Tidier Send feedback button in Settings"
+    "notes":  "Practicals look cleaner (no black edges, labels no longer overlap), new landscape layout, Lumen scroll handle"
 }

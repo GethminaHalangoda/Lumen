@@ -587,7 +587,7 @@
       [["all", "සියල්ල"], ["physics", "භෞතික විද්‍යාව"], ["chemistry", "රසායන විද්‍යාව"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + "</button>").join("") + "</div>" +
       '<label class="px-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="pxQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="පරීක්ෂණ අංකයෙන් සොයන්න (උදා. 24)" aria-label="පරීක්ෂණ අංකයෙන් හෝ නමෙන් සොයන්න" value="' + esc(query) + '"></label>' +
       '<div class="px-grid" id="pxGrid">' + cardsHtml() + "</div>" +
-      '<p class="px-soon">තවත් ප්‍රායෝගික පරීක්ෂණ ඉක්මනින් එක් වේ.</p>';
+      '<p class="px-soon">භෞතික විද්‍යා සහ රසායන විද්‍යා ප්‍රායෝගික අත්පොත් දෙකේම සියලු පරීක්ෂණ 88 මෙහි ඇත.</p>';
   }
   document.addEventListener("input", e => {
     if (e.target.id !== "pxQ") return;
@@ -889,12 +889,26 @@
     }
     const v3 = new T.Vector3();
     function placeLabels() {
+      const taken = [];   // boxes already used this frame: a label that would cover another moves up out of its way
       for (const l of labels) {
         if (!l.show) continue;
         v3.copy(l.pos).project(camera);
         const off = v3.z > 1 || v3.x < -1.2 || v3.x > 1.2 || v3.y < -1.2 || v3.y > 1.2;
         l.el.style.opacity = off ? "0" : "";
-        if (!off) l.el.style.transform = "translate(" + ((v3.x + 1) / 2 * W).toFixed(1) + "px," + ((1 - v3.y) / 2 * H).toFixed(1) + "px) translate(-50%,-50%)";
+        if (off) continue;
+        // keep the whole tag on screen: a label near the edge slides in instead of being cut off
+        if (!l.hw || l.hw.t !== l.el.innerHTML) l.hw = { t: l.el.innerHTML, w: l.el.offsetWidth / 2 + 4, h: l.el.offsetHeight / 2 + 4 };
+        const x = Math.min(Math.max((v3.x + 1) / 2 * W, l.hw.w), W - l.hw.w);
+        let y = Math.min(Math.max((1 - v3.y) / 2 * H, l.hw.h), H - l.hw.h);
+        const hw = l.hw.w - 3, hh = l.hw.h - 3;
+        for (let tries = 0; tries < 6; tries++) {
+          const hit = taken.find(b => Math.abs(b.x - x) < b.hw + hw && Math.abs(b.y - y) < b.hh + hh);
+          if (!hit) break;
+          y = hit.y - hit.hh - hh - 1;
+          if (y < hh) { y = hit.y + hit.hh + hh + 1; }
+        }
+        taken.push({ x, y, hw, hh });
+        l.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%)";
       }
     }
     function resize() {
