@@ -18,8 +18,12 @@
   // pricing-tiers.js and "Coming soon" buttons instead of a checkout.
   const cfg = window.PADDLE_CONFIG;
   const soon = !cfg;
-  const tiers = window.LUMEN_TIERS;
-  if (!Array.isArray(tiers) || !tiers.length) fatal("No tiers defined in pricing-tiers.js.");
+  const live = !!cfg && cfg.environment === "production";
+  // Live and sandbox have different price IDs: use the set that matches PADDLE_ENV.
+  const pick = (o) => (live ? o.livePriceId : o.priceId);
+  const tiers = (window.LUMEN_TIERS || []).map((t) => ({ ...t, priceId: pick(t) }));
+  if (!tiers.length) fatal("No tiers defined in pricing-tiers.js.");
+  if (tiers.some((t) => !t.priceId || !t.priceId.month || !t.priceId.year)) fatal(`A tier is missing its ${live ? "livePriceId" : "priceId"} in pricing-tiers.js.`);
   if (!soon) {
   if (cfg.environment !== "sandbox" && cfg.environment !== "production") fatal("PADDLE_ENV must be 'sandbox' or 'production'.");
   if (!cfg.clientToken) fatal("PADDLE_CLIENT_TOKEN is missing.");
@@ -47,10 +51,25 @@
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       firebase.auth().onAuthStateChanged((u) => {
         customer = u && u.email ? { email: u.email, uid: u.uid } : null;
+        if (u && live) linkRetain(u.uid);
       });
     }
   } catch (e) {
     console.warn("[pricing] sign-in check skipped", e);
+  }
+
+  // ---- Paddle Retain: tell Paddle.js who this is, using their live Paddle customer ID (ctm_...) ----
+  // The billing worker saves each Paddle customer in Firestore with the student's uid and the Paddle environment.
+  async function linkRetain(uid) {
+    try {
+      if (!firebase.firestore) return;
+      const snap = await firebase.firestore().collection("customers").where("uid", "==", uid).get();
+      const doc = snap.docs.map((d) => d.data()).filter((c) => c.paddleEnv === "production" && /^ctm_/.test(c.customerId || ""))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0];
+      if (doc) window.Paddle.Update({ pwCustomer: { id: doc.customerId } });
+    } catch (e) {
+      console.warn("[pricing] Retain link skipped", e);
+    }
   }
 
   // ---- State ----
@@ -66,7 +85,7 @@
   }
 
   const free = window.LUMEN_FREE;
-  const pass = window.LUMEN_PASS;
+  const pass = window.LUMEN_PASS && { ...window.LUMEN_PASS, priceId: pick(window.LUMEN_PASS) };
   const passBox = $("#pass");
 
   function freeCard() {
