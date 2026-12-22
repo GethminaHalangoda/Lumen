@@ -29,7 +29,7 @@ window.LUMEN_TIERS = [
     description: "More practicals and a Premium badge.",
     features: [
       "Everything in Free",
-      "8 practicals per subject each month",
+      "15 practicals per subject each month",
       "Premium badge",
       "Post 3 quizzes a day",
     ],
@@ -40,7 +40,7 @@ window.LUMEN_TIERS = [
     description: "Double the practicals for steady A/L prep.",
     features: [
       "Everything in Starter",
-      "16 practicals per subject each month",
+      "30 practicals per subject each month",
       "Post 5 quizzes a day",
     ],
     priceId: { month: "pri_01madz551hgx41njv7qj247qrj", year: "pri_01madz552vfqzat7yqw2x8j4h1" },
@@ -51,7 +51,7 @@ window.LUMEN_TIERS = [
     description: "Every practical, no monthly limits.",
     features: [
       "Everything in Pro",
-      "All practicals",
+      "All 88 practicals",
       "Post 15 quizzes a day",
     ],
     priceId: { month: "pri_01madz5570kgyy5gsj57hwhkfr", year: "pri_01madz5585kexzehtbp6bnk1q0" },
