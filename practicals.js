@@ -313,14 +313,14 @@
       en: "Solubility of salts of s block elements", mins: 15, c1: "#f6f7f2", c2: "#dfe3cf"
     },
     {
-      id: "dcol18", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 18",
-      title: "ජලීය මාධ්‍යයේ සංකීර්ණ අයනවල වර්ණ හඳුනා ගැනීම",
-      en: "Colours of d block ions in aqueous solution", mins: 8, c1: "#eef7f3", c2: "#c6e6d6"
-    },
-    {
       id: "therm17", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 17",
       title: "s ගොනුවේ නයිට්‍රේට, කාබනේට හා බයිකාබනේටවල තාප ස්ථායීතාව පරීක්ෂා කිරීම",
       en: "Thermal stability of s block carbonates, bicarbonates and nitrates", mins: 15, c1: "#fdf1ea", c2: "#f3cdb3"
+    },
+    {
+      id: "dcol18", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 18",
+      title: "ජලීය මාධ්‍යයේ සංකීර්ණ අයනවල වර්ණ හඳුනා ගැනීම",
+      en: "Colours of d block ions in aqueous solution", mins: 8, c1: "#eef7f3", c2: "#c6e6d6"
     },
     {
       id: "fe19", file: ["px-chem2.js", "px-chem4.js", "px-chem6.js", "px-chem8.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 19",
