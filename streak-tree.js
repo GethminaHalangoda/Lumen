@@ -53,7 +53,7 @@
 .lt canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
 .lt-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 30px) 16px 26px;background:linear-gradient(rgba(5,8,16,.55),transparent);pointer-events:none}
 .lt-top>*{pointer-events:auto}
-.lt-x{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(10,14,24,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;cursor:pointer;flex:none}
+.lt-x{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(10,14,24,.66);color:#fff;cursor:pointer;flex:none}
 .lt-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .lt-ttl{flex:1;min-width:0;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .lt-ttl small{display:block;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:700}
@@ -61,9 +61,9 @@
 .lt-days{text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .lt-days b{display:block;font-size:2rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .lt-days span{font-size:.72rem;opacity:.8;font-weight:600}
-.lt-msg{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 100px);transform:translateX(-50%);max-width:min(88vw,420px);padding:9px 15px;border-radius:999px;background:rgba(10,14,24,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:.82rem;font-weight:600;text-align:center;line-height:1.35}
-.lt-msg.warn{background:rgba(70,90,160,.55)}
-.lt-sheet{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-width:520px;margin:0 auto;padding:14px 14px 12px;border-radius:24px;background:rgba(12,16,28,.62);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
+.lt-msg{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 100px);transform:translateX(-50%);max-width:min(88vw,420px);padding:9px 15px;border-radius:999px;background:rgba(10,14,24,.72);font-size:.82rem;font-weight:600;text-align:center;line-height:1.35}
+.lt-msg.warn{background:rgba(56,72,132,.9)}
+.lt-sheet{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);max-width:520px;margin:0 auto;padding:14px 14px 12px;border-radius:24px;background:rgba(12,16,28,.84);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px -20px rgba(0,0,0,.6)}
 .lt-next{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;font-weight:600}
 .lt-next span:last-child{opacity:.7;white-space:nowrap}
 .lt-bar{height:7px;border-radius:9px;background:rgba(255,255,255,.12);margin:8px 0 12px;overflow:hidden}
@@ -78,15 +78,15 @@
 .lt-btn.pri{background:linear-gradient(135deg,#69c56b,#3e9d5a)}
 .lt-btn:disabled{opacity:.5}
 .lt-ms{margin-top:10px;display:grid;gap:6px;max-height:34vh;overflow:auto}
+.lt-ms[hidden]{display:none}
 .lt-ms div{display:flex;align-items:center;gap:10px;font-size:.82rem;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.06)}
 .lt-ms div b{width:52px;flex:none;font-variant-numeric:tabular-nums;opacity:.8}
 .lt-ms div i{margin-left:auto;font-style:normal;font-weight:800}
 .lt-ms div.got{background:rgba(110,200,110,.16)}
 .lt-ms div.got i{color:#8fe08a}
-.lt-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 250px);font-size:.75rem;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(10,14,24,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.9;transition:opacity .8s;white-space:nowrap;pointer-events:none}
+.lt-hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 250px);font-size:.75rem;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(10,14,24,.66);opacity:.9;transition:opacity .8s;white-space:nowrap;pointer-events:none}
 .lt-load{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;opacity:.8}
-.lt-btn[data-k="go"]{background:linear-gradient(135deg,#4fb3e8,#2f86c9);animation:ltPulse 1.8s ease-in-out infinite}
-@keyframes ltPulse{50%{box-shadow:0 0 0 6px rgba(79,179,232,.25)}}
+.lt-btn[data-k="go"]{background:linear-gradient(135deg,#4fb3e8,#2f86c9);}
 @media (min-width:900px){.lt-sheet{left:auto;right:24px;bottom:24px;width:380px}.lt-hint{bottom:28px;left:calc(50% - 200px)}}
 @media (prefers-reduced-motion:reduce){.lt{transition:none}}`;
     document.head.appendChild(st);
@@ -105,12 +105,12 @@
       const b = { parent, t, depth, len, birth, gd, kids: [], seed: Math.floor(rnd() * 4294967295) };
       B.push(b);
       // the shape at full length: a gently bending path
-      const n = [8, 6, 4, 3, 2][depth], pts = [start.clone()];
+      const n = [9, 6, 4, 3, 2][depth], pts = [start.clone()];
       let p = start.clone(); const d = dir.clone();
-      const bend = [.07, .16, .22, .26, .3][depth];
+      const bend = [.2, .2, .24, .28, .3][depth], ph = (b.seed & 1023) / 163, sway = depth === 0 ? .17 : 0;
       for (let i = 1; i <= n; i++) {
         d.x += (rnd() - .5) * bend; d.z += (rnd() - .5) * bend; d.y += (rnd() - .5) * bend * .5;
-        if (depth === 0) d.y += .06;                       // the trunk reaches for the light
+        if (depth === 0) { d.y += .1; d.x += Math.cos(ph) * sway * Math.cos(i / n * 4.4 + .4); d.z += Math.sin(ph) * sway * Math.cos(i / n * 4.4 + .4); }                       // the trunk reaches for the light
         else if (depth === 1) d.y += .035;
         else d.y -= .02 * depth;                           // thin branches sag a little
         const out = new V(p.x, 0, p.z); if (depth > 0 && out.lengthSq() > 1e-6) d.addScaledVector(out.normalize(), .03);
@@ -149,23 +149,27 @@
   /* ============================================================
      Textures made in code (no image downloads)
      ============================================================ */
+  // Bark: upright plates split by dark cracks. Repeats without a seam in both directions.
   function barkTexture() {
-    const W = 256, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H;
-    const g = c.getContext("2d"), r = rngOf(7);
-    g.fillStyle = "rgb(222,216,208)"; g.fillRect(0, 0, W, H);
-    for (let i = 0; i < 2600; i++) { const v = 150 + r() * 90 | 0; g.fillStyle = `rgba(${v},${v - 6},${v - 12},.25)`; g.fillRect(r() * W, r() * H, 1 + r() * 3, 2 + r() * 10); }
-    for (let k = 0; k < 46; k++) {
-      let x = r() * W; const w = .8 + r() * 2.6, dark = .35 + r() * .35;
-      for (const off of [-W, 0, W]) {
-        g.beginPath(); let xx = x + off; g.moveTo(xx, 0);
-        for (let y = 0; y <= H; y += 8) { xx += (r() - .5) * 3.2; g.lineTo(xx, y); }
-        g.strokeStyle = `rgba(40,30,24,${dark})`; g.lineWidth = w; g.stroke();
-        g.strokeStyle = "rgba(255,250,240,.18)"; g.lineWidth = w * .6; g.translate(w * .9, 0); g.stroke(); g.setTransform(1, 0, 0, 1, 0, 0);
-      }
+    const W = 256, H = 256, c = document.createElement("canvas"), c2 = document.createElement("canvas"); c.width = c2.width = W; c.height = c2.height = H;
+    const r = rngOf(7), G = 64, tab = new Float32Array(G * G); for (let i = 0; i < tab.length; i++) tab[i] = r();
+    const noise = (x, y, px, py) => {                     // smooth noise that wraps after px, py cells
+      const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+      const at = (a, b) => tab[((b % py + py) % py) * G + (a % px + px) % px];
+      return (at(xi, yi) * (1 - u) + at(xi + 1, yi) * u) * (1 - v) + (at(xi, yi + 1) * (1 - u) + at(xi + 1, yi + 1) * u) * v;
+    };
+    const g = c.getContext("2d"), g2 = c2.getContext("2d"), im = g.createImageData(W, H), ib = g2.createImageData(W, H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = x / W, v = y / H, wob = noise(u * 6, v * 5, 6, 5) - .5;
+      const a = Math.abs(noise(u * 11 + wob * 1.5, v * 3, 11, 3) * 2 - 1), b = Math.abs(noise(u * 22 + wob * 2, v * 7 + 9, 22, 7) * 2 - 1);
+      const crack = Math.min(1, a * 2.6) * (.55 + .45 * Math.min(1, b * 2.4)), fine = noise(u * 60, v * 24, 60, 24), broad = noise(u * 5 + 3, v * 4 + 7, 5, 4);
+      const k = crack * (.8 + .2 * fine), l = .5 + .46 * k + (broad - .5) * .14, i = (y * W + x) * 4;
+      im.data[i] = clamp(l * 236, 0, 255); im.data[i + 1] = clamp(l * 224 + 2, 0, 255); im.data[i + 2] = clamp(l * 208 + 6, 0, 255); im.data[i + 3] = 255;
+      ib.data[i] = ib.data[i + 1] = ib.data[i + 2] = k * 255; ib.data[i + 3] = 255;
     }
-    for (let i = 0; i < 70; i++) { g.fillStyle = "rgba(40,30,24,.25)"; g.fillRect(r() * W, r() * H, 6 + r() * 16, 1 + r() * 1.5); }
+    g.putImageData(im, 0, 0); g2.putImageData(ib, 0, 0);
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
-    const b = new T.CanvasTexture(c); b.wrapS = b.wrapT = T.RepeatWrapping; b.anisotropy = 4;
+    const b = new T.CanvasTexture(c2); b.wrapS = b.wrapT = T.RepeatWrapping; b.anisotropy = 2;
     return { map: t, bump: b };
   }
   function dotTexture(soft) {
@@ -188,22 +192,12 @@
   /* ============================================================
      Small geometries
      ============================================================ */
+  // a folded, pointed leaf in 8 triangles: there are thousands of them, so every triangle counts
   function leafGeometry() {
-    const P = [], Cc = [], I = [], rows = 8;
-    // petiole (leaf stalk)
-    P.push(-.014, 0, 0, .014, 0, 0, -.012, .1, .01, .012, .1, .01); Cc.push(.7, .7, .7, .7, .7, .7, .75, .75, .75, .75, .75, .75); I.push(0, 1, 2, 1, 3, 2);
-    const base = 4;
-    for (let j = 0; j <= rows; j++) {
-      const t = j / rows, y = .08 + t * .92;
-      const w = .34 * Math.pow(Math.sin(Math.PI * Math.min(1, .08 + t * .95)), .85) * (1 - .2 * t);
-      const curl = .12 * t * t, fold = .06 * (w / .34);
-      P.push(-w, y, curl + fold, 0, y, curl, w, y, curl + fold);
-      const e = .82 + .06 * Math.sin(t * 9); Cc.push(e, e, e, 1.05, 1.08, 1.0, e, e, e);
-      if (j < rows) {
-        const a = base + j * 3, n = a + 3;
-        I.push(a, a + 1, n, a + 1, n + 1, n, a + 1, a + 2, n + 1, a + 2, n + 2, n + 1);
-      }
-    }
+    const P = [0, 0, 0], Cc = [.7, .72, .66], I = [];
+    [[.36, .2, .035, .07], [.7, .19, .085, .05]].forEach(([y, w, z, f]) => { P.push(-w, y, z + f, 0, y, z, w, y, z + f); Cc.push(.86, .86, .84, 1.06, 1.08, 1, .86, .86, .84); });
+    P.push(0, 1, .16); Cc.push(.95, .95, .9);
+    I.push(0, 2, 1, 0, 3, 2, 1, 2, 4, 2, 5, 4, 2, 3, 5, 3, 6, 5, 4, 5, 7, 5, 6, 7);
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("color", new T.Float32BufferAttribute(Cc, 3));
     g.setIndex(I); g.computeVertexNormals(); return g;
@@ -226,21 +220,36 @@
     for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, a2 = (i + 1) / 8 * Math.PI * 2; const v1 = add(Math.cos(a) * .1, .05, Math.sin(a) * .1, 1, .75, .2), v2 = add(Math.cos(a2) * .1, .05, Math.sin(a2) * .1, 1, .75, .2); I.push(cc, v2, v1); }
     const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("color", new T.Float32BufferAttribute(Cc, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
   }
-  function bladeGeometry() {
-    const P = [], Cc = [], I = [], n = 4;
-    for (let j = 0; j <= n; j++) {
-      const t = j / n, w = .5 * (1 - t * .92), z = .35 * t * t;
-      P.push(-w, t, z, w, t, z); const c = .45 + .55 * t; Cc.push(c, c, c, c, c, c);
-      if (j < n) { const a = j * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  // one tuft: six thin blades that lean outwards. The normals point up, so grass is lit like the ground it grows from.
+  function tuftGeometry() {
+    const P = [], N = [], Cc = [], I = [], r = rngOf(77);
+    for (let k = 0; k < 6; k++) {
+      const a = k / 6 * 6.283 + r(), d = .12 + r() * .42, h = .62 + r() * .38, w = .042 + r() * .022, lean = .16 + r() * .34, t = a + 1.57 + (r() - .5);
+      const x = Math.cos(a) * d, z = Math.sin(a) * d, sx = Math.cos(t) * w, sz = Math.sin(t) * w, ox = Math.cos(a) * lean, oz = Math.sin(a) * lean, b = P.length / 3;
+      P.push(x - sx, 0, z - sz, x + sx, 0, z + sz, x + ox * .3 - sx * .75, h * .55, z + oz * .3 - sz * .75, x + ox * .3 + sx * .75, h * .55, z + oz * .3 + sz * .75, x + ox, h, z + oz);
+      for (let i = 0; i < 5; i++) { N.push(0, 1, 0); const c = [.6, .6, .92, .92, 1.22][i]; Cc.push(c, c, c * .96); }
+      I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4);
     }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("color", new T.Float32BufferAttribute(Cc, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
+    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("color", new T.Float32BufferAttribute(Cc, 3)); g.setIndex(I); return g;
+  }
+  // several meshes of one group become a single mesh (one draw call); each part keeps its own colour
+  function bake(group, parts, mat) {
+    const P = [], N = [], C = [], c = new T.Color(1, 1, 1);
+    for (const m of parts) {
+      m.updateMatrix(); const g0 = m.geometry.clone().applyMatrix4(m.matrix), g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position, n = g.attributes.normal, k = g.attributes.color, col = m.material.vertexColors ? c : m.material.color;
+      for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); C.push(col.r * (k ? k.getX(i) : 1), col.g * (k ? k.getY(i) : 1), col.b * (k ? k.getZ(i) : 1)); }
+      group.remove(m); m.geometry.dispose(); g0.dispose(); if (g !== g0) g.dispose();
+    }
+    const out = new T.BufferGeometry(); out.setAttribute("position", new T.Float32BufferAttribute(P, 3)); out.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); out.setAttribute("color", new T.Float32BufferAttribute(C, 3));
+    const mesh = new T.Mesh(out, mat); mesh.castShadow = mesh.receiveShadow = true; group.add(mesh); return mesh;
   }
   function petalGeometry() {
     const s = new T.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(.6, .35, 0, 1); s.quadraticCurveTo(-.6, .35, 0, 0);
     const g = new T.ShapeGeometry(s, 5); g.translate(0, -.5, 0); return g;
   }
 
-  /* wind sway for instanced leaves and grass, added to three's own shaders */
+  /* wind for instanced leaves and grass, added to three's own shaders. Grass bends from its root in slow
+     waves that travel across the meadow; leaves flutter around their stalk. */
   function windify(mat, U, amp, ground) {
     mat.onBeforeCompile = sh => {
       sh.uniforms.uTime = U.time; sh.uniforms.uWind = U.wind;
@@ -248,15 +257,18 @@
         vec4 mvPosition = vec4( transformed, 1.0 );
         #ifdef USE_INSTANCING
           mvPosition = instanceMatrix * mvPosition;
-          vec3 o = instanceMatrix[3].xyz;
-          float h = ${ground ? "max(0.0, transformed.y)" : "length(transformed)"};
-          float w = sin(uTime * 1.9 + o.x * 1.7 + o.y * 1.1) * .6 + sin(uTime * 3.7 + o.z * 2.3 + o.x) * .3 + sin(uTime * .7 + o.x * .3) * .5;
-          mvPosition.xyz += vec3(w, w * .25, w * .55) * uWind * ${amp.toFixed(3)} * h * (0.6 + 0.4 * sin(o.y * 3.0 + uTime));
+          vec3 o = instanceMatrix[3].xyz;` + (ground ? `
+          float bend = transformed.y * transformed.y * length(instanceMatrix[1].xyz);
+          float wave = sin(uTime * 1.5 - o.x * .9 - o.z * .55) * .5 + sin(uTime * .8 - o.x * .32 + o.z * .4) * .35 + sin(uTime * 3.4 + o.x * 5.0 + o.z * 4.0) * .12 + .35;
+          mvPosition.xyz += vec3(wave, -abs(wave) * .22, wave * .6) * uWind * ${amp.toFixed(3)} * bend;` : `
+          float w = sin(uTime * 1.7 + o.x * 1.7 + o.y * 1.1) * .7 + sin(uTime * 3.3 + o.z * 2.3 + o.x) * .3;
+          mvPosition.xyz += vec3(w, w * .25, w * .55) * uWind * ${amp.toFixed(3)} * transformed.y;`) + `
         #endif
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
+      if (ground) sh.fragmentShader = sh.fragmentShader.replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal);\nvec3 nonPerturbedNormal = normal;");   // both sides of a blade are lit the same
     };
-    mat.customProgramCacheKey = () => "lt-wind-" + amp + "-" + ground + "-" + mat.type;
+    mat.customProgramCacheKey = () => "lt-wind2-" + amp + "-" + ground + "-" + mat.type;
     return mat;
   }
   function glowMaterial(U, additive) {
@@ -279,8 +291,10 @@
   function makeScene(canvas) {
     const coarse = matchMedia("(pointer: coarse)").matches;
     const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, coarse ? 1.75 : 2));
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    S.maxPR = Math.min(devicePixelRatio || 1, 1.5); S.level = 0;
+    renderer.setPixelRatio(S.maxPR);
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = !!S.video;              // the page redraws the shadows itself, see tick()
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(40, 1, .02, 400);
@@ -301,14 +315,15 @@
           c += sunCol * (smoothstep(sunSize, sunSize + .00025, d) * 6.0 + pow(max(d, 0.0), 400.0) * 1.2 + pow(max(d, 0.0), 24.0) * .35 * glow + pow(max(d, 0.0), 4.0) * .12 * glow * (1.0 - abs(y)));
           gl_FragColor = vec4(c, 1.0); }`
     });
-    const sky = new T.Mesh(new T.SphereGeometry(300, 48, 24), skyMat); sky.renderOrder = -10; scene.add(sky); S.sky = sky;
+    const sky = new T.Mesh(new T.SphereGeometry(300, 24, 16), skyMat); sky.renderOrder = 10;   // drawn after everything solid, so hidden sky costs nothing
+    scene.add(sky); S.sky = sky;
     S.envScene = new T.Scene(); S.envScene.add(new T.Mesh(new T.SphereGeometry(10, 32, 16), skyMat));
     scene.fog = new T.FogExp2(0xffffff, .012);
 
     // lights: one key light (the sun by day, the moon by night) plus soft sky fill
     S.hemi = new T.HemisphereLight(0xffffff, 0x445533, .25); scene.add(S.hemi);
     const sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true;
-    const sm = S.video ? 4096 : coarse ? 1024 : 2048; sun.shadow.mapSize.set(sm, sm); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3;
+    const sm = S.video ? 4096 : 1024; sun.shadow.mapSize.set(sm, sm); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 1.6;
     scene.add(sun); scene.add(sun.target); S.sun = sun;
 
     // stars
@@ -323,7 +338,7 @@
 
     // high clouds
     S.clouds = new T.Group(); scene.add(S.clouds);
-    { const r = rngOf(5); for (let i = 0; i < 16; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: S.tex.cloud, transparent: true, depthWrite: false, opacity: .85, fog: false })); const a = r() * Math.PI * 2, d = 120 + r() * 120; sp.position.set(Math.cos(a) * d, 28 + r() * 40, Math.sin(a) * d); const s = 60 + r() * 70; sp.scale.set(s, s * .42, 1); sp.userData.v = .3 + r() * .5; S.clouds.add(sp); } }
+    { const r = rngOf(5); for (let i = 0; i < 10; i++) { const sp = new T.Sprite(new T.SpriteMaterial({ map: S.tex.cloud, transparent: true, depthWrite: false, opacity: .85, fog: false })); const a = r() * Math.PI * 2, d = 120 + r() * 120; sp.position.set(Math.cos(a) * d, 28 + r() * 40, Math.sin(a) * d); const s = 60 + r() * 70; sp.scale.set(s, s * .42, 1); sp.userData.v = .3 + r() * .5; S.clouds.add(sp); } }
 
     makeGround();
     makeLamp();
@@ -332,16 +347,16 @@
   }
 
   function grassTexture() {
-    const W = 512, c = document.createElement("canvas"); c.width = c.height = W;
+    const W = 256, c = document.createElement("canvas"); c.width = c.height = W;
     const g = c.getContext("2d"), r = rngOf(21);
     g.fillStyle = "rgb(228,228,228)"; g.fillRect(0, 0, W, W);
-    for (let i = 0; i < 9000; i++) {
-      const x = r() * W, y = r() * W, l = 4 + r() * 10, a = -Math.PI / 2 + (r() - .5) * 1.1, v = 140 + r() * 115 | 0;
+    for (let i = 0; i < 3200; i++) {
+      const x = r() * W, y = r() * W, l = 3 + r() * 7, a = -Math.PI / 2 + (r() - .5) * 1.1, v = 140 + r() * 115 | 0;
       g.strokeStyle = `rgba(${v},${v},${v},.55)`; g.lineWidth = .8 + r() * 1.2;
-      for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke(); }
+      for (const ox of x < 12 ? [0, W] : x > W - 12 ? [0, -W] : [0]) for (const oy of y < 12 ? [0, W] : y > W - 12 ? [0, -W] : [0]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke(); }
     }
-    for (let i = 0; i < 260; i++) { const v = 90 + r() * 50 | 0; g.fillStyle = `rgba(${v},${v - 8},${v - 16},.35)`; g.beginPath(); g.arc(r() * W, r() * W, 1 + r() * 3, 0, 7); g.fill(); }
-    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    for (let i = 0; i < 70; i++) { const v = 90 + r() * 50 | 0; g.fillStyle = `rgba(${v},${v - 8},${v - 16},.35)`; g.beginPath(); g.arc(r() * W, r() * W, 1 + r() * 3, 0, 7); g.fill(); }
+    const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
     return t;
   }
 
@@ -356,7 +371,7 @@
   function makeGround() {
     const rnd = rngOf(S.seed ^ 0x9e37);
     const g = new T.Group(); S.scene.add(g); S.island = g;
-    const rings = 70, segs = 144, Rmax = 140, P = [], I = [], Cc = [], UVs = [];
+    const rings = S.coarse ? 46 : 70, segs = S.coarse ? 84 : 144, Rmax = 140, P = [], I = [], Cc = [], UVs = [];
     P.push(0, groundY(0, 0), 0); Cc.push(0, 0, 0); UVs.push(0, 0);
     for (let i = 1; i <= rings; i++) {
       const rr = Rmax * Math.pow(i / rings, 2.2);
@@ -371,26 +386,32 @@
       I.push(a, b, c, b, d, c);
     }
     const top = new T.BufferGeometry(); top.setAttribute("position", new T.Float32BufferAttribute(P, 3)); top.setAttribute("color", new T.Float32BufferAttribute(Cc, 3)); top.setAttribute("uv", new T.Float32BufferAttribute(UVs, 2)); top.setIndex(I); top.computeVertexNormals();
-    const topM = new T.Mesh(top, new T.MeshStandardMaterial({ vertexColors: true, map: S.tex.grass, roughness: .97, envMapIntensity: .8 })); topM.receiveShadow = true; g.add(topM); S.ground = topM;
+    const topM = new T.Mesh(top, new T.MeshLambertMaterial({ vertexColors: true, map: S.tex.grass })); topM.receiveShadow = true; g.add(topM); S.ground = topM;
     // rocks
     S.rocks = [];
     for (let i = 0; i < 9; i++) {
-      const ge = new T.IcosahedronGeometry(.16 + rnd() * .32, 2), pp = ge.attributes.position;
+      const ge = new T.IcosahedronGeometry(.16 + rnd() * .32, 3), pp = ge.attributes.position;
       for (let k = 0; k < pp.count; k++) { const v = new T.Vector3().fromBufferAttribute(pp, k), n = 1 + .18 * Math.sin(v.x * 9 + i) * Math.cos(v.z * 8 - i) + .08 * Math.sin(v.y * 17); pp.setXYZ(k, v.x * n, v.y * n * .62, v.z * n); }
       ge.computeVertexNormals(); ge.setAttribute("color", new T.Float32BufferAttribute(new Array(pp.count * 3).fill(1), 3));
-      const m = new T.Mesh(ge, new T.MeshStandardMaterial({ color: 0xffffff, roughness: .92, vertexColors: true }));
+      const m = new T.Mesh(ge, new T.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }));
       m.userData.base = new T.Color(0x6e6a64).offsetHSL(0, 0, (rnd() - .5) * .08);
       const a = rnd() * Math.PI * 2, d = 2.4 + rnd() * 4; m.position.set(Math.cos(a) * d, groundY(Math.cos(a) * d, Math.sin(a) * d) - .05, Math.sin(a) * d); m.rotation.y = rnd() * 6;
-      m.castShadow = m.receiveShadow = true; g.add(m); S.rocks.push(m);
+      g.add(m); S.rocks.push(m);
     }
-    // grass blades near the tree, thinning out into the textured meadow
-    const N = S.video ? 32000 : S.coarse ? 6500 : 11000, gm = windify(new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: T.DoubleSide, envMapIntensity: .7 }), S.U, .12, true);
-    const grass = new T.InstancedMesh(bladeGeometry(), gm, N); grass.receiveShadow = true;
+    { const cols = []; S.rocks.forEach(m => { const n = m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count; for (let i = 0; i < n; i++) cols.push(m.userData.base); }); const one = bake(g, S.rocks, new T.MeshLambertMaterial({ vertexColors: true })); one.userData.cols = cols; S.rocks = [one]; }
+    // grass: tufts, thick around the tree and thinning out into the textured meadow, in clumps with gaps between them
+    const N = S.video ? 9000 : S.coarse ? 1600 : 4200, gm = windify(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), S.U, .3, true);
+    const grass = new T.InstancedMesh(tuftGeometry(), gm, N); grass.receiveShadow = true;
     S.grassData = [];
+    const far = S.video ? 12 : 8.5;
     for (let i = 0; i < N; i++) {
-      const near = rnd() < .38, rr = near ? .08 + 1.4 * Math.pow(rnd(), .8) : .3 + (S.video ? 11.2 : 7.2) * Math.sqrt(rnd()), a = rnd() * Math.PI * 2;
-      const x = Math.cos(a) * rr, z = Math.sin(a) * rr, fade = 1 - sstep(S.video ? 7 : 5.2, S.video ? 11.5 : 7.5, rr);
-      S.grassData.push({ x, z, y: groundY(x, z), rot: rnd() * Math.PI * 2, w: .012 + rnd() * .014, h: (near ? .03 + rnd() * .07 * Math.min(1, rr / 1.2 + .3) : .06 + rnd() * .15) * fade, tilt: (rnd() - .5) * .5, v: rnd(), r: rr });
+      const near = rnd() < .3; let rr, a, x, z, clump;
+      for (let k = 0; k < 4; k++) {
+        rr = near ? .1 + 1.7 * Math.pow(rnd(), .75) : .5 + (far - .5) * Math.pow(rnd(), .62); a = rnd() * Math.PI * 2; x = Math.cos(a) * rr; z = Math.sin(a) * rr;
+        clump = .5 + .5 * Math.sin(x * 1.9 + Math.sin(z * 1.3) * 1.2) * Math.cos(z * 1.7 - Math.sin(x * 1.1)); if (rnd() < .3 + clump) break;
+      }
+      const edge = 1 - sstep(far * .62, far, rr);
+      S.grassData.push({ x, z, y: groundY(x, z), rot: rnd() * Math.PI * 2, h: (near ? .05 + rnd() * .07 * Math.min(1, rr / 1.1 + .25) : .09 + rnd() * .1 + clump * .06) * (.35 + .65 * edge), wide: .85 + rnd() * .5, tilt: (rnd() - .5) * .25, v: rnd(), r: rr });
     }
     g.add(grass); S.grass = grass;
     // distant trees on the hills (conifers stay green in winter, broadleaf trees go bare)
@@ -399,11 +420,11 @@
       for (const g0 of list) { const g1 = g0.index ? g0.toNonIndexed() : g0; pos.push(...g1.attributes.position.array); nor.push(...g1.attributes.normal.array); }
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3)); return g;
     };
-    const lumpy = (r, x, y, z) => { const g0 = new T.SphereGeometry(r, 12, 9), pp = g0.attributes.position; for (let k = 0; k < pp.count; k++) { const v = new T.Vector3().fromBufferAttribute(pp, k), n = 1 + .1 * Math.sin(v.x * 5 + v.y * 3) * Math.cos(v.z * 4); pp.setXYZ(k, v.x * n + x, v.y * n * .9 + y, v.z * n + z); } g0.computeVertexNormals(); return g0; };
-    const conG = merge([0, 1, 2].map(k => { const c = new T.ConeGeometry(1.15 - k * .3, 1.7, 10); c.translate(0, 1.3 + k * .85, 0); return c; }));
+    const lumpy = (r, x, y, z) => { const g0 = new T.SphereGeometry(r, S.coarse ? 6 : 8, S.coarse ? 4 : 6), pp = g0.attributes.position; for (let k = 0; k < pp.count; k++) { const v = new T.Vector3().fromBufferAttribute(pp, k), n = 1 + .1 * Math.sin(v.x * 5 + v.y * 3) * Math.cos(v.z * 4); pp.setXYZ(k, v.x * n + x, v.y * n * .9 + y, v.z * n + z); } g0.computeVertexNormals(); return g0; };
+    const conG = merge([0, 1, 2].map(k => { const c = new T.ConeGeometry(1.15 - k * .3, 1.7, 7); c.translate(0, 1.3 + k * .85, 0); return c; }));
     const brG = merge([lumpy(1.15, 0, 2.6, 0), lumpy(.85, .7, 2.3, .2), lumpy(.8, -.6, 2.4, -.3), lumpy(.75, .1, 3.2, .4), lumpy(.7, -.2, 2.2, .7)]);
     const trG = new T.CylinderGeometry(.12, .16, 1.2, 6); trG.translate(0, .6, 0);
-    const n = 90, con = new T.InstancedMesh(conG, new T.MeshStandardMaterial({ roughness: .95 }), n), br = new T.InstancedMesh(brG, new T.MeshStandardMaterial({ roughness: .95 }), n), tr = new T.InstancedMesh(trG, new T.MeshStandardMaterial({ color: 0x4a3a2e, roughness: 1 }), n * 2);
+    const n = S.coarse ? 48 : 90, con = new T.InstancedMesh(conG, new T.MeshLambertMaterial(), n), br = new T.InstancedMesh(brG, new T.MeshLambertMaterial(), n), tr = new T.InstancedMesh(trG, new T.MeshLambertMaterial({ color: 0x4a3a2e }), n * 2);
     S.far = { con, br, spots: [] };
     const m4 = new T.Matrix4(), q = new T.Quaternion();
     for (let i = 0; i < n * 2; i++) {
@@ -413,8 +434,8 @@
     }
     g.add(con, br, tr);
     // ground decorations per season
-    S.daisies = new T.InstancedMesh(flowerGeometry(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, side: T.DoubleSide }), 180); g.add(S.daisies);
-    S.litter = new T.InstancedMesh(leafGeometry(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .8, side: T.DoubleSide }), 420); S.litter.receiveShadow = true; g.add(S.litter);
+    S.daisies = new T.InstancedMesh(flowerGeometry(), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), 180); g.add(S.daisies);
+    S.litter = new T.InstancedMesh(leafGeometry(), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }), 420); S.litter.receiveShadow = true; g.add(S.litter);
   }
 
   /* an old street lamp off to one side; it switches on at dusk */
@@ -442,6 +463,7 @@
     spot.shadow.mapSize.set(S.video ? 2048 : S.coarse ? 512 : 1024, S.video ? 2048 : S.coarse ? 512 : 1024); spot.shadow.bias = -.0006; spot.shadow.normalBias = .02; spot.shadow.camera.near = .2; spot.shadow.camera.far = 16;
     L.add(spot); const tgt = new T.Object3D(); tgt.position.set(-x * .45, 0, -z * .45); L.add(tgt); spot.target = tgt; S.lampTgt = tgt;
     const fill = new T.PointLight(0xffc887, 0, 5, 2); fill.position.y = 3.6; L.add(fill);
+    { const mm = metal.clone(); mm.color.setHex(0xffffff); mm.vertexColors = true; bake(L, L.children.filter(m => m.isMesh && m.material === metal), mm); }
     S.lampParts = { glass, bulb, halo, spot, fill };
   }
 
@@ -476,49 +498,73 @@
     if (days <= 0) { buildSeed(); buildExtras(0, .12, .25); S.frame = { H: .12, R: .25 }; return; }
 
     const V = T.Vector3, plan = S.plan, P = [], N = [], UV = [], Cc = [], SN = [], I = [];
-    const cBark = new T.Color(0xa88a72), cBarkOld = new T.Color(0x98826f), cGreen = new T.Color(season === "winter" ? 0x8a7a62 : 0x7cb94e), tmpC = new T.Color();
+    const cBark = new T.Color(0xc9a78c), cBarkOld = new T.Color(0xc0a289), cGreen = new T.Color(season === "winter" ? 0x8a7a62 : 0x7cb94e), tmpC = new T.Color(), cMoss = new T.Color(0x6d7f3e);
     const fracOf = b => { const x = clamp((u - b.birth) / b.gd, 0, 1); return 1 - (1 - x) * (1 - x); };
     const radiusAt = new Map();
-    const trunkR0 = (.006 + .3 * Math.pow(u, 1.25)) * (1 + extra * .22);
+    const trunkR0 = (.006 + .25 * Math.pow(u, 1.25)) * (1 + extra * .22);
     const snowy = season === "winter";
 
-    function addBranch(b, r0) {
+    // the trunk is not a tube: roots pull its foot outwards, old ridges twist up it, and it has a few burls
+    const tr = rngOf(plan.trunk.seed ^ 0x7a11), grown = sstep(.12, .6, u), rootN = 5 + Math.floor(tr() * 2), roots = [], burls = [];
+    for (let k = 0; k < rootN; k++) roots.push({ a: (k + (tr() - .5) * .55) / rootN * 6.283, w: .75 + tr() * .5 });
+    for (let k = 0; k < 3; k++) burls.push({ a: tr() * 6.283, h: .35 + tr() * 1.3, s: .05 + tr() * .07 });
+    const twist = (tr() - .5) * 3, rp0 = tr() * 6, foot = .1 + u * .3;
+    const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    function trunkShape(a, h, s) {                          // how far the surface sits from a plain tube, by angle and height
+      const t = a + twist * s; let k = 1 + (.075 * Math.sin(t * 3 + rp0) + .05 * Math.sin(t * 5 - rp0 * 2 + s * 5) + .025 * Math.sin(t * 9 + s * 13)) * grown;
+      const fl = Math.exp(-h / foot); let lobe = 0;
+      for (const o of roots) { const d = angDiff(a, o.a) / .42; lobe += o.w * Math.exp(-d * d); }
+      k += fl * (.28 + .95 * lobe * (.3 + .7 * grown));
+      for (const o of burls) { const da = angDiff(a, o.a) / .6, dh = (h - o.h * (.4 + .6 * u)) / .24; k += o.s * 1.3 * grown * Math.exp(-da * da - dh * dh); }
+      return k;
+    }
+    function gridNormals(base, rings, seg) {                // real normals for shaped surfaces, without a seam
+      const at = (k, j, o) => P[(base + k * (seg + 1) + j) * 3 + o];
+      for (let k = 0; k <= rings; k++) for (let j = 0; j <= seg; j++) {
+        const jl = j === 0 ? seg - 1 : j - 1, jr = j === seg ? 1 : j + 1, ku = Math.min(rings, k + 1), kd = Math.max(0, k - 1);
+        const ax = at(k, jr, 0) - at(k, jl, 0), ay = at(k, jr, 1) - at(k, jl, 1), az = at(k, jr, 2) - at(k, jl, 2), bx = at(ku, j, 0) - at(kd, j, 0), by = at(ku, j, 1) - at(kd, j, 1), bz = at(ku, j, 2) - at(kd, j, 2);
+        let x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; const i = (base + k * (seg + 1) + j) * 3;
+        if (x * N[i] + y * N[i + 1] + z * N[i + 2] < 0) { x = -x; y = -y; z = -z; }
+        const l = Math.hypot(x, y, z) || 1; N[i] = x / l; N[i + 1] = y / l; N[i + 2] = z / l;
+      }
+    }
+    function addBranch(b, r0, pr0) {
       const f = fracOf(b); if (f <= .002) return;
-      const L = b.len * f, depth = b.depth;
-      const rings = [16, 9, 6, 4, 3][depth], seg = [12, 9, 7, 5, 4][depth];
-      const tip = depth === 0 ? .3 : .28;
+      const L = b.len * f, depth = b.depth, trunk = depth === 0;
+      const rings = [30, 9, 5, 3, 2][depth], seg = [26, 9, 6, 4, 3][depth];
       const base0 = P.length / 3;
       let nrm = null, prevT = null;
       const radAt = s => {
-        let r = r0 * lerp(1, tip, s);
-        if (depth === 0) { const h = s * L; r *= 1 + .9 * Math.exp(-h * 6 / (.25 + u * 1.2)); }
+        let r = r0 * (trunk ? lerp(1, .26, Math.pow(s, .85)) : lerp(1, .26, s));
+        if (!trunk) { const d = s * L / pr0; r *= d < 1 ? lerp(.55, 1.32, d) : 1 + .32 * Math.exp((1 - d) * 1.1); }      // slim inside the parent, a collar where it comes out
         return Math.max(r, .0016);
       };
       const ringsPts = [];
       for (let k = 0; k <= rings; k++) {
-        const s = k / rings, p = clamp(s * f, 0, 1);
+        const s = trunk ? Math.pow(k / rings, 1.5) : k / rings, p = clamp(s * f, 0, 1);      // more rings near the foot of the trunk
         const pos = b.curve.getPointAt(p), tan = b.curve.getTangentAt(p).normalize();
         if (!nrm) { const a = Math.abs(tan.y) < .9 ? new V(0, 1, 0) : new V(1, 0, 0); nrm = new V().crossVectors(tan, a).normalize(); }
         else { const q = new T.Quaternion().setFromUnitVectors(prevT, tan); nrm.applyQuaternion(q).normalize(); }
         prevT = tan.clone();
         const bin = new V().crossVectors(tan, nrm).normalize();
-        const r = radAt(s);
+        const r = radAt(s), h = s * L;
+        if (trunk && k === 0) pos.y -= Math.min(.1, r0 * .5);          // starts below the ground: no gap under the tree
         ringsPts.push({ pos, tan, r });
         const green = 1 - sstep(.0045, .026, r);
-        tmpC.copy(cBark).lerp(cBarkOld, clamp(r * 3, 0, 1)).lerp(cGreen, green);
-        const circ = Math.PI * 2 * r0, rep = Math.max(1, Math.round(r0 * 28));
+        const rep = trunk ? 3 : Math.max(1, Math.round(r0 * 24)), circ = Math.PI * 2 * r0;
         for (let j = 0; j <= seg; j++) {
-          const a = j / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
-          let rr = r;
-          if (depth === 0) rr *= 1 + .07 * Math.sin(a * 5 + s * 9 + (b.seed & 7)) * sstep(0, .25, 1 - s) + .04 * Math.sin(a * 11 - s * 20);
+          const a = j / seg * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), rr = trunk ? r * trunkShape(j === seg ? 0 : a, h, s) : r;
           const nx = nrm.x * ca + bin.x * sa, ny = nrm.y * ca + bin.y * sa, nz = nrm.z * ca + bin.z * sa;
           P.push(pos.x + nx * rr, pos.y + ny * rr, pos.z + nz * rr); N.push(nx, ny, nz);
-          UV.push(j / seg * rep, s * L / (circ / rep) * .5);
+          UV.push(j / seg * rep + (trunk ? twist * s * .25 : 0), h / (circ / rep) * (trunk ? .42 : .5));
+          tmpC.copy(cBark).lerp(cBarkOld, clamp(r * 3, 0, 1)).lerp(cGreen, green);
+          if (trunk) { const low = Math.exp(-h / (foot * 1.4)); tmpC.multiplyScalar(1 - .22 * low); if (!snowy) tmpC.lerp(cMoss, clamp(low * 1.1 * (.5 + .5 * Math.sin(a + rp0)) * grown, 0, .55)); }
           Cc.push(tmpC.r, tmpC.g, tmpC.b);
-          SN.push(snowy ? sstep(.25, .75, ny) * sstep(.006, .02, r) * .95 : 0);
+          SN.push(snowy ? Math.max(sstep(.25, .75, ny) * sstep(.006, .02, r) * .95, trunk ? .9 * Math.exp(-h / .07) : 0) : 0);
           if (pos.y + rr > maxY) maxY = pos.y + rr; const hz = Math.hypot(pos.x, pos.z); if (hz > maxR) maxR = hz;
         }
       }
+      if (trunk) gridNormals(base0, rings, seg);
       for (let k = 0; k < rings; k++) for (let j = 0; j < seg; j++) {
         const a = base0 + k * (seg + 1) + j, c = a + seg + 1;
         I.push(a, c, a + 1, a + 1, c, c + 1);
@@ -539,22 +585,47 @@
         const kf = fracOf(k); if (kf <= .002) continue;
         kidMax = Math.max(kidMax, kf);
         const pr = radAt(k.t / f);
-        const ratio = [0, .56, .52, .5, .5][k.depth];
-        addBranch(k, Math.min(pr * .82, pr * ratio * (.55 + .45 * Math.sqrt(kf)) + .0015));
+        const ratio = [0, .6, .54, .5, .5][k.depth];
+        addBranch(k, Math.min(pr * .8, pr * ratio * (.55 + .45 * Math.sqrt(kf)) + .0015), pr);
       }
       b.built.kidMax = kidMax;
       if (depth >= 3 || (depth === 2 && b.kids.length === 0)) S.twigTips.push(b);
     }
-    addBranch(plan.trunk, trunkR0);
+    // roots run out of the foot of the trunk along the ground and dive under the grass
+    function addRoots(r0) {
+      if (grown < .15) return;
+      const K = 8, G = 7;
+      for (const o of roots) {
+        const len = r0 * (snowy ? .72 : 1) * (2.6 + o.w * 1.7) * (.4 + .6 * grown), w0 = r0 * .3 * o.w, base = P.length / 3; let a = o.a, x = 0, z = 0; const bend = (o.w - 1) * 2.2;
+        // the trunk's own frame decides where angle 0 points
+        const t0 = plan.trunk.curve.getTangentAt(0).normalize(), n0 = new V().crossVectors(t0, Math.abs(t0.y) < .9 ? new V(0, 1, 0) : new V(1, 0, 0)).normalize(), b0 = new V().crossVectors(t0, n0).normalize();
+        const dir = n0.multiplyScalar(Math.cos(a)).addScaledVector(b0, Math.sin(a)); a = Math.atan2(dir.z, dir.x);
+        x = Math.cos(a) * r0 * .75; z = Math.sin(a) * r0 * .75;
+        for (let k = 0; k <= K; k++) {
+          const s = k / K, r = Math.max(.002, w0 * Math.pow(1 - s, .8)), ang = a + bend * s * s + Math.sin(s * 5 + o.w * 9) * .18, dx = Math.cos(ang), dz = Math.sin(ang);
+          if (k) { x += dx * len / K; z += dz * len / K; }
+          const y = groundY(x, z) + r * .35 + r0 * .28 * Math.pow(1 - s, 3) - s * s * w0 * .35;
+          for (let j = 0; j <= G; j++) {
+            const q = j / G * 6.283, ca = Math.cos(q), sa = Math.sin(q);
+            P.push(x - dz * ca * r, y + sa * r, z + dx * ca * r); N.push(-dz * ca, sa, dx * ca); UV.push(j / G, s * len * 1.6);
+            tmpC.copy(cBarkOld).multiplyScalar(.8); if (!snowy) tmpC.lerp(cMoss, .22 * o.w); Cc.push(tmpC.r, tmpC.g, tmpC.b); SN.push(snowy ? Math.max(sstep(-.2, .45, sa), sstep(.35, .8, s)) * .97 : 0);
+          }
+        }
+        gridNormals(base, K, G);
+        for (let k = 0; k < K; k++) for (let j = 0; j < G; j++) { const p = base + k * (G + 1) + j, c = p + G + 1; I.push(p, c, p + 1, p + 1, c, c + 1); }
+      }
+    }
+    addBranch(plan.trunk, trunkR0); addRoots(trunkR0);
+    S.footR = trunkR0 * 2;                                  // the watering can keeps clear of this
 
     const bg = new T.BufferGeometry();
     bg.setAttribute("position", new T.Float32BufferAttribute(P, 3)); bg.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
     bg.setAttribute("uv", new T.Float32BufferAttribute(UV, 2)); bg.setAttribute("color", new T.Float32BufferAttribute(Cc, 3));
     bg.setAttribute("aSnow", new T.Float32BufferAttribute(SN, 1)); bg.setIndex(I);
-    const bm = new T.MeshStandardMaterial({ vertexColors: true, map: S.tex.bark.map, bumpMap: S.tex.bark.bump, bumpScale: 1.0, roughness: .9 });
+    const bm = new T.MeshLambertMaterial({ vertexColors: true, map: S.tex.bark.map, bumpMap: S.tex.bark.bump, bumpScale: 2.2, side: T.DoubleSide });
     bm.onBeforeCompile = sh => {
       sh.vertexShader = "attribute float aSnow;\nvarying float vSnow;\n" + sh.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nvSnow = aSnow;");
-      sh.fragmentShader = "varying float vSnow;\n" + sh.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93,.96,1.0), vSnow);");
+      sh.fragmentShader = "varying float vSnow;\n" + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93,.96,1.0), vSnow);");
     };
     const bark = new T.Mesh(bg, bm); bark.castShadow = bark.receiveShadow = true; S.tree.add(bark); S.barkMesh = bark;
 
@@ -605,7 +676,7 @@
         continue;
       }
       // mature leaves along the outer branches, at fixed spots so they stay put as the tree grows
-      const sp = (depth === 2 ? .075 : .056) * (S.video ? .78 : 1), start = depth === 2 ? .3 : .1, full = b.len;
+      const sp = (depth === 2 ? .066 : .049) * (S.video ? .78 : S.coarse ? 1.75 : 1), start = depth === 2 ? .3 : .1, full = b.len;
       const stepR = rngOf(b.seed ^ 0x5eed); let li = 0;
       for (let s = start * full; s <= full; s += sp * (.8 + stepR() * .4)) {
         const r = lr(1000 + li++);
@@ -619,7 +690,7 @@
           const side = new V().crossVectors(tan, Math.abs(tan.y) < .9 ? up : new V(1, 0, 0)).normalize().applyAxisAngle(tan, az);
           const out = new V(pos.x, 0, pos.z).normalize();
           const dir = side.clone().multiplyScalar(.75).addScaledVector(tan, .45).addScaledVector(out, .25).addScaledVector(up, -.18 - wilt * .35).normalize();
-          const size = (.095 + rr4 * .06) * grow * (golden ? 1.05 : 1);
+          const size = (.108 + rr4 * .066) * (S.coarse ? 1.27 : 1) * grow * (golden ? 1.05 : 1);
           if (!keep || size < .01) continue;
           const c = pickLeafColour(r, pos.y).clone();
           if (golden && r() < .14) c.setHex(0xf3c64a);
@@ -650,7 +721,7 @@
       if (depth >= 3 && bb.f > .5) S.leafSpots.push(bb.ringsPts[bb.ringsPts.length - 1].pos);
     }
     if (leaves.length) {
-      const lm = windify(new T.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: T.DoubleSide, emissive: 0x0d1a08, emissiveIntensity: golden ? .3 : .15 }), S.U, .035, false);
+      const lm = windify(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x1c3010, emissiveIntensity: golden ? .4 : .3 }), S.U, .035, false);
       const ld = windify(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }), S.U, .035, false);
       const im = new T.InstancedMesh(S.geo.leaf, lm, leaves.length); im.userData.keepGeo = true; im.customDepthMaterial = ld;
       leaves.forEach((l, i) => { im.setMatrixAt(i, l.m); im.setColorAt(i, l.c); });
@@ -658,12 +729,12 @@
       S.leafList = leaves;
     } else { S.leafList = []; S.leafMesh = null; }
     if (flowers.length) {
-      const fm = windify(new T.MeshStandardMaterial({ vertexColors: true, roughness: .6, side: T.DoubleSide, emissive: 0x2a1820, emissiveIntensity: .25 }), S.U, .03, false);
+      const fm = windify(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x2a1820, emissiveIntensity: .25 }), S.U, .03, false);
       const im = new T.InstancedMesh(S.geo.flower, fm, flowers.length); im.userData.keepGeo = true;
       flowers.forEach((f, i) => { im.setMatrixAt(i, f.m); im.setColorAt(i, f.c); }); im.castShadow = true; S.tree.add(im);
     }
     if (fruit.length) {
-      const fg = new T.SphereGeometry(1, 16, 12), fm = new T.MeshStandardMaterial({ roughness: .35, metalness: 0 });
+      const fg = new T.SphereGeometry(1, 10, 8), fm = new T.MeshStandardMaterial({ roughness: .35, metalness: 0 });
       const im = new T.InstancedMesh(fg, fm, fruit.length);
       const stemG = new T.CylinderGeometry(.004, .004, .07, 5); stemG.translate(0, .035, 0);
       const stems = new T.InstancedMesh(stemG, new T.MeshStandardMaterial({ color: 0x5a4030 }), fruit.length);
@@ -746,7 +817,7 @@
         const wingG = new T.BufferGeometry(); wingG.setAttribute("position", new T.Float32BufferAttribute([0, 0, .35, 0, 0, -.3, 1.3, 0, -.15], 3)); wingG.computeVertexNormals();
         const wm = new T.MeshStandardMaterial({ color: 0x343a48, side: T.DoubleSide, roughness: .7 });
         const wL = new T.Mesh(wingG, wm), wR = new T.Mesh(wingG, wm); wR.scale.x = -1; wR.userData.keepGeo = true;
-        b.add(body, head, beak, wL, wR); b.scale.setScalar(.12); fx.add(b);
+        bake(b, [body, head, beak], S.birdMat || (S.birdMat = new T.MeshLambertMaterial({ vertexColors: true }))).userData.keepMat = true; b.add(wL, wR); b.scale.setScalar(.12); fx.add(b);
         const ph = i * 2.1 + r(), rad = R + 1.2 + i * .4, hh = H + .6 + i * .3;
         S.anim.push(t => { const a = t * (.45 + i * .05) + ph; b.position.set(Math.cos(a) * rad, hh + Math.sin(t * 1.4 + ph) * .25, Math.sin(a) * rad); b.rotation.y = -a; const f = Math.sin(t * 9 + ph) * .7; wL.rotation.z = f; wR.rotation.z = -f; });
       }
@@ -821,7 +892,7 @@
     const w = new T.Group(); S.scene.add(w); S.weather = w; S.fall = null; S.snow = null;
     const r = rngOf(99);
     if (S.season === "winter") {
-      const n = S.coarse ? 1200 : 2200, p = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n), col = new Float32Array(n * 3), v = [];
+      const n = S.coarse ? 700 : 1100, p = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n), col = new Float32Array(n * 3), v = [];
       for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * 9; p.set([Math.cos(a) * d, r() * 12 - 1, Math.sin(a) * d], i * 3); sz[i] = .06 + r() * .08; ph[i] = -1; col.set([1, 1, 1], i * 3); v.push(.25 + r() * .35, r() * 6.283); }
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(p, 3)); g.setAttribute("aSize", new T.BufferAttribute(sz, 1)); g.setAttribute("aPhase", new T.BufferAttribute(ph, 1)); g.setAttribute("aColor", new T.BufferAttribute(col, 3));
       const m = glowMaterial(S.U, false); const pts = new T.Points(g, m); w.add(pts); S.snow = { p, v, g, n };
@@ -880,8 +951,8 @@
     else { S.lightDir = sk.moon.clone(); S.sun.color.setHex(0xa9bcff); S.sun.intensity = .55 * sstep(-.02, -.16, e); }
     if (S.lightDir.y < .12) { S.lightDir.y = .12; S.lightDir.normalize(); }
     S.sun.castShadow = S.sun.intensity > .08;
-    S.hemi.color.copy(col.top).lerp(new T.Color(0xffffff), .4); S.hemi.groundColor.setHex(winter ? 0xb8c4d0 : 0x4c5a38);
-    S.hemi.intensity = e > 0 ? .35 : .12;
+    S.hemi.color.copy(col.top).lerp(new T.Color(0xffffff), .6); S.hemi.groundColor.setHex(winter ? 0xc4cdd8 : 0x9a9c80);
+    S.hemi.intensity = lerp(.45, 1.7, sstep(-.06, .3, e));
     S.scene.fog.color.copy(col.hor); S.scene.fog.density = e > 0 ? .017 : .02;
     S.renderer.toneMappingExposure = e > .2 ? 1 : e > -.06 ? 1.15 : 1.7;
     const night = e < -.05;
@@ -900,22 +971,22 @@
     // ground, grass, rocks and the far trees (only when the season changes)
     if (S.groundSeason === S.season) return;
     S.groundSeason = S.season;
-    const pal = PAL[S.season], gc = new T.Color(), a = new T.Color(pal.ground[0]), b = new T.Color(pal.ground[1]), soil = new T.Color(winter ? 0xe8eef5 : 0x6e5139);
+    const pal = PAL[S.season], gc = new T.Color(), a = new T.Color(pal.ground[0]), b = new T.Color(pal.ground[1]), soil = new T.Color(winter ? 0xe8eef5 : 0x86694a);
     const pos = S.ground.geometry.attributes.position, cl = S.ground.geometry.attributes.color;
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), z = pos.getZ(i), rr = Math.hypot(x, z), n = .5 + .5 * Math.sin(x * .9 + z * .5) * Math.cos(z * 1.2 - x * .3), n2 = .5 + .5 * Math.sin(x * .07 + 2) * Math.cos(z * .05);
-      gc.copy(a).lerp(b, n * .6 + n2 * .4); if (!winter) gc.multiplyScalar(.86); gc.lerp(soil, 1 - sstep(.18, .42, rr));
+      gc.copy(a).lerp(b, n * .6 + n2 * .4); if (!winter) gc.multiplyScalar(.86); gc.lerp(soil, (1 - sstep(.12, .75, rr)) * .7 * (.6 + n * .6));
       cl.setXYZ(i, gc.r, gc.g, gc.b);
     }
     cl.needsUpdate = true;
     const ga = new T.Color(pal.grass[0]), gb = new T.Color(pal.grass[1]), m4 = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler();
     S.grassData.forEach((d, i) => {
-      const h = d.h * (winter ? 0 : 1) * sstep(.32, .5, d.r);
-      eu.set(d.tilt * .4, d.rot, d.tilt); m4.compose(new T.Vector3(d.x, d.y - .01, d.z), q.setFromEuler(eu), new T.Vector3(d.w, Math.max(h, .0001), d.w));
-      S.grass.setMatrixAt(i, m4); gc.copy(ga).lerp(gb, d.v); S.grass.setColorAt(i, gc);
+      const h = Math.max(d.h * (winter ? .0 : 1) * sstep(.06, .3, d.r), .0001);
+      eu.set(d.tilt * .4, d.rot, d.tilt); m4.compose(new T.Vector3(d.x, d.y - .006, d.z), q.setFromEuler(eu), new T.Vector3(h * d.wide, h, h * d.wide));
+      S.grass.setMatrixAt(i, m4); gc.copy(ga).lerp(gb, d.v).offsetHSL((d.v - .5) * .02, 0, (d.v - .5) * .05); S.grass.setColorAt(i, gc);
     });
     S.grass.instanceMatrix.needsUpdate = true; S.grass.instanceColor.needsUpdate = true;
-    S.rocks.forEach(m => { const p = m.geometry.attributes.position, c = m.geometry.attributes.color, nn = m.geometry.attributes.normal, bc = m.userData.base, sw = new T.Color(0xf3f7fc); for (let i = 0; i < p.count; i++) { const s = winter ? sstep(.25, .6, nn.getY(i)) : 0; c.setXYZ(i, lerp(bc.r, sw.r, s), lerp(bc.g, sw.g, s), lerp(bc.b, sw.b, s)); } c.needsUpdate = true; });
+    S.rocks.forEach(m => { const p = m.geometry.attributes.position, c = m.geometry.attributes.color, nn = m.geometry.attributes.normal, sw = new T.Color(0xf3f7fc); for (let i = 0; i < p.count; i++) { const bc = m.userData.cols[i], s = winter ? sstep(.25, .6, nn.getY(i)) : 0; c.setXYZ(i, lerp(bc.r, sw.r, s), lerp(bc.g, sw.g, s), lerp(bc.b, sw.b, s)); } c.needsUpdate = true; });
     const far = S.far, conC = new T.Color(winter ? 0x2f4a3a : 0x2c4a30), brPal = { spring: [0x6f9a4a, 0x86aa58], summer: [0x3e6a32, 0x4d7a3a], autumn: [0xb8742e, 0xa8502a, 0xc8a040], winter: [0x6e6258, 0x7a6e64] }[S.season];
     let ci = 0, bi = 0;
     far.spots.forEach(sp => {
@@ -935,7 +1006,7 @@
     const fr = S.frame || { H: 1, R: 1 }, ext = Math.max(4.6, Math.max(fr.H, fr.R * 2) * .75 + .6);
     const dir = S.lightDir || new T.Vector3(.4, .9, .3);
     S.sun.position.copy(dir).multiplyScalar(ext * 3 + 4).add(new T.Vector3(0, fr.H * .4, 0)); S.sun.target.position.set(0, fr.H * .4, 0);
-    const c = S.sun.shadow.camera; c.left = c.bottom = -ext; c.right = c.top = ext; c.near = .1; c.far = ext * 6 + 10; c.updateProjectionMatrix();
+    const c = S.sun.shadow.camera; c.left = c.bottom = -ext; c.right = c.top = ext; c.near = .1; c.far = ext * 6 + 10; c.updateProjectionMatrix(); S.renderer.shadowMap.needsUpdate = true;
   }
 
   /* ============================================================
@@ -953,12 +1024,16 @@
     try { await loadThree(); } catch (e) { root.querySelector(".lt-load").textContent = "Could not load the 3D view. Check your connection."; setTimeout(close, 2500); return; }
     if (!S || !S.alive) return;
     T = window.THREE;
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+    if (!S || !S.alive) return;
     try {
       makeScene(root.querySelector("canvas"));
       S.geo = { leaf: leafGeometry(), flower: flowerGeometry(), petal: petalGeometry() };
       S.plan = planTree(S.seed);
-      rebuild(true);
-    } catch (e) { console.error(e); root.querySelector(".lt-load").textContent = "Your device could not show the 3D tree."; setTimeout(close, 2500); return; }
+      rebuild(true); resize();
+      const s0 = S; if (S.renderer.compileAsync) await Promise.race([S.renderer.compileAsync(S.scene, S.camera), new Promise(r => setTimeout(r, 2500))]);
+      if (S !== s0) return;
+    } catch (e) { if (!S) return; console.error(e); root.querySelector(".lt-load").textContent = "Your device could not show the 3D tree."; setTimeout(close, 2500); return; }
     root.querySelector(".lt-load").remove();
     ui();
     controls();
@@ -1034,45 +1109,83 @@
     if (k === "need") { say(S.days === 0 ? "Study for at least a minute today and your seed gets planted." : "Study for at least a minute today, then come back to water your tree.", true); return; }
     if (k !== "go" || S.watering) return;
     S.watering = true; waterBtn();
-    const sc = clamp((S.frame ? S.frame.H : 1) * .1, .55, 1.4), V = T.Vector3;
-    const can = new T.Group(), paint = new T.MeshStandardMaterial({ color: 0x3f8a5a, metalness: .55, roughness: .35 });
-    const body = new T.Mesh(new T.CylinderGeometry(.085, .1, .17, 24), paint); can.add(body);
-    const lid = new T.Mesh(new T.CylinderGeometry(.06, .085, .03, 24), paint); lid.position.y = .1; can.add(lid);
-    const spout = new T.Mesh(new T.CylinderGeometry(.01, .018, .26, 10), paint); spout.position.set(.15, .04, 0); spout.rotation.z = -1.05; can.add(spout);
-    const rose = new T.Mesh(new T.CylinderGeometry(.03, .016, .03, 14), paint); rose.position.set(.262, .105, 0); rose.rotation.z = -1.05; can.add(rose);
-    const handle = new T.Mesh(new T.TorusGeometry(.07, .011, 8, 20, Math.PI * 1.25), paint); handle.position.set(-.1, .04, 0); handle.rotation.z = Math.PI * .35; can.add(handle);
-    can.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    can.scale.setScalar(sc); const side = new V(Math.cos(S.cam.theta + .9), 0, Math.sin(S.cam.theta + .9));
-    can.position.copy(side.clone().multiplyScalar(.42 * sc)).add(new V(0, groundY(0, 0) + .5 * sc, 0)); can.rotation.y = Math.atan2(side.z, -side.x);
-    S.scene.add(can);
-    // water drops
-    const n = 120, p = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n), col = new Float32Array(n * 3), vel = [];
-    for (let i = 0; i < n; i++) { sz[i] = .05 + Math.random() * .05; ph[i] = -1; col.set([.75, .88, 1], i * 3); vel.push(new V(), -1); }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(p, 3)); g.setAttribute("aSize", new T.BufferAttribute(sz, 1)); g.setAttribute("aPhase", new T.BufferAttribute(ph, 1)); g.setAttribute("aColor", new T.BufferAttribute(col, 3));
-    const drops = new T.Points(g, glowMaterial(S.U, false)); drops.material.uniforms.uScale.value = sc; S.scene.add(drops);
-    const life = new Float32Array(n).fill(-1);
-    const keepCam = S.cam.goal; S.cam.goal = { ty: .35 * sc, dist: Math.max(1.4, 2.6 * sc) }; S.cam.autoDist = true;
-    let t = 0;
+    const V = T.Vector3, H0 = S.frame ? S.frame.H : 1, sc = clamp(H0 * .36, .5, 1.5), foot = S.footR && S.shown > 0 ? S.footR : 0;
+    const junk = [], keep = o => { junk.push(o); return o; };
+    // a small enamel can: lathe-turned body, rim, spout with a rose, two handles
+    const can = new T.Group(), paint = keep(new T.MeshStandardMaterial({ color: 0x3c8f6a, metalness: .25, roughness: .42 })), brass = keep(new T.MeshStandardMaterial({ color: 0xc9a45c, metalness: .7, roughness: .35 }));
+    const add = (geo, mat, x, y, rz, ry) => { const m = new T.Mesh(keep(geo), mat); m.position.set(x, y, 0); m.rotation.set(0, ry || 0, rz || 0); m.castShadow = true; can.add(m); return m; };
+    add(new T.LatheGeometry([[0, -.1], [.098, -.1], [.105, -.092], [.1, .03], [.088, .075], [.062, .098], [.064, .112], [.054, .112], [.05, .095]].map(p => new T.Vector2(p[0], p[1])), 26), paint, 0, 0);
+    paint.side = T.DoubleSide;
+    add(new T.TorusGeometry(.1045, .006, 6, 28), brass, 0, -.088).rotation.x = Math.PI / 2; add(new T.TorusGeometry(.06, .006, 6, 24), brass, 0, .11).rotation.x = Math.PI / 2;
+    const spoutC = new T.CatmullRomCurve3([new V(.085, -.05, 0), new V(.15, -.02, 0), new V(.21, .07, 0), new V(.285, .125, 0)]);
+    add(new T.TubeGeometry(spoutC, 14, .0135, 9), paint, 0, 0);
+    const rose = add(new T.CylinderGeometry(.036, .014, .034, 16), brass, .298, .134, -.94);
+    add(new T.TorusGeometry(.082, .0095, 8, 22, Math.PI * 1.1), paint, -.085, .0, Math.PI * .5);
+    add(new T.TorusGeometry(.066, .008, 8, 20, Math.PI), paint, 0, .1);
+    const slim = S.camera.aspect < .9, th = S.cam.theta + (slim ? .62 : 1.2), side = new V(Math.cos(th), 0, Math.sin(th)), across = new V(-side.z, 0, side.x), g0 = groundY(0, 0);
+    can.rotation.y = Math.atan2(side.z, -side.x); S.scene.add(can);
+    const home = side.clone().multiplyScalar(foot + .62 * sc).add(new V(0, g0 + .5 * sc, 0));
+    // water: stretched drops that follow their own fall, rings where they land, and soil that darkens
+    const N = 110, water = keep(new T.MeshBasicMaterial({ color: 0xcfeaff, transparent: true, opacity: .78, depthWrite: false })), hide = new T.Matrix4().makeScale(0, 0, 0);
+    const drops = new T.InstancedMesh(keep(new T.SphereGeometry(1, 6, 5)), water, N); drops.frustumCulled = false; S.scene.add(drops);
+    const R = 26, ringM = keep(new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending })), ringG = keep(new T.RingGeometry(.78, 1, 18)); ringG.rotateX(-Math.PI / 2);
+    const rings = new T.InstancedMesh(ringG, ringM, R); rings.frustumCulled = false; S.scene.add(rings);
+    for (let i = 0; i < N; i++) drops.setMatrixAt(i, hide); for (let i = 0; i < R; i++) { rings.setMatrixAt(i, hide); rings.setColorAt(i, new T.Color(0)); }
+    const wetG = keep(new T.PlaneGeometry(1, 1)); wetG.rotateX(-Math.PI / 2);
+    const wet = new T.Mesh(wetG, keep(new T.MeshBasicMaterial({ map: S.tex.soft, color: 0x1d1208, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })));
+    const spot = side.clone().multiplyScalar(foot * .95 + .02 * sc); wet.position.set(spot.x, groundY(spot.x, spot.z) + .012, spot.z); wet.renderOrder = 1; S.scene.add(wet);
+    // thank-you sparkles that climb around the tree afterwards
+    const M = 46, sp = new Float32Array(M * 3), sz = new Float32Array(M), ph = new Float32Array(M), col = new Float32Array(M * 3), seeds = [];
+    for (let i = 0; i < M; i++) { seeds.push([Math.random() * 6.283, Math.random(), .5 + Math.random() * .8]); sz[i] = .5 + Math.random() * .6; ph[i] = Math.random(); col.set(i % 3 ? [.72, 1, .62] : [1, .9, .5], i * 3); sp[i * 3 + 1] = -99; }
+    const sg = keep(new T.BufferGeometry()); sg.setAttribute("position", new T.BufferAttribute(sp, 3)); sg.setAttribute("aSize", new T.BufferAttribute(sz, 1)); sg.setAttribute("aPhase", new T.BufferAttribute(ph, 1)); sg.setAttribute("aColor", new T.BufferAttribute(col, 3));
+    const spark = new T.Points(sg, keep(glowMaterial(S.U, true))); spark.material.uniforms.uScale.value = .28; spark.frustumCulled = false; S.scene.add(spark);
+
+    const D = [], Q = []; for (let i = 0; i < N; i++) D.push({ on: false, p: new V(), v: new V(), s: 1 }); for (let i = 0; i < R; i++) Q.push({ t: 9, x: 0, z: 0, s: 1 });
+    const G = 6.2, m4 = new T.Matrix4(), q = new T.Quaternion(), up = new V(0, 1, 0), dir = new V(), scl = new V(), tip = new V(), white = new T.Color(); let ringAt = 0, due = 0, t = 0;
+    const keepCam = S.cam.goal; S.cam.goal = { ty: .42 * sc, dist: Math.max(1.25, 2.6 * sc + foot * 1.7) * (slim ? 1.45 : 1) }; S.cam.autoDist = true;
+    const POUR = 1.25, STOP = 3.9, END = 6;
     S.waterFx = dt => {
-      t += dt;
-      const tilt = t < .7 ? sstep(0, .7, t) : t < 3.4 ? 1 : 1 - sstep(3.4, 4.1, t);
-      can.rotation.z = -.85 * tilt;
-      can.updateMatrixWorld(true);
-      const tip = rose.getWorldPosition(new V());
-      for (let i = 0; i < n; i++) {
-        if (life[i] < 0 && tilt > .8 && t < 3.3 && Math.random() < .5) { life[i] = 0; p.set([tip.x, tip.y, tip.z], i * 3); vel[i * 2] = new V((Math.random() - .5) * .25, -.2, (Math.random() - .5) * .25).add(side.clone().multiplyScalar(-.45 * sc)); }
-        if (life[i] >= 0) {
-          life[i] += dt; const v = vel[i * 2]; v.y -= 9.8 * dt * .55;
-          p[i * 3] += v.x * dt; p[i * 3 + 1] += v.y * dt; p[i * 3 + 2] += v.z * dt;
-          if (p[i * 3 + 1] < groundY(p[i * 3], p[i * 3 + 2]) + .01) { life[i] = -1; p[i * 3 + 1] = -50; }
+      t += dt; const c = S.cam;
+      if (t < 3.5) c.phi += (1.3 - c.phi) * Math.min(1, dt * 1.6);
+      // the can floats in, tips, pours, straightens and leaves
+      const come = sstep(0, .75, t), go = sstep(4.35, 5.05, t), tilt = sstep(.7, 1.3, t) * (1 - sstep(STOP, 4.5, t));
+      can.position.copy(home).addScaledVector(side, (1 - come) * .7 * sc + go * .7 * sc); can.position.y += ((1 - come) * .45 + go * .5) * sc + Math.sin(t * 2.1) * .012 * sc + tilt * .05 * sc;
+      can.scale.setScalar(sc * Math.max(.001, Math.min(come * 1.15, 1) * (1 - go))); can.rotation.z = -.82 * tilt + Math.sin(t * 5.2) * .02 * tilt; can.visible = go < 1;
+      can.updateMatrixWorld(true); rose.getWorldPosition(tip);
+      if (t > POUR && t < STOP) {
+        due += dt * 170;
+        const fall = Math.sqrt(2 * Math.max(.05, tip.y - g0) / G), travel = Math.max(0, tip.x * side.x + tip.z * side.z - foot * .92);
+        while (due >= 1) {
+          due--; const d = D.find(x => !x.on); if (!d) { due = 0; break; }
+          d.on = true; d.s = .7 + Math.random() * .6; d.p.copy(tip).addScaledVector(across, (Math.random() - .5) * .05 * sc); d.p.y += (Math.random() - .5) * .03 * sc;
+          d.v.copy(side).multiplyScalar(-travel / fall * (.72 + Math.random() * .5)).addScaledVector(across, (Math.random() - .5) * .42 * sc); d.v.y = -.1 - Math.random() * .2;
+          d.p.addScaledVector(d.v, Math.random() * dt);
         }
       }
-      g.attributes.position.needsUpdate = true;
-      if (t > 1.2 && t < 1.3) S.gust = .6;
-      if (t > 4.3) {
-        S.scene.remove(can); S.scene.remove(drops); can.traverse(o => { if (o.geometry) o.geometry.dispose(); }); paint.dispose(); g.dispose(); drops.material.dispose();
-        S.waterFx = null; S.watering = false; S.cam.goal = keepCam;
-        try { localStorage.setItem(WKEY, dayKey()); } catch (e) {}
+      D.forEach((d, i) => {
+        if (!d.on) { drops.setMatrixAt(i, hide); return; }
+        d.v.y -= G * dt; d.p.addScaledVector(d.v, dt);
+        const gy = groundY(d.p.x, d.p.z);
+        if (d.p.y < gy + .01) { d.on = false; drops.setMatrixAt(i, hide); if (Math.random() < .28) { const r = Q[ringAt++ % R]; r.t = 0; r.x = d.p.x; r.z = d.p.z; r.s = .7 + Math.random() * .7; } return; }
+        const sp0 = d.v.length(); dir.copy(d.v).divideScalar(sp0); const w = .0082 * sc * d.s;
+        drops.setMatrixAt(i, m4.compose(d.p, q.setFromUnitVectors(up, dir), scl.set(w, w * (1.6 + sp0 * 1.5), w)));
+      });
+      Q.forEach((r, i) => {
+        r.t += dt; const k = r.t / .5; if (k >= 1) { rings.setMatrixAt(i, hide); return; }
+        const w = (.012 + .062 * Math.sqrt(k)) * sc * r.s; rings.setMatrixAt(i, m4.compose(dir.set(r.x, groundY(r.x, r.z) + .022, r.z), q.identity(), scl.set(w, 1, w))); rings.setColorAt(i, white.setScalar((1 - k) * .8));
+      });
+      drops.instanceMatrix.needsUpdate = rings.instanceMatrix.needsUpdate = rings.instanceColor.needsUpdate = true;
+      const damp = sstep(POUR + .3, STOP, t); wet.material.opacity = .62 * damp * (1 - sstep(5, END, t)); wet.scale.setScalar((.35 + .95 * damp) * sc + foot * .5);
+      if (t > 3.4) {
+        const k = t - 3.4; spark.material.uniforms.uScale.value = .28 * sstep(0, .5, k) * (1 - sstep(1.7, 2.6, k));
+        for (let i = 0; i < M; i++) { const e = seeds[i], y = (e[1] * .35 + k * .34 * e[2]) * H0, rad = foot * .7 + (.1 + .3 * e[1]) * Math.min(1.6, H0) * (.5 + y / H0); sp[i * 3] = Math.cos(e[0] + k * 1.5) * rad; sp[i * 3 + 1] = g0 + y; sp[i * 3 + 2] = Math.sin(e[0] + k * 1.5) * rad; }
+        sg.attributes.position.needsUpdate = true;
+        const b = Math.sin(Math.min(1, k / 1.3) * Math.PI); S.tree.scale.set(1 + b * .012, 1 + b * .022, 1 + b * .012);      // the tree stretches a little
+      }
+      if (!S.wetDone && t > 3.5) { S.wetDone = true; S.gust = .5; S.cam.goal = keepCam; S.cam.autoDist = true; try { localStorage.setItem(WKEY, dayKey()); } catch (e) {} }
+      if (t > END) {
+        [can, drops, rings, wet, spark].forEach(o => S.scene.remove(o)); drops.dispose(); rings.dispose(); junk.forEach(o => o.dispose());
+        S.tree.scale.set(1, 1, 1); S.waterFx = null; S.watering = false; S.wetDone = false;
         window.dispatchEvent(new Event("lumen-tree-watered"));
         waterBtn(); say("Your tree loved that. See you tomorrow.");
       }
@@ -1166,7 +1279,7 @@
     cancelAnimationFrame(S.raf);
     if (document.hidden) return;
     S.raf = requestAnimationFrame(loop);
-    const now = performance.now(), dt = Math.min(.05, (now - S.last) / 1000); S.last = now;
+    const now = performance.now(), dt = Math.min(.05, (now - S.last) / 1000); pace(now - S.last); S.last = now;
     tick(dt);
   }
   function tick(dt) {
@@ -1184,12 +1297,13 @@
     if (S.idle > .15) { S.vel.th *= .92; S.vel.ph *= .9; c.theta += S.vel.th * .5; c.phi = clamp(c.phi + S.vel.ph * .5, .35, 1.52); }
     if (S.idle > 4) c.theta += dt * .06;
     if (S.idle < .2) c.autoDist = false;
-    if (S.waterFx) S.waterFx(dt);
+    
     const sp = Math.sin(c.phi);
     S.camera.position.set(Math.cos(c.theta) * sp * c.dist, c.ty + Math.cos(c.phi) * c.dist, Math.sin(c.theta) * sp * c.dist);
     if (S.camera.position.y < .06) S.camera.position.y = .06;
     S.camera.lookAt(0, c.ty, 0);
     }
+    if (S.waterFx) S.waterFx(dt);
     // gentle trunk sway
     S.tree.rotation.z = Math.sin(S.t * .9) * .004 * U.wind.value; S.tree.rotation.x = Math.sin(S.t * .7 + 1) * .003 * U.wind.value;
     if (S.seedGlow && S.seedGlow.parent) { const k = .5 + .5 * Math.sin(S.t * 2.2); S.seedGlow.material.opacity = .25 + k * .45; S.seedGlow.scale.setScalar(.22 + k * .12); }
@@ -1217,7 +1331,16 @@
       });
       im.instanceMatrix.needsUpdate = true;
     }
+    if (!S.video) { S.shT = (S.shT || 0) - dt; if (S.shT <= 0) { S.renderer.shadowMap.needsUpdate = true; S.shT = [.09, .16, .5][S.level]; } }
     S.renderer.render(S.scene, S.camera);
+  }
+  /* Slow device: draw fewer pixels until it runs smoothly again. Measured, not guessed from the device. */
+  function pace(gap) {
+    if (S.video || gap > 250 || S.t < 2.5) return;            // a pause or the first moments say nothing about speed
+    S.gapN = (S.gapN || 0) + 1; S.gapS = (S.gapS || 0) + gap;
+    if (S.gapN < 40) return;
+    const avg = S.gapS / S.gapN; S.gapN = S.gapS = 0;
+    if (avg > 18.5 && S.level < 2) { S.level++; S.renderer.setPixelRatio(S.maxPR * [1, .86, .72][S.level]); resize(); }
   }
 
   /* ---------- offline renderer for promo videos: every frame is stepped and drawn on demand ---------- */

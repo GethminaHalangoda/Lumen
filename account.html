@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){var l=location;if(!/(^|\.)lumenhq\.online$/.test(l.hostname))return;var p=l.pathname.replace(/\.html$/,"").replace(/^\/(index)?$/,"/home");if(p!==l.pathname)history.replaceState(history.state,"",p+l.search+l.hash)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumen account</title>
 <meta name="theme-color" content="#050506">
@@ -32,7 +33,7 @@ html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{displa
 </head>
 <body>
 <main>
-  <a class="back" href="index.html">← Lumen</a>
+  <a class="back" href="home">← Lumen</a>
   <h1>Your account</h1>
   <p class="sub" id="who">Checking your sign-in…</p>
   <section class="card" id="card" hidden>
@@ -41,15 +42,15 @@ html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{displa
     <p class="detail" id="detail"></p>
     <div class="btns">
       <button class="btn w" id="manage" type="button">Manage billing</button>
-      <a class="btn g" href="pricing.html">See plans</a>
+      <a class="btn g" href="pricing">See plans</a>
     </div>
     <p id="msg" role="status"></p>
   </section>
   <section class="card" id="signin" hidden>
     <p class="detail">Sign in to Lumen to see your plan and manage billing.</p>
-    <div class="btns"><a class="btn w" href="app.html">Sign in</a></div>
+    <div class="btns"><a class="btn w" href="app">Sign in</a></div>
   </section>
-  <p class="links"><a href="contact.html">Contact</a> · <a href="refund.html">Refunds</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+  <p class="links"><a href="contact">Contact</a> · <a href="refund">Refunds</a> · <a href="terms">Terms</a> · <a href="privacy">Privacy</a></p>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

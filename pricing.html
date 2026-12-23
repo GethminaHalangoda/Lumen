@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>(function(){var l=location;if(!/(^|\.)lumenhq\.online$/.test(l.hostname))return;var p=l.pathname.replace(/\.html$/,"").replace(/^\/(index)?$/,"/home");if(p!==l.pathname)history.replaceState(history.state,"",p+l.search+l.hash)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumen pricing</title>
 <meta name="description" content="Lumen plans: Free, Starter, Pro and Advanced, plus a one-time 2-Year Pass.">
@@ -77,7 +78,7 @@ html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{displa
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="lt" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#101216"/><g transform="translate(256 256) scale(1.6) translate(-125 -120)"><path fill="#eceaf7" d="M60 60A20 20 0 0 1 100 60V160H170A20 20 0 0 1 170 200H60Z"/><path fill="#f0bf9f" d="M114 148A38 38 0 0 1 190 148Z"/></g></symbol></defs></svg>
 <div class="amb" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main"><a class="brand" href="index.html" aria-label="Lumen home"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</a><a class="lnk on" href="pricing.html" aria-current="page">Pricing</a><a class="lnk" href="download.html">Get the app</a><a class="lnk" href="contact.html">Contact</a><a class="cta" href="app.html">Open Lumen</a></nav>
+<nav class="nav" aria-label="Main"><a class="brand" href="home" aria-label="Lumen home"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</a><a class="lnk on" href="pricing" aria-current="page">Pricing</a><a class="lnk" href="download">Get the app</a><a class="lnk" href="contact">Contact</a><a class="cta" href="app">Open Lumen</a></nav>
 <main class="wrap">
   <header>
     <span class="kick">Pricing</span>
@@ -92,17 +93,17 @@ html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{displa
   <section id="tiers" aria-live="polite"></section>
   <section id="pass" aria-live="polite"></section>
   <p id="price-note">Loading prices…</p>
-  <p class="fine">Subscriptions renew automatically until cancelled; cancel any time from your <a href="account.html">account</a>. Payments are processed by Paddle.com, our Merchant of Record. By subscribing you agree to our <a href="terms.html">Terms</a>, and you can get a refund within 14 days under our <a href="refund.html">Refund Policy</a>.</p>
+  <p class="fine">Subscriptions renew automatically until cancelled; cancel any time from your <a href="account">account</a>. Payments are processed by Paddle.com, our Merchant of Record. By subscribing you agree to our <a href="terms">Terms</a>, and you can get a refund within 14 days under our <a href="refund">Refund Policy</a>.</p>
 </main>
-<footer class="sitefoot"><div class="wrap"><span>&copy; 2026 Lumen</span><nav aria-label="Legal"><a href="contact.html">Contact</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="refund.html">Refunds</a></nav></div></footer>
+<footer class="sitefoot"><div class="wrap"><span>&copy; 2026 Lumen</span><nav aria-label="Legal"><a href="contact">Contact</a><a href="terms">Terms</a><a href="privacy">Privacy</a><a href="refund">Refunds</a></nav></div></footer>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js?v=2.7.0"></script>
 <script src="paddle-config.js"></script>
-<script src="pricing-tiers.js"></script>
-<script src="pricing.js"></script>
+<script src="pricing-tiers.js?v=5.2.1"></script>
+<script src="pricing.js?v=5.2.1"></script>
 <script src="lumen-scroll.js?v=4.2.4" defer></script>
 </body>
 </html>

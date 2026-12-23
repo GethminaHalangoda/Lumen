@@ -175,7 +175,7 @@
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("button.sub");
     if (!btn || btn.disabled) return;
-    const success = new URL("welcome.html", location.href);
+    const success = new URL("welcome", location.href);
     if (btn.dataset.kind === "pass") success.searchParams.set("plan", "pass");
     const opts = {
       items: [{ priceId: btn.dataset.price, quantity: 1 }],

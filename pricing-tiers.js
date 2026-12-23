@@ -20,7 +20,7 @@ window.LUMEN_FREE = {
     "Rankings and leaderboards",
     "Daily quizzes",
   ],
-  cta: { label: "Start free", href: "app.html" },
+  cta: { label: "Start free", href: "app" },
 };
 
 /** @type {Array<{name:'Starter'|'Pro'|'Advanced', description:string, features:string[], priceId:{month:string, year:string}, featured?:boolean}>} */

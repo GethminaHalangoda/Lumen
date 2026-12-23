@@ -294,7 +294,7 @@
      TABS
      ============================================================ */
   const tabs = $$(".tab");
-  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", pastpapers: "Papers", subjects: "Subjects", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
+  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", pastpapers: "Papers", subjects: "Subjects", admin: "Admin", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
   const navIndicator = $("#navIndicator");
   const segIndicator = $("#segIndicator");
   let currentTab = "timer";
@@ -339,6 +339,7 @@
     else if (e.key === "End") n = tabs.length - 1;
     if (n === null) return;
     e.preventDefault();
+    while (tabs[n].hidden) n = (n + (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "End" ? tabs.length - 1 : 1)) % tabs.length;   // the Admin tab is hidden for everyone else
     tabs[n].focus();
     showTab(tabs[n].dataset.tab);
   });
@@ -1938,12 +1939,12 @@
      The subject chips live in a bottom sheet opened from the Focus screen.
      ============================================================ */
   const mq = matchMedia("(max-width: 760px)");
-  const MORE = ["practicals", "pastpapers", "subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging"];
+  const MORE = ["practicals", "pastpapers", "subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging", "admin"];
   const NEWT = [];
   const mTitles = {
     timer: ["", "Lumen"], tasks: ["", "Tasks"], quiz: ["", "Quiz"], progress: ["", "Progress"], more: ["", "More"], ranking: ["", "Rankings"],
     subjects: ["", "Subjects"], papers: ["", "Paper progress"], homework: ["", "Homework"], countdown: ["", "Countdown"], pulse: ["", "Pulse"],
-    preferences: ["", "Settings"], practicals: ["", "Practicals"], pastpapers: ["", "Papers"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"]
+    preferences: ["", "Settings"], practicals: ["", "Practicals"], pastpapers: ["", "Papers"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"], admin: ["", "Admin"]
   };
   const placed = [];
   function putIn(node, slot) {
@@ -2169,6 +2170,7 @@
   H.getDays = () => daysOf(me); H.signedIn = () => !!user; H.getGoal = () => (me && me.dailyGoal) || 4;
   const authSettled = new Promise(r => { if (!auth) return r(); const off = auth.onAuthStateChanged(() => { off(); setTimeout(r, 0); }); setTimeout(r, 8000); });   // after the main handler has set "user"
   H.beforeStart = go => {
+    if (user && me && me.banned === true && !isOwner(user)) return;
     if (user) return go();
     if (!authKnown && lastUser) { authSettled.then(() => { if (user) go(); else { H.toast("Sign in to start studying"); login().then(ok => { if (ok) go(); }); } }); return; }
     H.toast("Sign in to start studying"); login().then(ok => { if (ok) go(); });
@@ -2244,7 +2246,7 @@
     try { if (u) localStorage.setItem("lumen-user", JSON.stringify({ name: u.displayName || "", photoURL: u.photoURL || "" })); else localStorage.removeItem("lumen-user"); } catch (e) { /* ignore */ }
     if (u) hideWelcome();
     else if (!flag.get()) { flag.set(); wel.hidden = false; $("#wSignIn").focus(); }   // new visitor, signed out
-    spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; stopSparks(); stopPulse(); adm.list = null; kicked = false; sd.users = null; stopInbox();
+    spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; stopSparks(); stopPulse(); adminClose(); seenAt = 0; kicked = false; sd.users = null; stopInbox();
     ref = u ? db.collection("users").doc(u.uid) : null;
     if (u) {
       hadUser = true;
@@ -2252,7 +2254,7 @@
       // Listen first: with offline persistence the saved profile arrives from the phone's cache at once,
       // instead of waiting for a server round trip. The server check below runs alongside.
       const myRef = ref;
-      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; render(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
+      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; render(); markHere(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
       try {
         // Ask the SERVER, never the phone's cache: offline (or with a stale cache) the cache can answer
         // "no profile" for an account that has one, and creating a new profile then would wipe it.
@@ -2354,7 +2356,7 @@
       if (memo.rf !== rr) { memo.rf = rr; if (me.reflections !== undefined) H.applyReflections(me.reflections); else H.onReflections(H.getReflections()); }
     }
     renderStreak();
-    const D0 = daysOf(me), t0 = dstr(); H.setTarget((D0[t0] && D0[t0].total) || 0, ((me && me.dailyGoal) || 4) * 3600, !!user);
+    paintToday(); banSync();
     $("#rkJoin").hidden = $("#rkJoinBtn").hidden = !!user; adminSync();
     document.documentElement.dataset.ver = isVer(me) ? "1" : "0";
     if (!$("#panel-schedule").hidden) H.renderSchedule();
@@ -2366,6 +2368,50 @@
     if (user) startQuizFeed(); else if (QZ.unsub || QZ.list) stopQuizFeed();
     renderQuiz();
   }
+
+  /* ---------- Focused today: the saved sessions plus the session on the clock ----------
+     Shown on the timer page (website card and phone card). The session that is running or paused is not saved
+     yet, so it is added on top; the total moves every minute instead of only after "Save session". */
+  let todayKey = "";
+  function todaySec() {
+    const D = daysOf(me), t = H.timer, saved = (D[dstr()] && D[dstr()].total) || 0;
+    return saved + ((t.running || t.paused) && t.isFocus() ? Math.max(0, t.elapsed()) : 0);
+  }
+  function paintToday() {
+    const sec = todaySec(), goalSec = ((me && me.dailyGoal) || 4) * 3600, k = [Math.floor(sec / 60), goalSec, !!user].join();
+    if (k === todayKey) return;                              // the shown numbers have not changed
+    todayKey = k; H.setTarget(sec, goalSec, !!user);
+    const pc = Math.min(100, Math.floor(sec / goalSec * 100)), f = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + "h " + m % 60 + "m" : m + "m"; };
+    $("#tsToday").textContent = f(sec); $("#tsGoal").textContent = f(sec) + " of " + fmt(goalSec); $("#tsPct").textContent = pc + "%"; $("#tsBar").style.width = pc + "%";
+  }
+  setInterval(() => { if (!document.hidden) paintToday(); }, 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) paintToday(); });
+
+  /* ---------- Suspended accounts: the owner can ban an account from the Admin tab ---------- */
+  function banSync() {
+    const on = !!(user && me && me.banned === true && !isOwner(user));
+    let box = $("#banBox");
+    if (!on) { if (box) box.remove(); return; }
+    if (H.timer.running) H.timer.pause();
+    if (!box) {
+      box = document.createElement("div"); box.id = "banBox"; box.className = "ban-box"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-label", "Account suspended");
+      box.innerHTML = '<div class="card"><span class="ban-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/></svg></span><h2>Your account is suspended</h2><p id="banWhy"></p><p class="note">Think this is a mistake? Email support@lumenhq.online.</p><button type="button" class="btn" id="banOut">Log out</button></div>';
+      document.body.appendChild(box);
+      $("#banOut").addEventListener("click", () => { if (auth) auth.signOut(); });
+    }
+    $("#banWhy").textContent = me.banReason ? "Reason: " + me.banReason : "You can't use Lumen with this account right now.";
+  }
+
+  /* ---------- Last seen: lets the Admin tab count who is around today (written at most every 10 minutes) ---------- */
+  let seenAt = 0;
+  function markHere() {
+    if (!ref || !me || me.banned || document.hidden || Date.now() - seenAt < 600000) return;
+    seenAt = Date.now();
+    if (Date.now() - (me.lastSeen || 0) < 600000) return;
+    ref.update({ lastSeen: seenAt, lastOn: window.MorrowNative ? "app" : "web" }).catch(() => {});
+  }
+  setInterval(markHere, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) markHere(); });
 
   /* ---------- Streak: computed from the saved days (1 minute counts) ----------
      Like chess.com, missing a day does not reset the streak straight away: it is
@@ -2767,10 +2813,11 @@
     $("#rkNote").textContent = rk.cat === "alltime" ? "All-time ranking by points." : "Daily ranking. It starts fresh every day.";
     const today = u => daysOf(u)[t] || null;
     const val = u => { if (rk.cat === "alltime") return u.totalPoints || 0; const x = today(u); return !x ? 0 : rk.cat === "all" ? x.total || 0 : byKey(x.by || {}, rk.cat.slice(2)); };
-    const rows = rk.list.map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
+    const bio = u => typeof u.bio === "string" ? u.bio.replace(/\s+/g, " ").trim().slice(0, 120) : "";
+    const rows = rk.list.filter(u => u.banned !== true).map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
     const max = rows.length ? Math.max(rows[0].v, 1) : 1;
     empty.hidden = rows.length > 0; empty.textContent = "Nobody here yet. Save a session to take the first spot.";
-    list.innerHTML = rows.map((u, i) => '<li class="row spot' + (u.id === user.uid ? " me" : "") + '" data-fx="spot"><span class="pos">' + (i + 1) + '</span><span class="avatar">' + av(u) + '</span><span class="name"><span>' + esc(u.name) + "</span>" + badge(u) + (live(u) ? '<span class="live">Studying</span>' : "") + '</span><span class="meter"><i style="--w:' + Math.round(u.v / max * 100) + '%"></i></span><span class="mins">' + (rk.cat === "alltime" ? u.v.toFixed(1) + " pts" : fmt(u.v)) + "</span></li>").join("");
+    list.innerHTML = rows.map((u, i) => '<li class="row spot' + (u.id === user.uid ? " me" : "") + '" data-fx="spot"><span class="pos">' + (i + 1) + '</span><span class="avatar">' + av(u) + '</span><span class="name two"><span class="nl"><span>' + esc(u.name) + "</span>" + badge(u) + (live(u) ? '<span class="live">Studying</span>' : "") + "</span>" + (bio(u) ? '<span class="bio" title="' + esc(bio(u)) + '">' + esc(bio(u)) + "</span>" : "") + '</span><span class="meter"><i style="--w:' + Math.round(u.v / max * 100) + '%"></i></span><span class="mins">' + (rk.cat === "alltime" ? u.v.toFixed(1) + " pts" : fmt(u.v)) + "</span></li>").join("");
   }
 
   /* ---------- Profile (Preferences tab) ---------- */
@@ -2993,41 +3040,34 @@
 
   /* ---------- Admin: give or remove the verified badge ---------- */
   const isAdmin = () => !!user && user.email === ADMIN;
-  const adm = { list: null, busy: false, q: "" };
-  function adminSync() { const c = $("#adminCard"); if (c) c.hidden = !isAdmin(); }
-  async function adminLoad(force) {
-    if (!isAdmin() || adm.busy || (adm.list && !force)) return;
-    adm.busy = true;
-    try { adm.list = (await db.collection("users").limit(300).get()).docs.map(d => Object.assign({}, d.data(), { id: d.id })); }
-    catch (e) { H.toast(errMsg("Could not load users", e)); }
-    adm.busy = false; renderAdmin();
+  let admLoading = null;
+  function adminSync() {   // the Admin tab, its row under More and its card in Settings exist only for the owner
+    const on = isAdmin();
+    ["#adminCard", "#tab-admin", "#moreAdmin"].forEach(s => { const c = $(s); if (c && c.hidden === on) c.hidden = !on; });
+    if (!on && !$("#panel-admin").hidden) H.showTab("timer");
   }
-  function renderAdmin() {
-    const ul = $("#admList"); if (!ul) return;
-    if (!adm.list) { ul.innerHTML = '<li class="empty">Loading users...</li>'; return; }
-    const q = adm.q.trim().toLowerCase();
-    const rows = adm.list.filter(u => !q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))
-      .sort((x, y) => (isVer(y) - isVer(x)) || (x.name || "").localeCompare(y.name || "")).slice(0, 60);
-    ul.innerHTML = rows.length ? rows.map(u => '<li class="adm-row"><span class="avatar">' + av(u) + '</span><div class="adm-who"><b>' + esc(u.name || "Unnamed") + badge(u) + "</b><small>" + esc(u.email || "") + "</small></div>" +
-      (isOwner(u) ? '<span class="pc-you">Owner</span>' : '<button type="button" class="btn ghost small" data-uid="' + esc(u.id) + '">' + (u.verified ? "Remove badge" : "Verify") + "</button>") + "</li>").join("") : '<li class="empty">No users match.</li>';
+  // The page itself lives in admin.js, which is only downloaded for the owner. The database rules decide what works, not this check.
+  function adminOpen() {
+    if (!isAdmin()) { H.showTab("timer"); return; }
+    if (!admLoading) admLoading = new Promise((res, rej) => {
+      const v = (() => { try { return new URL(document.querySelector('script[src*="app.js"]').src).searchParams.get("v") || ""; } catch (e) { return ""; } })();
+      const sc = document.createElement("script"); sc.src = "admin.js" + (v ? "?v=" + v : ""); sc.async = true;
+      sc.onload = res; sc.onerror = () => { admLoading = null; rej(); }; document.head.appendChild(sc);
+    });
+    admLoading.then(() => {
+      if (isAdmin() && !$("#panel-admin").hidden) LumenAdmin.show({ H, $, $$, db, user, box: $("#panel-admin"), esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, FV: firebase.firestore.FieldValue });
+    }, () => H.toast("Could not load the Admin page. Check your connection."));
   }
-  $("#admSearch").addEventListener("input", e => { adm.q = e.target.value; renderAdmin(); });
-  $("#admRefresh").addEventListener("click", () => adminLoad(true));
-  $("#admList").addEventListener("click", async e => {
-    const b = e.target.closest("[data-uid]"); if (!b || !isAdmin()) return;
-    const u = adm.list && adm.list.find(x => x.id === b.dataset.uid); if (!u) return;
-    const next = !u.verified; b.disabled = true;
-    try { await db.collection("users").doc(u.id).update({ verified: next }); u.verified = next; H.toast((u.name || "User") + (next ? " is now verified" : " is no longer verified")); }
-    catch (err) { H.toast(errMsg("Could not change the badge", err)); }
-    renderAdmin();
-  });
+  function adminClose() { if (window.LumenAdmin) LumenAdmin.hide(); }
+  $("#admOpen").addEventListener("click", () => H.showTab("admin"));
   $("#rkJoinBtn").addEventListener("click", () => login());
 
   H.onTab = name => {
     if (name === "pulse") startPulse(); else stopPulse();
     if (name === "progress") { H.place($("#rngInd"), $('#rngSeg [aria-pressed="true"]'), false); drawProg(true); }
     else if (name === "ranking") startRank();
-    else if (name === "preferences") { if (!dirty) fillProfile(); adminSync(); adminLoad(false); }
+    else if (name === "preferences") { if (!dirty) fillProfile(); adminSync(); }
+    if (name === "admin") adminOpen(); else adminClose();
     if (name === "quiz") { if (user) startQuizFeed(); setTimeout(renderQuiz, 0); } else if (!$("#qzForm").hidden && !$("#qzQ").value.trim()) qzCloseForm();
   };
   render();

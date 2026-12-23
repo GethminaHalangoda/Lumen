@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.9",
-    "versionCode":  40209,
-    "file":  "apk/Lumen-4.2.9.apk",
-    "size":  2890894,
-    "sha256":  "34cd40c676269010748513f13d99c872686a691271d72931eeb4236c1538505a",
+    "versionName":  "5.2.1",
+    "versionCode":  50201,
+    "file":  "apk/Lumen-5.2.1.apk",
+    "size":  2910360,
+    "sha256":  "25c164d983cbafdab2ba415e912fcfd68282ccb2a96863a87d7e916b2040f1f5",
     "date":  "2026-12-23",
-    "notes":  "A new look on every page, a full screen timer, and smoother scrolling in Practicals."
+    "notes":  "Live timer in the notification, a new streak tree that runs smoothly, bios in the rankings, and messages that open the right page."
 }
