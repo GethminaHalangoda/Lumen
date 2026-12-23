@@ -21,7 +21,7 @@
 .px-card:active { transform: scale(.985); }
 .px-art { position: relative; height: 138px; display: grid; place-items: center; background: var(--px-c1, #dbe7ff); overflow: hidden; }
 .px-art svg { width: 100%; height: 100%; display: block; }
-.px-card .px-sub { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.82); color: #1a2030; font: 800 .7rem/1.2 var(--px-si); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.px-card .px-sub { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.9); color: #1a2030; font: 800 .7rem/1.2 var(--px-si); }
 .px-card .px-3d { position: absolute; right: 12px; top: 12px; padding: 4px 8px; border-radius: 8px; background: rgba(12,14,20,.72); color: #fff; font: 800 .66rem/1.2 system-ui, sans-serif; letter-spacing: .06em; }
 .px-cbody { padding: 14px 16px 16px; display: grid; gap: 6px; }
 .px-no { font: 700 .72rem/1.2 var(--px-si); color: var(--muted); }

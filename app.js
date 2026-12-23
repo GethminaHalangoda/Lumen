@@ -459,7 +459,12 @@
     root.setProperty("--on-accent", onColor(c));
     root.setProperty("--accent-soft", `rgba(${c.join(",")},${isDark() ? 0.18 : 0.11})`);
     root.setProperty("--accent-mid", `rgba(${c.join(",")},.3)`);
+    const pale = k => `rgb(${mix(c, [255, 255, 255], k).map(Math.round).join(",")})`;   // light mode: the page and its cards are pale versions of the subject's colour
+    root.setProperty("--page", pale(0.58)); root.setProperty("--page-card", pale(0.86));
   }
+  /* big figures: the digits use the timer's number font, the units ("h", "m", "pts") stay small */
+  H.num = t => String(t).replace(/[^0-9.%+:\-–]+/g, u => u.trim() ? "<small>" + u.trim() + "</small>" : "");
+  if (typeof Chart !== "undefined") { Chart.defaults.font.family = '"Bricolage Grotesque", "Noto Sans Sinhala", system-ui, sans-serif'; }
 
   function updateSelected() {
     $$(".chip[data-id]", subjectBox).forEach(chip => {
@@ -606,28 +611,7 @@
      TIMER and POMODORO
      Uses real timestamps, so it never drifts, even in a background tab.
      ============================================================ */
-  const NS = "http://www.w3.org/2000/svg";
   const ringWrap = $("#ringWrap");
-  const ring = $("#ring");
-  const head = $("#head");
-  const C = 2 * Math.PI * 100;
-  ring.style.strokeDasharray = C.toFixed(2);
-
-  // 60 ticks around the dial; they go out as time runs down
-  const ticks = Array.from({ length: 60 }, (_, i) => {
-    const a = (i * Math.PI) / 30;
-    const r1 = 109, r2 = i % 5 === 0 ? 119 : 115;
-    const l = document.createElementNS(NS, "line");
-    l.setAttribute("class", "tick");
-    l.setAttribute("x1", (120 + r1 * Math.sin(a)).toFixed(2));
-    l.setAttribute("y1", (120 - r1 * Math.cos(a)).toFixed(2));
-    l.setAttribute("x2", (120 + r2 * Math.sin(a)).toFixed(2));
-    l.setAttribute("y2", (120 - r2 * Math.cos(a)).toFixed(2));
-    $("#ticks").appendChild(l);
-    return l;
-  });
-
-  const digits = $$("#time .d");
   const statusEl = $("#status");
   const startBtn = $("#startBtn");
   const startLabel = $(".label", startBtn);
@@ -640,61 +624,42 @@
 
   const savedTimer = store.get("focus-timer", null);   // read before anything can overwrite it
   const timeEl = $("#time");
-  /* Liquid digits: a digit that changes melts into the next one. Each digit has its own small SVG filter
-     (blur + alpha threshold) whose strength rises and falls smoothly, so digits start and end crisp. */
+  /* Rolling digits: the old digit slides out while the new one slides in behind it, so the two never overlap.
+     Only transform and opacity move. Counting up rolls upwards, a Pomodoro rolls downwards; when several
+     digits change they follow each other from right to left (wait = place from the right). */
   const morphOK = () => !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches && !!Element.prototype.animate;
-  let gooDefs = null;
-  function gooFilter(box) {
-    if (box._goo) return box._goo;
-    const NS = "http://www.w3.org/2000/svg";
-    if (!gooDefs) { const svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true"); svg.style.position = "absolute"; gooDefs = document.createElementNS(NS, "defs"); svg.appendChild(gooDefs); document.body.appendChild(svg); }
-    const f = document.createElementNS(NS, "filter"); f.id = "goo" + Math.random().toString(36).slice(2, 8);
-    f.setAttribute("x", "-30%"); f.setAttribute("y", "-30%"); f.setAttribute("width", "160%"); f.setAttribute("height", "160%"); f.setAttribute("color-interpolation-filters", "sRGB");
-    const blur = document.createElementNS(NS, "feGaussianBlur"), cm = document.createElementNS(NS, "feColorMatrix"); cm.setAttribute("type", "matrix");
-    f.append(blur, cm); gooDefs.appendChild(f);
-    return (box._goo = { id: f.id, blur, cm });
-  }
-  function morphDigit(box, ch, dir) {
+  const ROLL = "cubic-bezier(.3,.9,.25,1)";
+  function rollDigit(box, ch, dir, wait) {
     [...box.querySelectorAll("i.old")].forEach(o => o.remove());          // a change still running: settle it first
-    cancelAnimationFrame(box._raf);
     const cur = box.firstElementChild;
     if (!cur) { box.innerHTML = "<i>" + ch + "</i>"; return; }
-    cur.getAnimations().forEach(a => a.finish());
-    if (!morphOK()) { cur.textContent = ch; box.style.filter = ""; return; }
+    cur.getAnimations().forEach(a => a.cancel());
+    if (!morphOK()) { cur.textContent = ch; return; }
     const old = cur.cloneNode(true); old.className = "old"; box.appendChild(old);
     cur.textContent = ch;
-    const D = 850, sm = "cubic-bezier(.45,0,.55,1)", g = gooFilter(box), px = parseFloat(getComputedStyle(box).fontSize) / 57.6;
-    const set = k => {
-      g.blur.setAttribute("stdDeviation", (3.6 * px * k).toFixed(3));
-      g.cm.setAttribute("values", "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 " + (1 + 13 * k).toFixed(3) + " " + (-5.6 * k).toFixed(3));
-    };
-    set(0); box.style.filter = "url(#" + g.id + ")";
-    // the new digit flows in first, then the old one drains away: there is always a full shape, never a gap
-    cur.animate([{ opacity: 0, transform: `translateY(${dir * 3}%)` }, { opacity: 0, offset: .1, easing: sm }, { opacity: 1, transform: "none", offset: .55 }, { opacity: 1, transform: "none" }], { duration: D });
-    old.animate([{ opacity: 1, transform: "none" }, { opacity: 1, offset: .45, easing: sm }, { opacity: 0, transform: `translateY(${-dir * 3}%)`, offset: .9 }, { opacity: 0, transform: `translateY(${-dir * 3}%)` }], { duration: D, fill: "forwards" });
-    const t0 = performance.now();
-    const step = now => {
-      const t = Math.min(1, (now - t0) / D);
-      set(Math.pow(Math.max(0, Math.sin(Math.PI * t)), .8));
-      if (t < 1) box._raf = requestAnimationFrame(step);
-      else { set(0); box.style.filter = ""; old.remove(); }
-    };
-    box._raf = requestAnimationFrame(step);
+    const o = { duration: 520, delay: wait * 35, easing: ROLL };
+    cur.animate([{ transform: `translateY(${dir * 100}%)`, opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1, offset: .6 }, { transform: "translateY(0)", opacity: 1 }], { ...o, fill: "backwards" });
+    old.animate([{ transform: "translateY(0)", opacity: 1 }, { opacity: 1, offset: .25 }, { opacity: 0, offset: .7 }, { transform: `translateY(${-dir * 100}%)`, opacity: 0 }], { ...o, fill: "both" }).onfinish = () => old.remove();
   }
   function setTime(str) {
     if (timeEl.children.length !== str.length) {
+      const grew = timeEl.childElementCount > 0;
       timeEl.textContent = "";
       for (const ch of str) { const s = document.createElement("span"); s.className = ch === ":" ? "colon" : "d"; timeEl.appendChild(s); }
+      // 59:59 to 1:00:00 changes the size of the numbers: ease it in instead of jumping
+      if (grew && morphOK()) timeEl.animate([{ opacity: .35, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: ROLL });
     }
     timeEl.classList.toggle("long", str.length > 5);
     let dir = 1;                                                            // stopwatch counts up, Pomodoro down
     try { if (timer.mode !== "stopwatch") dir = -1; } catch (e) { /* timer not set up yet */ }
+    const places = str.replace(/:/g, "").length;
+    let n = 0;
     Array.from(str).forEach((ch, i) => {
       const box = timeEl.children[i];
       if (box.className === "colon") { if (box.textContent !== ch) box.textContent = ch; return; }
-      const cur = box.firstElementChild;
-      if ((cur ? cur.textContent : box.textContent) === ch && cur) return;
-      morphDigit(box, ch, dir);
+      const cur = box.firstElementChild, wait = Math.min(4, places - ++n);
+      if (cur && cur.textContent === ch) return;
+      rollDigit(box, ch, dir, wait);
     });
   }
 
@@ -702,7 +667,7 @@
     mode: "stopwatch", phase: "focus", cycle: 0,
     totalMs: 0, remainingMs: 0, endAt: 0, accMs: 0, t0: 0, plan: null,
     running: false, paused: false, finished: false,
-    handle: 0, raf: 0, lastStr: "", lastLit: -1,
+    handle: 0, raf: 0, lastStr: "",
 
     elapsed() { if (this.mode === "stopwatch") return Math.floor((this.running ? Date.now() - this.t0 : this.accMs) / 1000); const ms = this.running ? Math.max(0, this.endAt - Date.now()) : this.remainingMs; return Math.round((this.totalMs - ms) / 1000); },
     isFocus() { return this.mode === "stopwatch" || this.phase === "focus"; },
@@ -737,7 +702,7 @@
 
     halt() {
       clearInterval(this.handle);
-      cancelAnimationFrame(this.raf);
+      clearTimeout(this.raf);
       this.handle = 0;
       this.raf = 0;
       if (this.running) { if (this.mode === "stopwatch") this.accMs = Date.now() - this.t0; else this.remainingMs = Math.max(0, this.endAt - Date.now()); }
@@ -782,8 +747,11 @@
     },
 
     loop() {
+      // wake once per second, just after the shown second changes, so the phone can rest in between
       this.paint();
-      if (this.running) this.raf = requestAnimationFrame(() => this.loop());
+      if (!this.running) return;
+      const ms = this.mode === "stopwatch" ? 1000 - (Date.now() - this.t0) % 1000 : Math.max(0, this.endAt - Date.now()) % 1000;
+      this.raf = setTimeout(() => this.loop(), Math.min(1000, Math.max(0, ms)) + 4);
     },
 
     finish() {
@@ -856,21 +824,15 @@
     },
 
     paint() {
-      let disp, f;
+      let disp;
       if (this.mode === "stopwatch") {
         const ms = this.running ? Date.now() - this.t0 : this.accMs, s = Math.floor(ms / 1000), p = n => String(n).padStart(2, "0");
         const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
-        f = (ms % 60000) / 60000;            // the ring fills once every minute
         disp = (h ? h + ":" : "") + p(m) + ":" + p(s % 60);
       } else {
         const ms = this.running ? Math.max(0, this.endAt - Date.now()) : this.remainingMs, sec = Math.ceil(ms / 1000);
-        f = this.totalMs ? Math.min(1, ms / this.totalMs) : 0;
         disp = String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0");
       }
-      ring.style.strokeDashoffset = (C * (1 - f)).toFixed(2);
-      head.style.transform = `rotate(${(360 * f).toFixed(2)}deg)`;
-      const lit = Math.ceil(f * 60);
-      if (lit !== this.lastLit) { ticks.forEach((t, i) => t.classList.toggle("on", i < lit)); this.lastLit = lit; }
       if (disp !== this.lastStr) { setTime(disp); this.lastStr = disp; this.setTitle(); }
     }
   };
@@ -989,24 +951,69 @@
 
 
   /* ============================================================
-     WAVE around the dial (like a music player while it plays)
+     QUICK SUBJECTS on the phone's Focus screen: one tap to switch.
+     Each button presses the matching chip in the subject list.
      ============================================================ */
-  const cv = $("#wave"), cx = cv.getContext("2d");
-  let amp = 0, col = "#3b4cff", fr = 0;
-  (function wave(t) {
-    if (cv.offsetParent) {
-      if (fr++ % 15 === 0) col = getComputedStyle(ringWrap).getPropertyValue("--accent").trim() || col;
-      amp += ((ringWrap.classList.contains("running") && !reduce ? 1 : 0) - amp) * 0.06;
-      const W = cv.width, c = W / 2, n = 84, r = 332;
-      cx.clearRect(0, 0, W, W); cx.strokeStyle = col; cx.lineWidth = 7; cx.lineCap = "round";
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2, h = 3 + amp * (10 + 48 * Math.abs(Math.sin(t / 360 + i * 0.55) * Math.cos(t / 900 + i * 0.21)));
-        cx.globalAlpha = 0.25 + 0.6 * amp;
-        cx.beginPath(); cx.moveTo(c + Math.cos(a) * r, c + Math.sin(a) * r); cx.lineTo(c + Math.cos(a) * (r + h), c + Math.sin(a) * (r + h)); cx.stroke();
-      }
-    }
-    requestAnimationFrame(wave);
-  })(0);
+  const quick = $("#quickSubjects");
+  function drawQuick() {
+    quick.textContent = "";
+    $$(".chip[data-id]", subjectBox).forEach(chip => {
+      const main = $(".chip-main", chip), b = document.createElement("button");
+      b.type = "button"; b.textContent = main.textContent.trim(); b.style.cssText = chip.style.cssText;
+      b.setAttribute("aria-pressed", main.getAttribute("aria-pressed"));
+      b.addEventListener("click", () => main.click());
+      quick.appendChild(b);
+    });
+  }
+  drawQuick();
+  new MutationObserver(drawQuick).observe(subjectBox, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+
+  /* ============================================================
+     FULL SCREEN TIMER: only the numbers and the buttons.
+     The buttons fade while the timer runs; any touch, mouse move or key brings them back.
+     F opens and closes it, Esc (or Back on Android) closes it. Where the browser has no
+     real full screen, the timer still fills the page.
+     ============================================================ */
+  const page = document.documentElement, fullBtn = $("#fullBtn");
+  let idleT = 0;
+  const isFull = () => page.classList.contains("tfull");
+  function fullFace() {
+    const on = isFull();
+    fullBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen"); fullBtn.title = on ? "Exit full screen (Esc)" : "Full screen (F)";
+    $("path", fullBtn).setAttribute("d", on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");
+    [".sidebar", ".topbar", "#mnav"].forEach(q => { const e = $(q); if (e) e.inert = on; });
+  }
+  function fullWake() {
+    page.classList.remove("tidle"); clearTimeout(idleT);
+    if (isFull()) idleT = setTimeout(() => { if (timer.running) page.classList.add("tidle"); else fullWake(); }, 3500);
+  }
+  function openFull() {
+    if (isFull() || page.dataset.tab !== "timer") return;
+    page.classList.add("tfull"); fullFace(); fullWake();
+    if (H.onFull) H.onFull(true);                               // the Android app hides its bars itself
+    else if (page.requestFullscreen) { try { const p = page.requestFullscreen({ navigationUI: "hide" }); if (p) p.catch(() => {}); } catch (e) { /* not allowed here */ } }
+  }
+  function closeFull() {
+    if (!isFull()) return false;
+    page.classList.remove("tfull", "tidle"); clearTimeout(idleT); fullFace();
+    if (H.onFull) H.onFull(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    return true;
+  }
+  H.closeFull = closeFull;
+  fullBtn.addEventListener("click", () => { if (!closeFull()) openFull(); });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) closeFull(); });
+  // While the buttons are faded, the first tap only brings them back: its click is dropped, so it can never pause by accident
+  let wakeTap = false;
+  window.addEventListener("pointerdown", () => { wakeTap = page.classList.contains("tidle"); }, { passive: true, capture: true });
+  window.addEventListener("click", e => { if (wakeTap) { wakeTap = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  ["pointermove", "pointerdown", "keydown"].forEach(n => window.addEventListener(n, () => { if (isFull()) fullWake(); }, { passive: true, capture: true }));
+  window.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+    if (e.key === "Escape") closeFull();
+    else if ((e.key === "f" || e.key === "F") && !$(".sheet.open, .wk-sheet.open, .welcome:not([hidden])")) { if (!closeFull()) openFull(); }
+  });
+  new MutationObserver(() => { if (page.dataset.tab !== "timer") closeFull(); }).observe(page, { attributes: true, attributeFilter: ["data-tab"] });
 
   $$("#navOpts [data-nav]").forEach(b => b.addEventListener("click", () => { prefs.nav = b.dataset.nav; savePrefs(); applyNav(); }));
 
@@ -1088,12 +1095,12 @@
 
     const all = byDate(papers), n = all.length;
     const last = n ? pct(all[n - 1]) : 0, prevAvg = n > 1 ? mean(all.slice(0, -1)) : null;
-    const card = (t, v, extra) => '<div class="stat card"><span>' + t + "</span><strong" + (v === "–" ? ' class="dim"' : "") + ">" + v + (extra || "") + "</strong></div>";
+    const card = (t, v, extra) => '<div class="stat card"><span>' + t + "</span><strong" + (v === "–" ? ' class="dim"' : "") + ">" + H.num(v) + (extra || "") + "</strong></div>";
     $("#ppStats").innerHTML =
       card("Average", n ? f1(mean(all)) + "%" : "–") +
       card("Best", n ? f1(Math.max(...all.map(pct))) + "%" : "–") +
       card("Latest", n ? f1(last) + "%" : "–") +
-      card("Latest vs average", prevAvg === null ? "–" : (last - prevAvg >= 0 ? "+" : "") + f1(last - prevAvg) + " pts");
+      card("Vs average",prevAvg === null ? "–" : (last - prevAvg >= 0 ? "+" : "") + f1(last - prevAvg) + " pts");
 
     // filter chips
     const names = subjects.map(s => s.name);
@@ -1141,7 +1148,7 @@
     ppChart = new Chart(cv, { type: "line", data: { labels: dates.map(lblDate), datasets },
       options: { maintainAspectRatio: false, animation: animate ? { duration: 1400, easing: "easeOutQuart" } : false, interaction: { mode: "index", intersect: false },
         scales: { x: { ticks: { color: mu, maxTicksLimit: 8 }, grid: { display: false } }, y: { min: 0, max: 100, ticks: { color: mu, callback: v => v + "%" }, grid: { color: "rgba(128,128,128,.15)" } } },
-        plugins: { legend: { labels: { color: mu, usePointStyle: true, boxWidth: 8 } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y + "%" } } } } });
+        plugins: { legend: { position: "bottom", labels: { color: mu, usePointStyle: true, pointStyle: "circle", boxWidth: 6, boxHeight: 6, padding: 14, font: { size: 11 } } }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + c.parsed.y + "%" } } } } });
   }
 
   $("#ppForm").addEventListener("submit", e => {
@@ -1197,7 +1204,7 @@
   let cdEditing = null;
   const cdTarget = c => new Date(c.date + "T" + c.time + ":00").getTime();
   const cdSave = () => { store.set("focus-countdowns", cds); H.onCountdowns(cds); renderCountdown(); };
-  const cdBadgeText = ms => { const d = Math.floor(ms / 864e5); return d >= 1 ? "D-" + d : Math.max(0, Math.ceil(ms / 36e5)) + "H"; };
+  const cdBadgeText = ms => { const d = Math.floor(ms / 864e5); const h = Math.max(0, Math.ceil(ms / 36e5)); return H.num(d >= 1 ? d + (d === 1 ? " day" : " days") : h + (h === 1 ? " hour" : " hours")); };
   const cdWhen = t => new Date(t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
   const cdActions = (c, isMain) => '<div class="cd-actions">' +
     '<button type="button" class="btn ghost small" data-act="pin" data-id="' + escH(c.id) + '" aria-pressed="' + c.pinned + '">' + (c.pinned ? "Unpin from timer" : "Pin to timer") + "</button>" +
@@ -1224,7 +1231,7 @@
       const t = cdTarget(main), left = t - now, span = Math.max(1, t - main.created), pc = Math.min(100, Math.max(0, (now - main.created) / span * 100));
       const d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 36e5), m = Math.floor(left % 36e5 / 6e4);
       hero.innerHTML = '<div class="cd-eyebrow">Main countdown' + (main.pinned ? " · pinned to timer" : "") + '</div><div class="cd-name">' + escH(main.name) + "</div>" +
-        '<div class="cd-big">' + (left > 0 ? "<span>" + d + "</span><small>DAYS</small><span>" + h + "</span><small>HRS</small><span>" + m + "</span><small>MIN</small>" : "<span>Done</span>") + "</div>" +
+        '<div class="cd-big' + (left > 0 ? "" : " over") + '">' + (left > 0 ? '<b class="cd-d"><span>' + d + "</span><small>" + (d === 1 ? "day" : "days") + '</small></b><b><span>' + h + "</span><small>" + (h === 1 ? "hour" : "hours") + "</small></b><b><span>" + m + "</span><small>min</small></b>" : "<b>Done</b>") + "</div>" +
         '<div class="cd-date">' + cdWhen(t) + (main.subject ? " · " + escH(main.subject) : "") + "</div>" +
         '<p class="cd-pace">' + escH(cdPace(main, left)) + "</p>" +
         '<div class="cd-bar"><i style="width:' + (animate ? 0 : pc) + '%"></i></div>' +
@@ -1634,7 +1641,7 @@
     const done = day.filter(b => scDate < today || (scDate === today && toMin(b.end) <= n)).length;
     const D = H.getDays(), lg = Math.round((((D[scDate] && D[scDate].total) || 0)) / 60);
     $("#scTodayH").textContent = (scDate === today ? "Today" : new Date(scDate + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long" })) + " · " + new Date(scDate + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-    $("#scStats").innerHTML = '<div><b>' + day.length + "</b><small>Planned</small></div><div><b class=\"ok\">" + done + "</b><small>Done</small></div><div><b>" + fmtM(lg) + "</b><small>Logged</small></div>";
+    $("#scStats").innerHTML = '<div><b>' + day.length + "</b><small>Planned</small></div><div><b class=\"ok\">" + done + "</b><small>Done</small></div><div><b>" + H.num(fmtM(lg)) + "</b><small>Logged</small></div>";
     const slots = sc.routine.filter(r => r.dow === dowOf(scDate) && r.kind === "study" && !day.some(b => b.start === r.start && b.end === r.end)).length;
     const dn = new Date(scDate + "T00:00:00").toLocaleDateString("en-GB", { weekday: "long" });
     $("#scAssistTxt").textContent = slots ? "Your routine has " + slots + " self-study " + (slots === 1 ? "slot" : "slots") + " on " + dn + " that " + (slots === 1 ? "isn't" : "aren't") + " on your plan yet." :
@@ -2076,10 +2083,17 @@
   const H = window.Lumen, $ = H.$, $$ = H.$$;
   const ADMIN = "gethminahalangoda@gmail.com";
   const BADGE = '<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Verified"><path fill="#3b9bf5" d="M12 1l3 2.2 3.7-.2 1.2 3.5 3 2.2-1.1 3.5 1.1 3.5-3 2.2-1.2 3.5-3.7-.2L12 23l-3-2.2-3.7.2-1.2-3.5-3-2.2L2.2 12 1.1 8.5l3-2.2 1.2-3.5L9 3z"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // The owner of Lumen wears a crown instead of the blue tick. Matched by account id, which nobody can fake
+  // (the database only lets each account write under its own id; an email inside a profile proves nothing).
+  const OWNER = "MHp81LHP3MfLFx3jzLEhtrIiOq83";
+  const CROWN = '<svg class="vb crown" viewBox="0 0 24 24" role="img" aria-label="Owner"><title>Owner of Lumen</title><path d="M2.500 4.500L6 16h12l3.500-11.500-5 5.500L12 4l-4.500 6zM5.500 20.500h13"/></svg>';
+  const isOwner = u => !!u && (u.id || u.uid) === OWNER;
+  const badge = u => isOwner(u) ? CROWN : (u && (u.ver === true || isVer(u))) ? BADGE : "";
   const CHK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const oldM = x => Array.isArray(x) && x.some(i => i && /^\s*mathematics\s*$/i.test(i.subject || ""));
   const byKey = (by, k) => (by[k] || 0) + (k === "combined mathematics" ? by.mathematics || 0 : 0);
-  const isVer = u => !!u && (u.email === ADMIN || u.verified === true);   // the super admin, plus anyone the admin verified
+  // the owner, plus anyone the owner verified. For "me" the signed-in email counts; an email inside someone's profile does not
+  const isVer = u => !!u && (u.verified === true || isOwner(u) || (u === me && !!user && user.email === ADMIN));
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const dstr = d => { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return dstr(d); };
@@ -2318,7 +2332,7 @@
     if (user && me && me.needsSubjects === true) openSubjPicker();
     const cached = !user && !authKnown && lastUser;        // returning visitor while Firebase is still restoring the account
     if (cached) { b.innerHTML = '<span class="avatar">' + av(lastUser) + '</span><span class="nm">' + esc(lastUser.name || "Account") + "</span>"; b.classList.add("signed"); }
-    else if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
+    else if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + (isOwner(user) ? CROWN : "") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
     else { b.innerHTML = '<span class="d-only">Sign in with Google</span><span class="m-only">Sign in</span>'; b.classList.remove("signed"); b.removeAttribute("aria-label"); }
     if (me) {
       const s = JSON.stringify(me.subjects), t = JSON.stringify(me.tasks), p = JSON.stringify(me.prefs), pp = JSON.stringify(me.papers);
@@ -2462,7 +2476,7 @@
     const D = daysOf(me), t = dstr(), n = new Date(), mon = new Date(n); mon.setDate(n.getDate() - (n.getDay() + 6) % 7);
     const ms = dstr(mon), today = (D[t] && D[t].total) || 0, target = ((me && me.dailyGoal) || 4) * 3600;
     const week = Object.keys(D).filter(d => d >= ms && d <= t).reduce((a, d) => a + (D[d].total || 0), 0);
-    $("#stToday").textContent = fmt(today); $("#stWeek").textContent = fmt(week);
+    $("#stToday").innerHTML = H.num(fmt(today)); $("#stWeek").innerHTML = H.num(fmt(week));
     const tp = (me && me.totalPoints) || 0;
     if (animate) count($("#stPts"), tp); else $("#stPts").textContent = tp.toFixed(1);
     const pc = Math.min(100, Math.round(today / target * 100)), bar = $("#goalBar");
@@ -2538,7 +2552,7 @@
     if (!user || QZ.unsub) return;
     QZ.err = "";
     QZ.unsub = qzCol().where("day", ">=", ago(6)).orderBy("day", "desc").limit(120).onSnapshot(s => {
-      QZ.list = s.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(q => q && typeof q.q === "string" && Array.isArray(q.opts));
+      QZ.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })).filter(q => q && typeof q.q === "string" && Array.isArray(q.opts));
       renderQuiz();
     }, e => { QZ.unsub = null; QZ.list = []; QZ.err = errMsg("Quizzes could not load", e); renderQuiz(); });
   }
@@ -2613,7 +2627,7 @@
 
   function qzCard(q) {
     const a = qzAns(q.id), right = QZ.right[q.id], answered = !!a;
-    const head = '<div class="qz-c-h"><span class="avatar">' + av(q) + '</span><div class="qz-c-who"><b>' + esc(q.name || "Someone") + (q.ver ? BADGE : "") + '</b><small>' + qzAgo(q) + '</small></div><span class="qz-subj">' + esc(q.subject) + '</span></div>';
+    const head = '<div class="qz-c-h"><span class="avatar">' + av(q) + '</span><div class="qz-c-who"><b>' + esc(q.name || "Someone") + (isOwner({ uid: q.uid }) ? CROWN : q.ver ? BADGE : "") + '</b><small>' + qzAgo(q) + '</small></div><span class="qz-subj">' + esc(q.subject) + '</span></div>';
     const opts = (q.opts || []).map((o, i) => {
       let cls = "qz-opt";
       if (answered && right !== undefined) { if (i === right) cls += " right"; else if (i === a.p) cls += " wrong"; }
@@ -2734,7 +2748,7 @@
   function startRank() {
     if (!user) { renderRank(); return; }
     if (rk.unsub) { renderRank(); return; }
-    rk.unsub = db.collection("users").limit(200).onSnapshot(s => { rk.list = s.docs.map(d => Object.assign({ id: d.id }, d.data())); renderRank(); },
+    rk.unsub = db.collection("users").limit(200).onSnapshot(s => { rk.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); renderRank(); },
       e => { rk.unsub = null; const x = $("#rankEmpty"); x.hidden = false; x.textContent = errMsg("Rankings could not load", e); });
   }
   setInterval(() => { if (!$("#panel-ranking").hidden && rk.list) renderRank(); }, 30000);
@@ -2756,7 +2770,7 @@
     const rows = rk.list.map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
     const max = rows.length ? Math.max(rows[0].v, 1) : 1;
     empty.hidden = rows.length > 0; empty.textContent = "Nobody here yet. Save a session to take the first spot.";
-    list.innerHTML = rows.map((u, i) => '<li class="row spot' + (u.id === user.uid ? " me" : "") + '" data-fx="spot"><span class="pos">' + (i + 1) + '</span><span class="avatar">' + av(u) + '</span><span class="name"><span>' + esc(u.name) + "</span>" + (isVer(u) ? BADGE : "") + (live(u) ? '<span class="live">Studying</span>' : "") + '</span><span class="meter"><i style="--w:' + Math.round(u.v / max * 100) + '%"></i></span><span class="mins">' + (rk.cat === "alltime" ? u.v.toFixed(1) + " pts" : fmt(u.v)) + "</span></li>").join("");
+    list.innerHTML = rows.map((u, i) => '<li class="row spot' + (u.id === user.uid ? " me" : "") + '" data-fx="spot"><span class="pos">' + (i + 1) + '</span><span class="avatar">' + av(u) + '</span><span class="name"><span>' + esc(u.name) + "</span>" + badge(u) + (live(u) ? '<span class="live">Studying</span>' : "") + '</span><span class="meter"><i style="--w:' + Math.round(u.v / max * 100) + '%"></i></span><span class="mins">' + (rk.cat === "alltime" ? u.v.toFixed(1) + " pts" : fmt(u.v)) + "</span></li>").join("");
   }
 
   /* ---------- Profile (Preferences tab) ---------- */
@@ -2765,6 +2779,8 @@
     $("#pName").value = me ? me.name || "" : ""; $("#pBio").value = me ? me.bio || "" : "";
     photo = me ? me.photoURL || "" : ""; goal = me && me.dailyGoal ? me.dailyGoal : 4; $("#goalOut").textContent = goal;
     $("#pAv").innerHTML = av({ name: me && me.name, photoURL: photo });
+    const own = isOwner(user), line = $("#pOwner"); line.hidden = !own;          // "name + crown / Owner", only on the owner's own profile
+    if (own) line.innerHTML = "<b>" + esc((me && me.name) || "") + CROWN + "</b><small>Owner</small>";
   }
   ["#pName", "#pBio"].forEach(s => $(s).addEventListener("input", () => { dirty = true; }));
   $$("[data-g]").forEach(b => b.addEventListener("click", () => { goal = Math.min(20, Math.max(4, goal + +b.dataset.g)); $("#goalOut").textContent = goal; dirty = true; }));
@@ -2834,7 +2850,7 @@
   function startPulse() {
     if (!user) { renderPulse(); return; }
     if (pr.unsub) { renderPulse(); return; }
-    pr.unsub = db.collection("presence").where("status", "==", "focusing").limit(60).onSnapshot(s => { pr.list = s.docs.map(d => Object.assign({ id: d.id }, d.data())); renderPulse(); },
+    pr.unsub = db.collection("presence").where("status", "==", "focusing").limit(60).onSnapshot(s => { pr.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); renderPulse(); },
       e => { pr.unsub = null; const x = $("#pulseEmpty"); x.hidden = false; x.textContent = errMsg("The room could not load", e); });
   }
   function stopPulse() { if (pr.unsub) { pr.unsub(); pr.unsub = null; } }
@@ -2851,7 +2867,7 @@
     grid.innerHTML = act.map((p, i) => {
       const mine = p.uid === user.uid;
       return '<article class="card pcard" style="--c:' + esc(p.color || "#b9aee8") + ";animation-delay:" + i * 50 + 'ms" data-start="' + p.startTime + '" data-end="' + p.endTime + '" data-mode="' + esc(p.mode) + '">' +
-        '<div class="pc-top"><span class="avatar">' + av(p) + '</span><div class="pc-who"><div class="pc-name"><span>' + esc(p.name) + "</span>" + (isVer(p) ? BADGE : "") + '</div><span class="pill"><i></i>' + esc(p.subject) + "</span></div>" +
+        '<div class="pc-top"><span class="avatar">' + av(p) + '</span><div class="pc-who"><div class="pc-name"><span>' + esc(p.name) + "</span>" + badge(p) + '</div><span class="pill"><i></i>' + esc(p.subject) + "</span></div>" +
         (mine ? '<span class="pc-you">You</span>' : '<button type="button" class="spark' + (sent.has(p.uid) ? " sent" : "") + '" data-uid="' + esc(p.uid) + '" data-name="' + esc(p.name) + '" aria-label="Send ' + esc(p.name) + ' a focus spark">' + BOLT + "</button>") + "</div>" +
         '<div class="pc-meta"><span class="pc-time"></span><span>' + (p.mode === "pomodoro" ? "Pomodoro" : "Stopwatch") + '</span></div><div class="pc-bar"><i></i></div></article>';
     }).join("");
@@ -2910,7 +2926,7 @@
     $("#sdSearch").value = ""; $("#sdNote").value = ""; renderSendItems();
     $("#sdUsers").innerHTML = '<p class="empty">Loading people...</p>'; $("#sendDlg").hidden = false;
     if (!sd.users) {
-      try { sd.users = (await db.collection("users").limit(300).get()).docs.map(d => Object.assign({ id: d.id }, d.data())).filter(u => u.id !== user.uid); }
+      try { sd.users = (await db.collection("users").limit(300).get()).docs.map(d => Object.assign({}, d.data(), { id: d.id })).filter(u => u.id !== user.uid); }
       catch (e) { H.toast(errMsg("Could not load people", e)); sd.users = []; }
     }
     renderSendUsers();
@@ -2922,7 +2938,7 @@
   }
   function renderSendUsers() {
     const q = sd.q.trim().toLowerCase(), rows = (sd.users || []).filter(u => !q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q)).slice(0, 40);
-    $("#sdUsers").innerHTML = rows.length ? rows.map(u => '<label class="sd-user"><input type="radio" name="sdu" value="' + esc(u.id) + '"' + (sd.pick && sd.pick.id === u.id ? " checked" : "") + '><span class="avatar">' + av(u) + "</span><span><b>" + esc(u.name || "Unnamed") + (isVer(u) ? BADGE : "") + "</b><small>" + esc(u.email || "") + "</small></span></label>").join("") : '<p class="empty">No one found.</p>';
+    $("#sdUsers").innerHTML = rows.length ? rows.map(u => '<label class="sd-user"><input type="radio" name="sdu" value="' + esc(u.id) + '"' + (sd.pick && sd.pick.id === u.id ? " checked" : "") + '><span class="avatar">' + av(u) + "</span><span><b>" + esc(u.name || "Unnamed") + badge(u) + "</b><small>" + esc(u.email || "") + "</small></span></label>").join("") : '<p class="empty">No one found.</p>';
   }
   $("#sdSearch").addEventListener("input", e => { sd.q = e.target.value; renderSendUsers(); });
   $("#sdItems").addEventListener("change", e => { const i = e.target; if (i.type === "checkbox") { if (i.checked) sd.ids.add(i.value); else sd.ids.delete(i.value); } });
@@ -2948,7 +2964,7 @@
   function startInbox() {
     if (!user || inboxUnsub) return;
     inboxUnsub = db.collection("homeworkInbox").where("to", "==", user.uid).limit(40).onSnapshot(s => {
-      inbox = s.docs.map(d => Object.assign({ id: d.id }, d.data())).sort((x, y) => (x.ts || 0) - (y.ts || 0));
+      inbox = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })).sort((x, y) => (x.ts || 0) - (y.ts || 0));
       const seen = seenGet(), fresh = inbox.filter(x => !seen.has(x.id));
       if (fresh.length) {
         H.toast(fresh.length === 1 ? (fresh[0].fromName || "Someone") + " sent you homework" : fresh.length + " homework items were sent to you");
@@ -2963,7 +2979,7 @@
     const subs = H.getSubjects();
     box.innerHTML = "<h2>Sent to you</h2>" + inbox.map(x => {
       const hw = x.hw || {}, mine = subs.find(s => key(s.name) === key(H.canonName(hw.subject || ""))) || subs[0];
-      return '<div class="inb" data-id="' + esc(x.id) + '"><div class="inb-t"><b>' + esc(hw.lesson || "Homework") + '</b> <span class="pill">' + esc(hw.subject || "") + "</span><small>From " + esc(x.fromName || "someone") + " · " + (hw.mode === "text" ? "plain text" : (hw.items || []).length + " items") + (hw.due ? " · due " + esc(hw.due) : "") + "</small>" + (x.note ? "<p>" + esc(x.note) + "</p>" : "") +
+      return '<div class="inb" data-id="' + esc(x.id) + '"><div class="inb-t"><b>' + esc(hw.lesson || "Homework") + '</b> <span class="pill">' + esc(hw.subject || "") + "</span><small>From " + esc(x.fromName || "someone") + (x.from === OWNER ? " " + CROWN : "") + " · " + (hw.mode === "text" ? "plain text" : (hw.items || []).length + " items") + (hw.due ? " · due " + esc(hw.due) : "") + "</small>" + (x.note ? "<p>" + esc(x.note) + "</p>" : "") +
         '</div><div class="inb-act"><select class="field inb-sel" aria-label="Add to subject">' + subs.map(s => '<option value="' + esc(s.name) + '"' + (mine && s.id === mine.id ? " selected" : "") + ">" + esc(s.name) + "</option>").join("") + '</select><button type="button" class="btn small" data-a="ok">Add</button><button type="button" class="btn ghost small" data-a="no">Dismiss</button></div></div>';
     }).join("");
   }
@@ -2982,7 +2998,7 @@
   async function adminLoad(force) {
     if (!isAdmin() || adm.busy || (adm.list && !force)) return;
     adm.busy = true;
-    try { adm.list = (await db.collection("users").limit(300).get()).docs.map(d => Object.assign({ id: d.id }, d.data())); }
+    try { adm.list = (await db.collection("users").limit(300).get()).docs.map(d => Object.assign({}, d.data(), { id: d.id })); }
     catch (e) { H.toast(errMsg("Could not load users", e)); }
     adm.busy = false; renderAdmin();
   }
@@ -2992,8 +3008,8 @@
     const q = adm.q.trim().toLowerCase();
     const rows = adm.list.filter(u => !q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))
       .sort((x, y) => (isVer(y) - isVer(x)) || (x.name || "").localeCompare(y.name || "")).slice(0, 60);
-    ul.innerHTML = rows.length ? rows.map(u => '<li class="adm-row"><span class="avatar">' + av(u) + '</span><div class="adm-who"><b>' + esc(u.name || "Unnamed") + (isVer(u) ? BADGE : "") + "</b><small>" + esc(u.email || "") + "</small></div>" +
-      (u.email === ADMIN ? '<span class="pc-you">Super admin</span>' : '<button type="button" class="btn ghost small" data-uid="' + esc(u.id) + '">' + (u.verified ? "Remove badge" : "Verify") + "</button>") + "</li>").join("") : '<li class="empty">No users match.</li>';
+    ul.innerHTML = rows.length ? rows.map(u => '<li class="adm-row"><span class="avatar">' + av(u) + '</span><div class="adm-who"><b>' + esc(u.name || "Unnamed") + badge(u) + "</b><small>" + esc(u.email || "") + "</small></div>" +
+      (isOwner(u) ? '<span class="pc-you">Owner</span>' : '<button type="button" class="btn ghost small" data-uid="' + esc(u.id) + '">' + (u.verified ? "Remove badge" : "Verify") + "</button>") + "</li>").join("") : '<li class="empty">No users match.</li>';
   }
   $("#admSearch").addEventListener("input", e => { adm.q = e.target.value; renderAdmin(); });
   $("#admRefresh").addEventListener("click", () => adminLoad(true));

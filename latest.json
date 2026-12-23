@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.8",
-    "versionCode":  40208,
-    "file":  "apk/Lumen-4.2.8.apk",
-    "size":  2873794,
-    "sha256":  "372bcb8f8cc6516a39a58dc74409b8325d83d2039c013ea422cec27cea73b977",
+    "versionName":  "4.2.9",
+    "versionCode":  40209,
+    "file":  "apk/Lumen-4.2.9.apk",
+    "size":  2890894,
+    "sha256":  "34cd40c676269010748513f13d99c872686a691271d72931eeb4236c1538505a",
     "date":  "2026-12-23",
-    "notes":  "Three more opening animations: a boat on the lake, flashcards and Newton\u0027s cradle. There are now six, and they take turns."
+    "notes":  "A new look on every page, a full screen timer, and smoother scrolling in Practicals."
 }
