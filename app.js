@@ -3040,7 +3040,7 @@
 
   /* ---------- Admin: give or remove the verified badge ---------- */
   const isAdmin = () => !!user && user.email === ADMIN;
-  let admLoading = null;
+  let admLoading = null, admTries = 0;
   function adminSync() {   // the Admin tab, its row under More and its card in Settings exist only for the owner
     const on = isAdmin();
     ["#adminCard", "#tab-admin", "#moreAdmin"].forEach(s => { const c = $(s); if (c && c.hidden === on) c.hidden = !on; });
@@ -3049,14 +3049,28 @@
   // The page itself lives in admin.js, which is only downloaded for the owner. The database rules decide what works, not this check.
   function adminOpen() {
     if (!isAdmin()) { H.showTab("timer"); return; }
+    const box = $("#panel-admin"), here = () => isAdmin() && !box.hidden;
+    const note = (h, retry) => {   // the page is never left empty: it says what it is waiting for, or offers to try again
+      if (!here()) return;
+      box.innerHTML = '<div class="card" role="status" style="padding:20px"><b>' + h + "</b>" + (retry ? '<p style="margin:6px 0 14px;color:var(--muted)">Check your connection, then try again.</p><button type="button" class="btn">Try again</button>' : "") + "</div>";
+      if (retry) $("button", box).addEventListener("click", adminOpen);
+    };
+    if (!window.LumenAdmin) note("Loading the Admin page…");
+    adminLoad().then(() => {
+      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, FV: firebase.firestore.FieldValue });
+    }).catch(e => { console.error("Admin page:", e); note("The Admin page could not load", true); });
+  }
+  // One download at a time; a slow or failed one is given up after 20 seconds so the next try starts afresh.
+  function adminLoad() {
+    if (window.LumenAdmin) return Promise.resolve();
     if (!admLoading) admLoading = new Promise((res, rej) => {
       const v = (() => { try { return new URL(document.querySelector('script[src*="app.js"]').src).searchParams.get("v") || ""; } catch (e) { return ""; } })();
-      const sc = document.createElement("script"); sc.src = "admin.js" + (v ? "?v=" + v : ""); sc.async = true;
-      sc.onload = res; sc.onerror = () => { admLoading = null; rej(); }; document.head.appendChild(sc);
+      const sc = document.createElement("script"), fail = m => { clearTimeout(late); sc.remove(); admLoading = null; rej(new Error(m)); }, late = setTimeout(() => fail("admin.js took too long"), 20000);
+      sc.src = "admin.js?" + (v ? "v=" + v : "") + (admTries++ ? "&try=" + Date.now() : ""); sc.async = true;
+      sc.onload = () => { if (window.LumenAdmin) { clearTimeout(late); res(); } else fail("admin.js did not start"); };
+      sc.onerror = () => fail("admin.js could not be downloaded"); document.head.appendChild(sc);
     });
-    admLoading.then(() => {
-      if (isAdmin() && !$("#panel-admin").hidden) LumenAdmin.show({ H, $, $$, db, user, box: $("#panel-admin"), esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, FV: firebase.firestore.FieldValue });
-    }, () => H.toast("Could not load the Admin page. Check your connection."));
+    return admLoading;
   }
   function adminClose() { if (window.LumenAdmin) LumenAdmin.hide(); }
   $("#admOpen").addEventListener("click", () => H.showTab("admin"));
