@@ -1,9 +1,9 @@
 {
-    "versionName":  "4.2.7",
-    "versionCode":  40207,
-    "file":  "apk/Lumen-4.2.7.apk",
-    "size":  2871426,
-    "sha256":  "8c85ee0cc916ebd6f8b4345d633c58b1aed4cbd8ab99294d70210c6e76a78ced",
-    "date":  "2026-12-22",
-    "notes":  "Three new opening animations that take turns: your streak tree, a greeting with your exam countdown, and a flame test."
+    "versionName":  "4.2.8",
+    "versionCode":  40208,
+    "file":  "apk/Lumen-4.2.8.apk",
+    "size":  2873794,
+    "sha256":  "372bcb8f8cc6516a39a58dc74409b8325d83d2039c013ea422cec27cea73b977",
+    "date":  "2026-12-23",
+    "notes":  "Three more opening animations: a boat on the lake, flashcards and Newton\u0027s cradle. There are now six, and they take turns."
 }
