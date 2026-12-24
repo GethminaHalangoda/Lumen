@@ -2490,19 +2490,6 @@
   }
   H.openTree = openTree;
 
-  /* ---------- Subscription card (Preferences): shows the plan from entitlements/{uid} ---------- */
-  const PLAN_NAMES = { free: "Free", starter: "Starter", pro: "Pro", advanced: "Advanced", pass: "2-Year Pass" };
-  async function loadPlan(u) {
-    const tx = $("#subTx"), pl = $("#subPlan"); if (!tx || !pl) return;
-    let ent = { plan: "free" };
-    if (u && db) { try { const s = await db.collection("entitlements").doc(u.uid).get(); if (s.exists) ent = s.data() || ent; } catch (e) { /* not readable yet: treat as Free */ } }
-    const name = PLAN_NAMES[ent.plan] || "Free", paid = ent.plan && ent.plan !== "free";
-    pl.textContent = name; pl.classList.toggle("paid", !!paid);
-    tx.textContent = !u ? "Sign in to see your plan." : ent.plan === "pass" && ent.validUntil ? "Everything unlocked until " + new Date(ent.validUntil).toLocaleDateString() + "."
-      : paid ? "Thanks for supporting Lumen. Manage your plan any time." : "You're on the Free plan. Upgrade for more practicals and quiz posts.";
-    $("#subPlans").textContent = paid ? "Change plan" : "See plans";
-  }
-  if (auth) auth.onAuthStateChanged(u => loadPlan(u)); else loadPlan(null);
   window.addEventListener("lumen-tree-watered", () => renderStreak());
   $$(".streak-chip, .ts-streak, .m-streak, .week-head").forEach(el => {
     el.classList.add("tree-open"); el.setAttribute("role", "button"); el.tabIndex = 0;
