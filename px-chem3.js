@@ -350,12 +350,12 @@
     }
     // burette on a stand over a conical flask on a white tile
     const stand = new T.Group(); B.scene.add(stand);
-    const sb = new T.Mesh(new T.BoxGeometry(14, .8, 10), new T.MeshStandardMaterial({ color: 0x2b3038, roughness: .5 })); sb.position.set(-2, .4, -2); stand.add(sb);
-    const rod = new T.Mesh(new T.CylinderGeometry(.45, .45, 52, 14), new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .85, roughness: .3 })); rod.position.set(-6, 26, -4); stand.add(rod);
-    const clampA = new T.Mesh(new T.BoxGeometry(6, .6, .6), rod.material); clampA.position.set(-3, 38, -4); stand.add(clampA);
-    const tile = new T.Mesh(new T.BoxGeometry(9, .4, 9), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 })); tile.position.set(0, .2, 0); B.scene.add(tile);
+    const sb = new T.Mesh(new T.BoxGeometry(14, .8, 11), new T.MeshStandardMaterial({ color: 0x2b3038, roughness: .5 })); sb.position.set(-2.2, .4, 0); stand.add(sb);
+    const rod = new T.Mesh(new T.CylinderGeometry(.45, .45, 64, 14), new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .85, roughness: .3 })); rod.position.set(-6.8, 32.8, 0); stand.add(rod);
+    [21, 61].forEach(y => { const c = new T.Mesh(new T.BoxGeometry(6, .6, .6), rod.material); c.position.set(-3.8, y, 0); stand.add(c); });
+    const tile = new T.Mesh(new T.BoxGeometry(9, .4, 9), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 })); tile.position.set(0, 1, 0); B.scene.add(tile);
     const BURH = 44, by0 = 16;                                     // burette: 50 cm3 over ~36 cm of scale
-    const bur = new T.Group(); bur.position.set(0, by0, -4); B.scene.add(bur);
+    const bur = new T.Group(); bur.position.set(0, by0, 0); B.scene.add(bur);
     const bGlass = new T.Mesh(new T.CylinderGeometry(.6, .6, BURH, 16, 1, true), B.glassMat(.3)); bGlass.position.y = BURH / 2 + 3; bGlass.renderOrder = 7; bur.add(bGlass);
     const bTip = new T.Mesh(new T.CylinderGeometry(.6, .1, 3, 14), B.glassMat(.35)); bTip.position.y = 1.5; bur.add(bTip);
     const tap = new T.Mesh(new T.BoxGeometry(1.6, .35, .35), new T.MeshStandardMaterial({ color: 0x1e40af, roughness: .4 })); tap.position.set(0, 2.6, .5); bur.add(tap);
@@ -365,16 +365,18 @@
     const TOP_Y = 7 + 36;                                          // the 0.00 mark
     const yOfReading = r => TOP_Y - r / 50 * 36;
     // conical flask
-    const flask = new T.Group(); flask.position.set(0, .4, 0); B.scene.add(flask);
+    const flask = new T.Group(); flask.position.set(0, 1.2, 0); B.scene.add(flask);
     const fprof = [[0, .05], [3.6, .05], [3.8, .4], [1.3, 7.2], [1.3, 9.6], [1.5, 9.8]].map(p => new T.Vector2(p[0], p[1]));
     const fGlass = new T.Mesh(new T.LatheGeometry(fprof, 40), B.glassMat(.2)); fGlass.renderOrder = 7; flask.add(fGlass);
     const fMat = B.liquidMat(0xffffff, .5);
     const fLiq = new T.Mesh(new T.CylinderGeometry(2.55, 3.55, 2.6, 40), fMat); fLiq.position.y = 1.4; fLiq.renderOrder = 3; flask.add(fLiq);
     const drop = new T.Mesh(new T.SphereGeometry(.14, 10, 8), B.liquidMat(0xeaf6ff, .9)); drop.visible = false; B.scene.add(drop);
-    const flame = new T.Mesh(new T.ConeGeometry(.9, 3.6, 14, 1, true), new T.MeshBasicMaterial({ color: 0x5a8dff, transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending })); flame.position.set(11, 4, 2); flame.visible = false; B.scene.add(flame);
-    const lblB = st.label("0.100 M HCl", new T.Vector3(0, by0 + BURH + 5, -4), "tag"), lblF = st.label("Na₂CO₃ 50.00 cm³", new T.Vector3(0, 12, 0), "tag");
-    const fly = setupCam(ctx, { bench: { theta: -.5, phi: 1.2, dist: st.camera.aspect < .9 ? 74 : 66, target: new T.Vector3(1, 21, 0) }, flask: { theta: .25, phi: 1.3, dist: 24, target: new T.Vector3(0, 6, 0) }, burette: { theta: .02, phi: 1.52, dist: 13, target: new T.Vector3(0, 30, -4) } }, "bench");
-    ctx.views([["bench", "සියල්ල"], ["flask", "ප්ලාස්කුව"], ["burette", "බියුරෙට්ටුව"]], "bench", k => { if (k === "burette") { const v = { theta: .02, phi: 1.52, dist: 13, target: new T.Vector3(0, by0 + yOfReading(S.r0 + S.va), -4) }; st.fly(v); ctx.setViewBtn(k); } else fly(k); });
+    const flame = new T.Mesh(new T.ConeGeometry(.9, 3.6, 14, 1, true), new T.MeshBasicMaterial({ color: 0x5a8dff, transparent: true, opacity: .7, depthWrite: false, blending: T.AdditiveBlending })); flame.position.set(13, 8.6, 1); flame.visible = false; B.scene.add(flame);
+    const bnBase = new T.Mesh(new T.CylinderGeometry(2.2, 2.5, 1, 24), sb.material); bnBase.position.set(13, .5, 1); B.scene.add(bnBase);
+    const bnTube = new T.Mesh(new T.CylinderGeometry(.7, .8, 6, 24), rod.material); bnTube.position.set(13, 3.8, 1); B.scene.add(bnTube);
+    const lblB = st.label("0.100 M HCl", new T.Vector3(0, by0 + BURH + 5, 0), "tag"), lblF = st.label("Na₂CO₃ 50.00 cm³", new T.Vector3(0, 12, 0), "tag");
+    const fly = setupCam(ctx, { bench: { theta: -.5, phi: 1.2, dist: st.camera.aspect < .9 ? 74 : 66, target: new T.Vector3(1, 21, 0) }, flask: { theta: .25, phi: 1.3, dist: 24, target: new T.Vector3(0, 6, 0) }, burette: { theta: .02, phi: 1.52, dist: 13, target: new T.Vector3(0, 30, 0) } }, "bench");
+    ctx.views([["bench", "සියල්ල"], ["flask", "ප්ලාස්කුව"], ["burette", "බියුරෙට්ටුව"]], "bench", k => { if (k === "burette") { const v = { theta: .02, phi: 1.52, dist: 13, target: new T.Vector3(0, by0 + yOfReading(S.r0 + S.va), 0) }; st.fly(v); ctx.setViewBtn(k); } else fly(k); });
 
     const S = { r0: 0, va: 0, flow: 0, pp: false, mo: false, warm: false, v1: null, v2: null, curve: [] };
     function newTrial() { S.r0 = Math.round((.1 + Math.random() * .9) * 20) / 20; S.va = 0; S.flow = 0; S.pp = false; S.mo = false; S.warm = false; S.v1 = null; S.v2 = null; S.curve = []; flame.visible = false; visuals(); }
@@ -402,7 +404,7 @@
       if (S.flow > 0) {
         const before = S.va; S.va = Math.min(49 - S.r0, S.va + S.flow * s);
         if (Math.floor(before * 10) !== Math.floor(S.va * 10)) S.curve.push([S.va, pH(S.va, S.warm)]);
-        dropT += s; drop.visible = true; drop.position.set(0, by0 - ((dropT * 3) % 1) * 8, -4 + ((dropT * 3) % 1) * 4);
+        dropT += s; drop.visible = true; drop.position.set(0, by0 - ((dropT * 3) % 1) * 8, 0);
         visuals();
       } else drop.visible = false;
       return true;
@@ -449,7 +451,8 @@
       pane.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.flow = +b.dataset.f; render(); });
       on("#pxDrop", () => { S.flow = 0; S.va = Math.min(49, S.va + .05); S.curve.push([S.va, pH(S.va, S.warm)]); visuals(); render(); });
       on("#pxMO", () => { S.flow = 0; S.mo = true; visuals(); render(); });
-      on("#pxWarm", async () => { S.flow = 0; S.warm = true; flame.visible = true; await st.tween(1500, () => visuals()); flame.visible = false; visuals(); render(); });
+      on("#pxWarm", async () => { S.flow = 0; S.warm = true; const f0 = flask.position.clone(), f1 = new T.Vector3(13, 10.6, 1), go = (a, b) => st.tween(650, k => { flask.position.lerpVectors(a, b, k); flask.position.y += Math.sin(k * Math.PI) * 2; });
+        await go(f0, f1); flame.visible = true; await st.tween(1500, () => visuals()); flame.visible = false; await go(f1, f0); flask.position.copy(f0); visuals(); render(); });
       on("#pxEnd", () => {
         S.flow = 0; const v = Math.round(S.va * 20) / 20;
         if (S.v1 == null) { S.v1 = v; ctx.hint("පළමු අන්ත ලක්ෂ්‍යය සටහන් කළා: " + v.toFixed(2) + " cm³", 2400); render(); }

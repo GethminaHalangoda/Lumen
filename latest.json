@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.2",
-    "versionCode":  50202,
-    "file":  "apk/Lumen-5.2.2.apk",
-    "size":  2910448,
-    "sha256":  "666331ace84c4728475117939e316d11907d65101c7e74f781ee276e1205f63a",
+    "versionName":  "5.2.3",
+    "versionCode":  50203,
+    "file":  "apk/Lumen-5.2.3.apk",
+    "size":  3549439,
+    "sha256":  "6175ba41144622a0d6bd4fa7e9c0ec318766d8060dc5aa1984604aab1740d306",
     "date":  "2026-12-24",
-    "notes":  "Practical names now match the official Sinhala handbooks word for word, and Preferences is simpler."
+    "notes":  "The practicals now happen in a real laboratory, with a chalkboard, sharper 3D apparatus, real flames and new pictures, and they run much more smoothly on phones. Dark mode has its own dark lab. Fixes Physics 5 with small weights, the timer size on PC monitors and the Settings layout on phones."
 }

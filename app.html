@@ -1302,7 +1302,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.2">
+<link rel="stylesheet" href="practicals.css?v=5.2.3">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1323,6 +1323,8 @@ html[data-tab="timer"][data-tab] .readout{gap:0}
 html[data-tab="timer"][data-tab] #time{font-family:"Lumen Digits",Impact,sans-serif;font-weight:400!important;letter-spacing:0;line-height:1;color:var(--gd);font-size:min(calc((100cqh - 34px)*.86),41cqw)!important;transition:color .4s}
 html[data-tab="timer"][data-tab] #time.long{font-size:min(calc((100cqh - 34px)*.86),31cqw)!important}
 html[data-tab="timer"][data-tab] #time.long:has(>:nth-child(8)){font-size:min(calc((100cqh - 34px)*.86),26.5cqw)!important}
+/* PC monitors: the digits stay a comfortable size instead of growing with the screen */
+@media(min-width:1000px){html[data-tab="timer"][data-tab]:not(:fullscreen) #time{font-size:min(calc((100cqh - 34px)*.62),25cqw,340px)!important}html[data-tab="timer"][data-tab]:not(:fullscreen) #time.long{font-size:min(calc((100cqh - 34px)*.62),22cqw,300px)!important}html[data-tab="timer"][data-tab]:not(:fullscreen) #time.long:has(>:nth-child(8)){font-size:min(calc((100cqh - 34px)*.62),19cqw,280px)!important}}
 html[data-tab="timer"][data-tab] #time .d{width:.5em;height:1.08em;line-height:1.08em;}
 html[data-tab="timer"][data-tab] #time .colon{width:.25em;transform:none;line-height:1.08em}
 html[data-tab="timer"][data-tab] #time .d:nth-last-child(-n+2){opacity:.42}
@@ -1554,6 +1556,8 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 :is(#_,html):not([data-tab="timer"]) .subj-row :is(input.field,.subj-edit,.subj-del){background:none!important}:is(#_,html):not([data-tab="timer"]) .subj-row input.field:focus{background:var(--gs)!important}:is(#_,html):not([data-tab="timer"]) #panel-subjects #addSubjectBtn{border-radius:99px}
 :is(#_,html):not([data-tab="timer"]) .mr-ic{border-radius:50%}
 /* settings */
+:is(#_,html):not([data-tab="timer"]) .stepper output,:is(#_,html):not([data-tab="timer"]) .gstep output{font-size:1.7rem;min-width:2.1ch}
+@media(max-width:760px){:is(#_,html):not([data-tab="timer"]) .pref:has(>.switch,>.stepper,>.gstep,>.btn.small){flex-direction:row;align-items:center;justify-content:space-between;gap:14px}:is(#_,html):not([data-tab="timer"]) .pref>div:first-child{min-width:0}:is(#_,html):not([data-tab="timer"]) .pref>:is(.switch,.stepper,.gstep,.btn){flex:none}}
 /* practicals */
 :is(#_,html):not([data-tab="timer"]) .px-hero{background:none;border:0;padding:0 2px 4px}:is(#_,html):not([data-tab="timer"]) .px-hero::after,:is(#_,html):not([data-tab="timer"]) .px-hero h2{display:none}:is(#_,html):not([data-tab="timer"]) .px-hero p{margin-top:8px}:is(#_,html):not([data-tab="timer"]) .px-hero small{color:var(--gd);font-size:.8rem}
 :is(#_,html):not([data-tab="timer"]) .px-filter button{background:none;border-color:transparent;color:var(--gi);min-height:40px}:is(#_,html):not([data-tab="timer"]) .px-filter button[aria-pressed="true"]{background:var(--gd);border-color:var(--gd);color:var(--got)}
@@ -2104,10 +2108,10 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.2"></script>
-<script src="app.js?v=5.2.2"></script>
-<script src="visit.js?v=5.2.2" defer></script>
-<script src="practicals.js?v=5.2.2"></script>
+<script src="firebase-config.js?v=5.2.3"></script>
+<script src="app.js?v=5.2.3"></script>
+<script src="visit.js?v=5.2.3" defer></script>
+<script src="practicals.js?v=5.2.3"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

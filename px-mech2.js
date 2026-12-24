@@ -24,52 +24,112 @@
   function build5(ctx) {
     const R = room(ctx), T = R.T, st = R.st, ui = PX.ui;
     let d = PX.store.get("px-pgram5", null);
-    if (!d) { d = { pan: 10, unk: 64 + Math.round(rnd(0, 18)) }; PX.store.set("px-pgram5", d); }
+    if (!d || d.unk < 100) { d = { pan: 10, unk: 122 + Math.round(rnd(0, 26)) }; PX.store.set("px-pgram5", d); }   // the body balances with the usual w₁ and w₂
     const S = { w1: 100, w2: 120, w3: 150, phase: 1, step: 1, marked: null, scale: 20, run1: null, run2: null, busy: false };
-    // the board, pulleys, strings and pans
-    const board = new T.Mesh(new T.BoxGeometry(44, 40, 1), new T.MeshStandardMaterial({ color: 0x9b7650, roughness: .8 })); board.position.set(0, 26, -10); R.scene.add(board);
-    const paper = new T.Mesh(new T.PlaneGeometry(28, 20), new T.MeshStandardMaterial({ color: 0xfbfbf7, roughness: .95 })); paper.position.set(0, 26, -9.4); R.scene.add(paper);
-    const PA = new T.Vector3(-19, 44, -8.8), PB = new T.Vector3(19, 44, -8.8);
-    [PA, PB].forEach(p => { const w = new T.Mesh(new T.CylinderGeometry(1.6, 1.6, .6, 24), R.metal); w.rotation.x = Math.PI / 2; w.position.copy(p); R.scene.add(w); });
-    const sMat = new T.MeshStandardMaterial({ color: 0x222222 });
-    const strs = [0, 1, 2, 3, 4].map(() => { const m = new T.Mesh(new T.CylinderGeometry(.07, .07, 1, 6), sMat); R.scene.add(m); return m; });
-    const seg = (m, a, b) => { const dir = new T.Vector3().subVectors(b, a), L = dir.length(); m.scale.y = L; m.position.copy(a).addScaledVector(dir, .5); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.normalize()); };
-    const pans = [0, 1, 2].map(i => { const g = new T.Group(); R.scene.add(g); const p = new T.Mesh(new T.CylinderGeometry(2.2, 2.2, .3, 24), R.metal); g.add(p); const wt = new T.Mesh(new T.CylinderGeometry(1.4, 1.4, 1, 20), new T.MeshStandardMaterial({ color: i === 1 ? 0x8a6a3a : 0x6b7280, metalness: .6 })); wt.position.y = .8; g.add(wt); g.userData.wt = wt; return g; });
-    const stone = new T.Mesh(new T.DodecahedronGeometry(1.3), new T.MeshStandardMaterial({ color: 0x7a7468, roughness: .9 })); R.scene.add(stone); stone.visible = false;
-    const knot = new T.Mesh(new T.SphereGeometry(.35, 12, 8), sMat); R.scene.add(knot);
-    const mirror = new T.Mesh(new T.BoxGeometry(6, .8, .2), new T.MeshPhysicalMaterial({ color: 0xdde8ee, metalness: .9, roughness: .05 })); mirror.visible = false; R.scene.add(mirror);
-    st.label("w₁", PA.clone().add(new T.Vector3(-3, -2, 1)), "tag"); st.label("w₂", PB.clone().add(new T.Vector3(3, -2, 1)), "tag");
-    camSet(st, { all: { theta: 0, phi: 1.42, dist: st.camera.aspect < .9 ? 92 : 72, target: new T.Vector3(0, 26, -6) } }, "all");
+    /* the board with its paper, two grooved pulleys, and three pans on strings of fixed length */
+    const PZ = -8.8, RP = 1.6, FLOOR = .55, STR = 45, MID = 9;       // pulley groove radius; length of each side string and of the middle one
+    const wood = new T.MeshStandardMaterial({ color: 0xa67c50, roughness: .8 }), brass = new T.MeshStandardMaterial({ color: 0xc79a45, metalness: .9, roughness: .28 }), steel = new T.MeshStandardMaterial({ color: 0xb4bbc4, metalness: .9, roughness: .25 });
+    const add = (g, m, x, y, z, to) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); (to || R.scene).add(o); return o; };
+    add(new T.BoxGeometry(44, 42, 1), wood, 0, 27, -10.6);
+    [-17, 17].forEach(x => { add(new T.BoxGeometry(2, 47, 1.2), wood, x, 23.5, -11.8); add(new T.BoxGeometry(2.4, 1, 13), wood, x, .5, -14); });
+    const W0 = 34, H0 = 28, PY = 26;                                 // the paper
+    add(new T.BoxGeometry(W0, H0, .06), new T.MeshStandardMaterial({ color: 0xf4f2ea, roughness: .95 }), 0, PY, -10.05);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(q => { add(new T.SphereGeometry(.42, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), brass, q[0] * (W0 / 2 - 1.2), PY + q[1] * (H0 / 2 - 1.2), -10).rotation.x = Math.PI / 2; });
+    const PA = new T.Vector3(-19, 44, PZ), PB = new T.Vector3(19, 44, PZ);
+    const wheelG = new T.LatheGeometry([[.3, -.35], [1.05, -.2], [1.35, -.36], [1.92, -.36], [1.92, -.24], [RP - .06, -.05], [RP - .06, .05], [1.92, .24], [1.92, .36], [1.35, .36], [1.05, .2], [.3, .35]].map(p => new T.Vector2(p[0], p[1])), 56);
+    const wheels = [PA, PB].map(p => {
+      const w = new T.Group(); w.position.copy(p); R.scene.add(w);
+      add(wheelG, steel, 0, 0, 0, w).rotation.x = Math.PI / 2;
+      for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, h = add(new T.CylinderGeometry(.2, .2, .44, 16), R.dark, Math.cos(a) * .72, Math.sin(a) * .72, 0, w); h.rotation.x = Math.PI / 2; }
+      add(new T.CylinderGeometry(.24, .24, 2.2, 18), brass, p.x, p.y, PZ - .7).rotation.x = Math.PI / 2;
+      add(new T.CylinderGeometry(.42, .42, .22, 6), brass, p.x, p.y, PZ + .48).rotation.x = Math.PI / 2;
+      add(new T.BoxGeometry(1.5, 4.4, .3), steel, p.x, p.y - .6, -9.95);
+      return w;
+    });
+    const sMat = new T.MeshStandardMaterial({ color: 0x1d2026, roughness: .8 });
+    const strs = [0, 1, 2, 3, 4].map(() => add(new T.CylinderGeometry(.08, .08, 1, 8), sMat, 0, 0, 0));
+    const UP = new T.Vector3(0, 1, 0), seg = (m, a, b) => { const dir = new T.Vector3().subVectors(b, a), L = Math.max(.001, dir.length()); m.scale.y = L; m.position.copy(a).addScaledVector(dir, .5); m.quaternion.setFromUnitVectors(UP, dir.normalize()); };
+    // the string that lies in each groove: short links, as many as the wrap needs
+    const NARC = 14, arcs = [0, 1].map(() => Array.from({ length: NARC }, () => add(new T.CylinderGeometry(.08, .08, 1, 8), sMat, 0, 0, 0)));
+    const WCOL = [0x8b929b, 0xc08f3f, 0x8b929b];
+    const slotted = (() => { const s = new T.Shape(); s.absarc(0, 0, 1.45, .13, Math.PI * 2 - .13); s.lineTo(.18, -.18); s.absarc(0, 0, .2, Math.PI * 2 - .8, .8, true); s.lineTo(1.43, .18); const g = new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 40 }); g.rotateX(-Math.PI / 2); return g; })();
+    const DISCS = [100, 50, 20, 10, 5, 2, 1];                        // the slotted masses in the box, in grams
+    const pans = [0, 1, 2].map(i => {
+      const g = new T.Group(); R.scene.add(g);
+      add(new T.LatheGeometry([[0, -.12], [2, -.12], [2.25, .02], [2.3, .16], [2.2, .16], [2.1, .06], [0, .06]].map(p => new T.Vector2(p[0], p[1])), 56), steel, 0, 0, 0, g);
+      add(new T.CylinderGeometry(.09, .09, 3.6, 12), steel, 0, 1.8, 0, g);
+      const hook = add(new T.TorusGeometry(.3, .08, 10, 24, Math.PI * 1.5), steel, 0, 3.85, 0, g); hook.rotation.z = -Math.PI * .75;
+      const mat = new T.MeshStandardMaterial({ color: WCOL[i], metalness: .85, roughness: .3 }), pile = new T.Group(); g.add(pile);
+      const discs = Array.from({ length: 7 }, (_, k) => { const m = add(slotted, mat, 0, 0, 0, pile); m.rotation.y = k * 2.2; return m; });
+      g.userData = { load(w) { let y = .08, n = 0, left = w; for (const v of DISCS) while (left >= v && n < discs.length) { left -= v; const m = discs[n++], h = v >= 50 ? .34 + v / 180 : .22, r = v >= 50 ? 1 : .55 + v / 60; m.visible = true; m.scale.set(r, h - .03, r); m.position.y = y; y += h; } for (; n < discs.length; n++) discs[n].visible = false; }, pile };
+      return g;
+    });
+    const stoneG = new T.IcosahedronGeometry(1.35, 3); { const p = stoneG.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = Math.sin(v.x * 2.7 + 1) * Math.cos(v.y * 3.1) * Math.sin(v.z * 2.3 + 2); v.multiplyScalar(1 + n * .13); p.setXYZ(i, v.x * 1.15, v.y * .82, v.z); } stoneG.computeVertexNormals(); }
+    const stone = add(stoneG, new T.MeshStandardMaterial({ color: 0x7d776b, roughness: .92 }), 0, 1.15, 0, pans[2]); stone.visible = false;
+    const knot = add(new T.SphereGeometry(.3, 20, 14), sMat, 0, 0, 0);
+    const mirror = add(new T.BoxGeometry(6, .8, .14), new T.MeshStandardMaterial({ color: 0xe8f0f4, metalness: 1, roughness: .03 }), 0, 0, 0); mirror.visible = false;
+    st.label("w₁", PA.clone().add(new T.Vector3(-3.4, 1.5, 1)), "tag"); st.label("w₂", PB.clone().add(new T.Vector3(3.4, 1.5, 1)), "tag");
+    camSet(st, { all: { theta: .16, phi: 1.4, dist: st.camera.aspect < .9 ? 96 : 74, target: new T.Vector3(0, 25, -6) } }, "all");
     const W3 = () => S.phase === 1 ? S.w3 : d.unk;                     // the middle load (the body, w₃′, in the second run)
     const loads = () => [S.w1 + d.pan, S.w2 + d.pan, W3() + d.pan];
-    const angles = () => { const [a, b, c] = loads(); const c1 = (a * a + c * c - b * b) / (2 * a * c), c2 = (b * b + c * c - a * a) / (2 * b * c); if (Math.abs(c1) >= 1 || Math.abs(c2) >= 1) return null; return [Math.acos(c1), Math.acos(c2)]; };
-    let wob = 0;
-    const vis = () => {
-      const ag = angles(); let O;
-      if (ag) {
-        // intersect the line from A going down-right at θ1 from the vertical with the line from B going down-left at θ2
-        const u1 = new T.Vector3(Math.sin(ag[0]), -Math.cos(ag[0]), 0), u2 = new T.Vector3(-Math.sin(ag[1]), -Math.cos(ag[1]), 0);
-        const det = u1.x * (-u2.y) - u1.y * (-u2.x), dx = PB.x - PA.x, dy = PB.y - PA.y, t = (dx * (-u2.y) - dy * (-u2.x)) / det;
-        O = PA.clone().addScaledVector(u1, t);
-      } else O = new T.Vector3(0, 40, -8.8);
-      O.y += Math.sin(performance.now() / 120) * wob;
-      knot.position.copy(O);
-      const p1 = PA.clone().add(new T.Vector3(-1.6, 0, 0)), p2 = PB.clone().add(new T.Vector3(1.6, 0, 0));
-      const h1 = p1.clone().setY(16), h2 = p2.clone().setY(18), h3 = O.clone().setY(O.y - 14);
-      seg(strs[0], O, PA); seg(strs[1], O, PB); seg(strs[2], p1, h1); seg(strs[3], p2, h2); seg(strs[4], O, h3);
-      pans[0].position.copy(h1).add(new T.Vector3(0, -.3, 0)); pans[1].position.copy(h2).add(new T.Vector3(0, -.3, 0)); pans[2].position.copy(h3).add(new T.Vector3(0, -.3, 0));
-      pans[2].userData.wt.visible = S.phase === 1; stone.visible = S.phase === 2; stone.position.copy(h3).add(new T.Vector3(0, 1, 0));
-      const [a, b, c] = [S.w1, S.w2, W3()]; pans[0].userData.wt.scale.y = .4 + a / 100; pans[2].userData.wt.scale.y = .4 + c / 100; pans[1].userData.wt.scale.y = .4 + b / 100;
-      st.invalidate();
-      return O;
+    /** Where the knot rests, and whether a parallelogram can be drawn there.
+        ok · edge (balanced, but not over the paper) · side (w₃ is too light for the difference between w₁ and w₂: the knot is pulled to a pulley) · drop (w₃ is too heavy: its pan sinks to the bench) */
+    const rest = () => {
+      const [a, b, c] = loads(), c1 = (a * a + c * c - b * b) / (2 * a * c), c2 = (b * b + c * c - a * a) / (2 * b * c), low = FLOOR + MID;
+      if (c >= a + b) return { k: "drop", x: 19 * (b - a) / (a + b), y: low };
+      // both strings must rise from the knot to their pulleys, so neither may lean past the horizontal
+      if (c1 < .06 || c2 < .06) return b > a ? { k: "side", x: PB.x - 3.1, y: PB.y - 1.1 } : { k: "side", x: PA.x + 3.1, y: PA.y - 1.1 };
+      const p = Math.acos(c1), q = Math.acos(c2), A = [PA.x + RP * Math.cos(p), PA.y + RP * Math.sin(p)], Bq = [PB.x - RP * Math.cos(q), PB.y + RP * Math.sin(q)];
+      // A + s(sin p, -cos p) = B + r(-sin q, -cos q)
+      const dx = Bq[0] - A[0], dy = Bq[1] - A[1], det = Math.sin(p) * Math.cos(q) + Math.cos(p) * Math.sin(q), s = (dx * Math.cos(q) - dy * Math.sin(q)) / det;
+      const x = A[0] + s * Math.sin(p), y = A[1] - s * Math.cos(p);
+      if (y < low) return { k: "drop", x, y: low };
+      const inside = Math.abs(x) < W0 / 2 - 2 && y < PY + H0 / 2 - 2 && y > PY - H0 / 2 + 3;
+      return { k: inside ? "ok" : "edge", x, y, ang: [p, q] };
     };
-    st.tick(dt => { if (wob > .01) { wob *= Math.pow(.15, dt / 1000); vis(); } else if (wob) { wob = 0; vis(); } return true; });
+    const angles = () => { const r = rest(); return r.k === "ok" ? r.ang : null; };
+    const WHY = {
+      side: "w₃ අනෙක් භාර දෙකේ වෙනසට වඩා ප්‍රමාණවත් තරම් විශාල නොවන නිසා ගැටය බර වැඩි පැත්තේ කප්පිය වෙත ඇදී යයි; සමතුලිතතාවක් නොලැබේ. w₁ හා w₂ ආසන්න අගයන්ට ගන්න, නැතහොත් w₃ වැඩි කරන්න.",
+      drop: "w₃ අනෙක් භාර දෙකට වඩා බර වැඩි නිසා මැද තැටිය මේසය මත රැඳේ; සමතුලිතතාවක් නොලැබේ. w₃ අඩු කරන්න, නැතහොත් w₁ හා w₂ වැඩි කරන්න.",
+      edge: "සමතුලිත වුවත් ගැටය කඩදාසියේ සීමාවෙන් පිටත ය. තන්තුවල දිශා සලකුණු කළ හැකි වන සේ භාර වෙනස් කරන්න."
+    };
+    let wob = 0, wt = 0, run = false; const cur = new T.Vector3(0, 0, PZ), aim = new T.Vector3(0, 0, PZ), O = new T.Vector3();
+    /** Lay every string from the knot, over its pulley and down to its pan. */
+    const lay = () => {
+      O.copy(cur); O.y += Math.sin(wt / 120) * wob;
+      knot.position.copy(O);
+      [[PA, 1], [PB, -1]].forEach(([P, s], i) => {
+        const D = Math.max(RP + .02, Math.hypot(O.x - P.x, O.y - P.y)), phi = Math.atan2(O.y - P.y, (O.x - P.x) * s), be = Math.acos(RP / D), a0 = phi + be;     // mirrored so that both sides read the same
+        const pt = a => new T.Vector3(P.x + s * RP * Math.cos(a), P.y + RP * Math.sin(a), PZ);
+        seg(strs[i], O, pt(a0));
+        for (let k = 0; k < NARC; k++) seg(arcs[i][k], pt(a0 + (Math.PI - a0) * k / NARC), pt(a0 + (Math.PI - a0) * (k + 1) / NARC));
+        const h = Math.max(FLOOR + 4.1, P.y - (STR - Math.sqrt(Math.max(0, D * D - RP * RP)) - RP * (Math.PI - a0))), top = pt(Math.PI), end = top.clone().setY(h);
+        seg(strs[2 + i], top, end); pans[i].position.set(end.x, h - 4.1, PZ); wheels[i].rotation.z = -s * h / RP;
+      });
+      const y3 = Math.max(FLOOR, O.y - MID); pans[2].position.set(O.x, y3, PZ); seg(strs[4], O, new T.Vector3(O.x, y3 + 4.1, PZ));
+      st.invalidate();
+    };
+    /** Move to the resting place for these loads (gliding, unless it is the first time). */
+    const vis = now => {
+      const r = rest(); aim.set(r.x, r.y, PZ); if (now) cur.copy(aim);
+      [S.w1, S.w2, W3()].forEach((w, i) => pans[i].userData.load(w)); pans[2].userData.pile.visible = S.phase === 1; stone.visible = S.phase === 2;
+      lay(); if (!run && (wob || cur.distanceTo(aim) > .01)) { run = true; st.tick(step); }
+      return aim.clone();
+    };
+    const step = dt => {
+      wt += dt; cur.lerp(aim, 1 - Math.exp(-dt / 130)); if (cur.distanceTo(aim) < .02) cur.copy(aim);
+      wob = wob > .01 ? wob * Math.pow(.15, dt / 1000) : 0; lay();
+      run = wob > 0 || !cur.equals(aim); return run;
+    };
+    vis(true);
     // the construction on paper (2D canvas)
     function drawCon(cv, run) {
-      if (!cv || !run) return; const g = cv.getContext("2d"), W = cv.width, H = cv.height, cm = 22;
+      if (!cv || !run) return; const g = cv.getContext("2d"), W = cv.width, H = cv.height;
       g.fillStyle = "#fbfbf7"; g.fillRect(0, 0, W, H);
-      g.strokeStyle = "rgba(0,0,0,.06)"; for (let x = 0; x < W; x += cm) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += cm) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-      const O = { x: W / 2, y: H * .82 }, s = run.scale;
+      const O = { x: W / 2, y: H * .88 }, s = run.scale;
+      // draw as large as fits: heavy loads on a small scale would run off the sheet
+      const hi = (run.f1 * Math.cos(run.a1) + run.f2 * Math.cos(run.a2)) / s, wd = Math.max(run.f1 * Math.sin(run.a1), run.f2 * Math.sin(run.a2)) / s, cm = Math.min(40, (O.y - 34) / hi, (W / 2 - 40) / wd);
+      g.strokeStyle = "rgba(0,0,0,.07)"; g.lineWidth = 1; for (let x = O.x % cm; x < W; x += cm) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = O.y % cm; y < H; y += cm) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
       const A = { x: O.x - Math.sin(run.a1) * run.f1 / s * cm, y: O.y - Math.cos(run.a1) * run.f1 / s * cm }, B = { x: O.x + Math.sin(run.a2) * run.f2 / s * cm, y: O.y - Math.cos(run.a2) * run.f2 / s * cm }, C = { x: A.x + B.x - O.x, y: A.y + B.y - O.y };
       g.lineWidth = 3; g.strokeStyle = "#1c7ed6"; g.beginPath(); g.moveTo(O.x, O.y); g.lineTo(A.x, A.y); g.moveTo(O.x, O.y); g.lineTo(B.x, B.y); g.stroke();
       g.setLineDash([8, 6]); g.strokeStyle = "#555"; g.beginPath(); g.moveTo(A.x, A.y); g.lineTo(C.x, C.y); g.lineTo(B.x, B.y); g.stroke(); g.setLineDash([]);
@@ -86,10 +146,10 @@
     }
     const W = [50, 80, 100, 120, 150, 200];
     function render() {
-      let h; const ag = angles();
+      let h; const where = rest().k, ag = where === "ok";
       const chips = (k, lbl) => '<div class="px-chips"><span style="align-self:center;font-weight:700">' + lbl + "</span>" + W.map(w => '<button type="button" class="px-chip" data-w="' + k + ":" + w + '" aria-pressed="' + (S[k] === w) + '">' + w + " g</button>").join("") + "</div>";
       if (S.step === 1) h = ui.step(1, 4, S.phase === 1 ? "භාර තැබීම" : "වස්තුව (w₃′) තැබීම", S.phase === 1 ? "කඩදාසිය පුවරුවට සවි කර w₁, w₂ හා w₃ භාර තැටි මත තබන්න. මැද භාරය මඳක් පහළට අදිනු ලැබ නිදහස් කළ විට එය මුල් පිහිටීමට නැවත පැමිණේ දැයි පරීක්ෂා කරන්න (ඝර්ෂණය පරීක්ෂාව)." : "භාරය ඉවත් කර මැද තැටිය මත දී ඇති වස්තුව (w₃′) තබන්න. w₁ හා w₂ වෙනස් නොකර පෙර පරිදි පරීක්ෂණය නැවත කරන්න.",
-        (S.phase === 1 ? chips("w1", "w₁") + chips("w2", "w₂") + chips("w3", "w₃") : "") + (ag ? "" : '<p class="px-tip">මෙම භාර සමඟ සමතුලිතතාවක් නොලැබේ (එක් භාරයක් අනෙක් දෙකේ එකතුවට වඩා විශාල ය). භාර වෙනස් කරන්න.</p>') +
+        (S.phase === 1 ? chips("w1", "w₁") + chips("w2", "w₂") + chips("w3", "w₃") : "") + (S.phase === 2 && !ag ? chips("w1", "w₁") + chips("w2", "w₂") : "") + (ag ? "" : '<p class="px-tip">' + WHY[where] + "</p>") +
         '<div class="px-row"><button type="button" class="px-btn wide" id="pxPull">මැද භාරය අදිමින් නිදහස් කරන්න</button><button type="button" class="px-btn pri wide" id="pxNext"' + (ag ? "" : " disabled") + ">ඉදිරියට</button></div>");
       else if (S.step === 2) h = ui.step(2, 4, "තන්තුවල දිශා සලකුණු කිරීම", "සමචතුරස්‍රය තන්තුවලට ලම්බකව තබා හෝ තල දර්පණ තීරුව තන්තුව යටින් තබා තන්තුව එහි ම ප්‍රතිබිම්බය වසන තෙක් සකසා, එක් එක් තන්තුවේ ප්‍රක්ෂේපණය කඩදාසිය මත තිත් දෙකකින් සලකුණු කරන්න.",
         '<div class="px-row"><button type="button" class="px-btn pri wide" id="pxMark"' + (S.busy ? " disabled" : "") + ">තන්තු තුනම සලකුණු කරන්න</button></div>");
@@ -103,9 +163,9 @@
       const pane = ctx.pane;
       pane.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.w.split(":"); S[k] = +v; render(); });
       pane.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { S.scale = +b.dataset.s; render(); });
-      on(pane, "#pxPull", () => { wob = 2.4; ctx.hint("මැද තැටිය මුල් පිහිටීමට නැවත පැමිණේ ⇒ ඝර්ෂණය නොසැලකිය හැකි තරම් ය.", 2600); });
+      on(pane, "#pxPull", () => { wob = 2.4; wt = 0; vis(); ctx.hint("මැද තැටිය මුල් පිහිටීමට නැවත පැමිණේ ⇒ ඝර්ෂණය නොසැලකිය හැකි තරම් ය.", 2600); });
       on(pane, "#pxNext", () => { S.step = 2; render(); });
-      on(pane, "#pxMark", async () => { S.busy = true; render(); const O = vis(); mirror.visible = true; for (const p of [PA, PB, O.clone().setY(O.y - 10)]) { const from = mirror.position.clone(); await st.tween(500, k => mirror.position.lerpVectors(from, O.clone().lerp(p, .5).setZ(-8.5), k)); } mirror.visible = false; S.busy = false; S.step = 3; render(); });
+      on(pane, "#pxMark", async () => { S.busy = true; render(); const O = vis(); mirror.visible = true; for (const p of [PA, PB, O.clone().setY(O.y - 10)]) { const from = mirror.position.clone(); await st.tween(500, k => mirror.position.lerpVectors(from, O.clone().lerp(p, .5).setZ(-9.4), k)); } mirror.visible = false; S.busy = false; S.step = 3; render(); });
       on(pane, "#pxDraw", () => { const run = runOf(); if (S.phase === 1) S.run1 = run; else S.run2 = run; ctx.results.add({ ph: S.phase, OC: run.OC, ts: Date.now() }); S.step = 4; render(); });
       on(pane, "#pxPhase2", () => { S.phase = 2; S.step = 1; render(); });
       on(pane, "#pxAgain", () => { S.phase = 1; S.step = 1; S.run1 = S.run2 = null; render(); });

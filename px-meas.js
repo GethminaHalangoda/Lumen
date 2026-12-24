@@ -20,7 +20,7 @@
     g.strokeStyle = "#111"; g.fillStyle = "#111"; g.textAlign = "center";
     for (let mm = Math.max(0, Math.floor(v - 9)); mm <= v + 18; mm++) { const x = xOf(mm), L = mm % 10 === 0 ? 70 : mm % 5 === 0 ? 52 : 36; g.lineWidth = mm % 10 === 0 ? 4 : 2.4; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 - L); g.stroke(); g.font = "bold " + (mm % 10 === 0 ? 34 : 22) + "px sans-serif"; if (mm % 10 === 0) g.fillText(String(mm / 10), x, 58); else if (mm % 5 === 0) g.fillText(String(mm % 10), x, 84); }
     for (let k = 0; k <= 10; k++) { const x = xOf(v + k * .9), L = k % 5 === 0 ? 62 : 40; g.lineWidth = k % 5 === 0 ? 4 : 2.4; g.beginPath(); g.moveTo(x, y0 + 2); g.lineTo(x, y0 + 2 + L); g.stroke(); g.font = "bold " + (k % 5 === 0 ? 28 : 18) + "px sans-serif"; g.fillText(String(k), x, y0 + 98); }
-    g.font = "bold 20px sans-serif"; g.fillStyle = "#6b5b3a"; g.textAlign = "left"; g.fillText("cm · ප්‍රධාන පරිමාණය", 10, 24); g.fillText("වර්නියරය", 10, H - 12);
+    g.font = "bold 20px sans-serif"; g.fillStyle = "#6b5b3a"; g.textAlign = "left"; g.fillText("cm · ප්‍රධාන පරිමාණය", 10, 24); g.fillText("ව’නියරය", 10, H - 12);
   }
   function drawMicro(g, W, H, v) {
     g.fillStyle = "#eef0f2"; g.fillRect(0, 0, W, H);
@@ -131,14 +131,24 @@
     const U = .3, cal = new T.Group(); cal.position.set(-14, 10, 4); R.scene.add(cal);
     const steel = new T.MeshStandardMaterial({ color: 0xc8ccd2, metalness: .9, roughness: .28 });
     const scTex = kit.canvasTex(1024, 64, (g, w) => { g.fillStyle = "#d5d9de"; g.fillRect(0, 0, w, 64); g.fillStyle = "#111"; for (let mm = 0; mm <= 150; mm++) { const x = 20 + mm * (w - 40) / 150; g.fillRect(x, 0, 1.6, mm % 10 === 0 ? 30 : mm % 5 === 0 ? 22 : 14); if (mm % 10 === 0) { g.font = "bold 18px sans-serif"; g.fillText(String(mm / 10), x - 4, 52); } } });
+    const tool = new T.MeshStandardMaterial({ color: 0xb9bec5, metalness: .92, roughness: .24 }), shade = new T.MeshStandardMaterial({ color: 0x7d848d, metalness: .85, roughness: .4 });
+    /** A flat steel part cut from an outline [x, y], with softened edges. */
+    const plate = (pts, d, mat, to, z) => { const g = new T.ExtrudeGeometry(new T.Shape(pts.map(p => new T.Vector2(p[0], p[1]))), { depth: d - .08, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 2 }); g.translate(0, 0, -d / 2 + .04); const m = new T.Mesh(g, mat); m.position.z = z || 0; to.add(m); return m; };
     const beam = new T.Mesh(new T.BoxGeometry(160 * U + 4, 2.4, .5), [steel, steel, steel, steel, new T.MeshStandardMaterial({ map: scTex, metalness: .5, roughness: .4 }), steel]); beam.position.set(150 * U / 2, 0, 0); cal.add(beam);
-    const fj = new T.Mesh(new T.BoxGeometry(1.4, 8, .5), steel); fj.position.set(-.7, -4.6, 0); cal.add(fj);
-    const fji = new T.Mesh(new T.BoxGeometry(.8, 3, .4), steel); fji.position.set(-.4, 2.6, 0); cal.add(fji);
+    plate([[0, 1.2], [0, -4.2], [-.25, -8.6], [-.9, -8.6], [-3.1, -3.6], [-3.4, -1.2], [-3.4, 1.2]], .56, tool, cal);              // fixed outside jaw
+    plate([[0, 1], [0, 4.4], [-.18, 4.4], [-1.7, 2.1], [-2.4, 1]], .4, tool, cal, -.05);                                             // fixed inside jaw
     const slide = new T.Group(); cal.add(slide);
-    const sb = new T.Mesh(new T.BoxGeometry(7, 3.2, .8), steel); sb.position.set(3.2, 0, .1); slide.add(sb);
-    const sj = new T.Mesh(new T.BoxGeometry(1.4, 8, .5), steel); sj.position.set(.7, -4.6, 0); slide.add(sj);
-    const sji = new T.Mesh(new T.BoxGeometry(.8, 3, .4), steel); sji.position.set(.4, 2.6, 0); slide.add(sji);
-    const rod = new T.Mesh(new T.CylinderGeometry(.12, .12, 1, 8), steel); rod.rotation.z = Math.PI / 2; cal.add(rod);
+    // the slider is a frame with a window, so the main scale shows through it
+    plate([[0, 1.95], [7.2, 1.95], [7.2, 1.15], [0, 1.15]], .86, tool, slide, .1); plate([[0, -.35], [7.2, -.35], [7.2, -2], [0, -2]], .86, tool, slide, .1);
+    plate([[0, 1.95], [.55, 1.95], [.55, -2], [0, -2]], .86, tool, slide, .1); plate([[6.6, 1.95], [7.2, 1.95], [7.2, -2], [6.6, -2]], .86, tool, slide, .1);
+    const vnTex = kit.canvasTex(512, 128, (g, w, h) => { g.fillStyle = "#e3e6ea"; g.fillRect(0, 0, w, h); g.fillStyle = "#111"; for (let k = 0; k <= 10; k++) { const x = 40 + k * .9 * U / 6 * w; g.fillRect(x - 2, 0, 4, k % 5 === 0 ? 62 : 42); if (k % 5 === 0) { g.font = "bold 40px sans-serif"; g.textAlign = "center"; g.fillText(String(k), x, 108); } } });
+    const vn = new T.Mesh(new T.PlaneGeometry(6, 1.5), new T.MeshStandardMaterial({ map: vnTex, metalness: .3, roughness: .45 })); vn.position.set(3.5, -1.12, .545); slide.add(vn);
+    plate([[0, -2], [0, -4.2], [.25, -8.6], [.9, -8.6], [3.1, -3.6], [3.4, -2]], .56, tool, slide);                                 // moving outside jaw
+    plate([[0, 1.9], [0, 4.4], [.18, 4.4], [1.7, 2.6], [2.4, 1.9]], .4, tool, slide, .06);
+    const lockS = new T.Mesh(new T.CylinderGeometry(.2, .2, .7, 16), shade); lockS.position.set(3.6, 2.2, .1); slide.add(lockS);
+    const lockK = new T.Mesh(new T.CylinderGeometry(.55, .55, .6, 12), shade); lockK.position.set(3.6, 2.75, .1); slide.add(lockK);
+    plate([[4.6, -2], [4.75, -2.5], [5.1, -2.75], [6.2, -2.75], [6.6, -2.5], [6.75, -2]], .8, shade, slide, .1);                     // thumb rest
+    const rod = new T.Mesh(new T.BoxGeometry(1, .34, .16), tool); cal.add(rod);                                                      // depth rod, sliding out of the far end
     st.label("ව’නියර කැලිපරය", new T.Vector3(-4, 18, 4), "tag");
     const wood = new T.MeshStandardMaterial({ color: 0xc89b62, roughness: .8 }), pvc = new T.MeshStandardMaterial({ color: 0xe9eef2, roughness: .5, side: T.DoubleSide });
     const objs = {
@@ -151,7 +161,7 @@
     const VIEWS = { all: { theta: 0, phi: 1.3, dist: st.camera.aspect < .9 ? 60 : 46, target: new T.Vector3(4, 8, 4) } };
     camSet(st, VIEWS, "all");
     const place = (q, v, d) => {
-      slide.position.x = Math.max(0, v) * U; rod.scale.y = Math.max(.01, v * U); rod.position.set(150 * U + 2 - 0, 0, 0); rod.visible = false;
+      slide.position.x = Math.max(0, v) * U; { const L = Math.max(.05, v * U); rod.scale.x = L; rod.position.set(155 * U + 2 + L / 2, 0, 0); }
       Object.values(objs).forEach(o => o.visible = false);
       if (q) { const o = objs[q.obj]; o.visible = true; const s = q.dims(d.base); o.scale.set(s[0] * U, s[1] * U, s[2] * U); o.position.set(-14 + s[0] * U / 2, 10 - 4.6 - (q.id === "dep" ? 0 : 1), 4); if (q.obj === "tube" || q.obj === "cyl") { o.rotation.z = 0; o.position.y = 10 - 8.6 + s[1] * U / 2; } }
       st.invalidate();
@@ -181,7 +191,7 @@
       zero: () => [.3, .2, -.2, .1, -.1, 0][Math.floor(Math.random() * 6)],
       lcText: "ප්‍රධාන පරිමාණයේ කුඩාම කොටස 1 mm කි. ව’නියර පරිමාණයේ කොටස් 10, ප්‍රධාන පරිමාණයේ කොටස් 9 ක (9 mm) දිගට සමාන වේ. කුඩාම මිනුම = (1 − 9/10) × 1 mm. කැලිපරයේ කුඩාම මිනුම mm වලින් ටයිප් කරන්න.",
       lcHint: "කුඩාම මිනුම = (1 − n/N) × ප්‍රධාන පරිමාණයේ කුඩාම කොටස = (1 − 9/10) × 1 mm = 0.1 mm",
-      zeroText: "හනු දෙක එකිනෙක ස්පර්ශ වන සේ වර්නියරය ලං කර ඇත. විශාලනය කළ පරිමාණයෙන් ව’නියර ශුන්‍යය ප්‍රධාන පරිමාණයේ ශුන්‍යයට සාපේක්ෂව කොතැනදැයි බලා ශුන්‍ය දෝෂය කියවන්න.",
+      zeroText: "හනු දෙක එකිනෙක ස්පර්ශ වන සේ ව’නියරය ලං කර ඇත. විශාලනය කළ පරිමාණයෙන් ව’නියර ශුන්‍යය ප්‍රධාන පරිමාණයේ ශුන්‍යයට සාපේක්ෂව කොතැනදැයි බලා ශුන්‍ය දෝෂය කියවන්න.",
       zeroHint: "ව’නියර ශුන්‍යය ප්‍රධාන ශුන්‍යයට දකුණින් නම් දෝෂය ධන (සමපාත වන ව’නියර කොටස × 0.1 mm); වමින් නම් සෘණ ((10 − සමපාත කොටස) × 0.1 mm).",
       readHint: "ව’නියර ශුන්‍යයට වමින් ඇති ප්‍රධාන පරිමාණ පාඨාංකය (mm) + ප්‍රධාන පරිමාණයේ කොටසක් සමඟ හරියටම සමපාත වන ව’නියර කොටස × 0.1 mm."
     });
@@ -196,20 +206,35 @@
   function build2(ctx) {
     const R = room(ctx), T = R.T, st = R.st;
     const U = 2.2, g = new T.Group(); g.position.set(-6, 8, 4); R.scene.add(g);
-    const blue = new T.MeshStandardMaterial({ color: 0x2457a6, roughness: .45 }), steel = new T.MeshStandardMaterial({ color: 0xc8ccd2, metalness: .9, roughness: .25 });
-    const frame = new T.Mesh(new T.TorusGeometry(6, .9, 14, 40, Math.PI), blue); frame.rotation.z = Math.PI; frame.position.set(4, 0, 0); g.add(frame);
-    const anvil = new T.Mesh(new T.CylinderGeometry(.6, .6, 2, 20), steel); anvil.rotation.z = Math.PI / 2; anvil.position.set(-1, 0, 0); g.add(anvil);
-    const sleeve = new T.Mesh(new T.CylinderGeometry(.9, .9, 7, 24), steel); sleeve.rotation.z = Math.PI / 2; sleeve.position.set(13.5, 0, 0); g.add(sleeve);
-    const spindle = new T.Mesh(new T.CylinderGeometry(.6, .6, 10, 20), steel); spindle.rotation.z = Math.PI / 2; g.add(spindle);
-    const thimble = new T.Mesh(new T.CylinderGeometry(1.3, 1.3, 6, 30), new T.MeshStandardMaterial({ color: 0xb9c0c8, metalness: .8, roughness: .35 })); thimble.rotation.z = Math.PI / 2; g.add(thimble);
-    const ratchet = new T.Mesh(new T.CylinderGeometry(.8, .8, 2, 20), new T.MeshStandardMaterial({ color: 0x8c939b, metalness: .8 })); ratchet.rotation.z = Math.PI / 2; g.add(ratchet);
+    const kit = R.kit, blue = new T.MeshStandardMaterial({ color: 0x2457a6, roughness: .38, metalness: .15 }), steel = new T.MeshStandardMaterial({ color: 0xc8ccd2, metalness: .92, roughness: .2 }), satin = new T.MeshStandardMaterial({ color: 0xa9b0b8, metalness: .85, roughness: .38 });
+    const turn = (pts, mat, to) => { const m = new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[1], p[0])), 56), mat); m.rotation.z = -Math.PI / 2; (to || g).add(m); return m; };   // [along the axis, radius]
+    // the U frame: thick at the bottom, tapering to the anvil and the sleeve
+    const fs = new T.Shape(); fs.moveTo(-2.6, 1.15); fs.lineTo(-2.6, -1); fs.bezierCurveTo(-2.6, -9.4, 11.2, -9.6, 11.6, -1.2); fs.lineTo(11.6, 1.25); fs.lineTo(8.9, 1.25); fs.lineTo(8.9, -.9); fs.bezierCurveTo(8.7, -5.9, -.2, -6.3, -.55, -1); fs.lineTo(-.55, 1.15); fs.closePath();
+    const frG = new T.ExtrudeGeometry(fs, { depth: 1.2, bevelEnabled: true, bevelSize: .18, bevelThickness: .22, bevelSegments: 4, curveSegments: 40 }); frG.translate(0, 0, -.6); g.add(new T.Mesh(frG, blue));
+    const pad = new T.Mesh(new T.PlaneGeometry(4.6, 1.15), new T.MeshStandardMaterial({ roughness: .4, map: kit.canvasTex(512, 128, (c, w, h) => { c.fillStyle = "#1b3f7d"; c.fillRect(0, 0, w, h); c.strokeStyle = "#dfe7f5"; c.lineWidth = 4; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = "#f2f6fd"; c.font = "bold 54px sans-serif"; c.textAlign = "center"; c.fillText("0–25 mm  0.01", w / 2, 82); }) })); pad.position.set(4.5, -6.95, .84); g.add(pad);
+    turn([[-2.5, 0], [-2.5, .5], [-2.4, .6], [-.08, .6], [0, .52], [0, 0]], steel);                               // the anvil
+    const lock = turn([[-.35, .95], [-.35, 1.2], [.35, 1.2], [.35, .95]], satin); lock.position.set(9.6, 1.6, 0); lock.rotation.set(Math.PI / 2, 0, 0);
+    // the sleeve, with the half-millimetre scale engraved along it
+    const slTex = kit.canvasTex(1024, 256, (c, w, h) => { c.fillStyle = "#d3d7dc"; c.fillRect(0, 0, w, h); c.fillStyle = "#14171c"; c.fillRect(0, h / 2 - 2, w, 4); for (let k = 0; k <= 16; k++) { const x = 6 + k * .5 * U / 9 * w; if (k % 2 === 0) { c.fillRect(x - 2, h / 2 - (k % 10 === 0 ? 40 : 28), 4, k % 10 === 0 ? 40 : 28); if (k % 10 === 0) { c.font = "bold 34px sans-serif"; c.fillText(String(k / 2), x + 6, h / 2 - 34); } } else c.fillRect(x - 2, h / 2, 4, 26); } });
+    const slMap = new T.MeshStandardMaterial({ map: slTex, metalness: .35, roughness: .4 }); slTex.wrapS = slTex.wrapT = T.RepeatWrapping; slTex.center.set(.5, .5); slTex.rotation = Math.PI / 2;
+    const sleeve = new T.Mesh(new T.CylinderGeometry(.95, .95, 9, 56, 1, true), slMap); sleeve.rotation.z = Math.PI / 2; sleeve.position.set(16.1, 0, 0); g.add(sleeve);
+    turn([[11.2, .7], [11.2, 1.35], [11.75, 1.3], [11.9, .95]], satin);
+    const spindle = new T.Group(); g.add(spindle); turn([[-5, 0], [-5, .52], [-4.92, .6], [14, .6]], steel, spindle);
+    // the thimble turns on the axis: 50 divisions round its bevelled edge, a knurled grip, then the ratchet
+    const thimble = new T.Group(), th = new T.Group(); g.add(thimble); thimble.add(th);
+    const thTex = kit.canvasTex(2048, 128, (c, w, h) => { c.fillStyle = "#cfd4d9"; c.fillRect(0, 0, w, h); c.fillStyle = "#14171c"; for (let k = 0; k < 50; k++) { const x = (k + .5) * w / 50; c.fillRect(x - 2.5, h - (k % 5 ? 46 : 70), 5, 70); if (k % 5 === 0) { c.font = "bold 40px sans-serif"; c.textAlign = "center"; c.fillText(String(k), x, 46); } } });
+    const thS = new T.Mesh(new T.CylinderGeometry(1.42, 1.02, 1.5, 100, 1, true), new T.MeshStandardMaterial({ map: thTex, metalness: .35, roughness: .4 })); thS.rotation.z = -Math.PI / 2; thS.position.x = -2.25; th.add(thS);
+    turn([[-1.5, 1.42], [1.2, 1.42], [1.3, 1.5]], satin, th);
+    const kn = (r, h, n) => { const s = new T.Shape(); for (let i = 0; i < n * 2; i++) { const a = i / n * Math.PI, q = i % 2 ? r * .955 : r; s[i ? "lineTo" : "moveTo"](Math.cos(a) * q, Math.sin(a) * q); } const e = new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); e.rotateY(Math.PI / 2); return e; };
+    const grip = new T.Mesh(kn(1.56, 2.3, 44), satin); grip.position.x = 1.3; th.add(grip); turn([[3.6, 1.5], [3.9, 1.3], [3.9, 0]], satin, th);
+    const ratchet = new T.Group(); g.add(ratchet); const rk = new T.Mesh(kn(.86, 1.8, 24), satin); rk.position.x = -.7; ratchet.add(rk); turn([[-1.2, .5], [-.7, .5]], steel, ratchet); turn([[1.1, .8], [1.25, .6], [1.25, 0]], satin, ratchet);
     const objs = { wire: new T.Mesh(new T.CylinderGeometry(.5, .5, 14, 12), new T.MeshStandardMaterial({ color: 0xb87333, metalness: .9, roughness: .3 })), ball: new T.Mesh(new T.SphereGeometry(.5, 24, 16), steel), slide: new T.Mesh(new T.BoxGeometry(1, 6, 9), new T.MeshPhysicalMaterial({ color: 0xcfe8f2, transparent: true, opacity: .6, roughness: .05 })), paper: new T.Mesh(new T.BoxGeometry(1, 7, 6), new T.MeshStandardMaterial({ color: 0xfbfbf7, roughness: .9 })) };
     Object.values(objs).forEach(o => { o.visible = false; g.add(o); });
     st.label("මයික්‍රෝමීටර ඉස්කුරුප්පු ආමානය", new T.Vector3(0, 18, 4), "tag");
     camSet(st, { all: { theta: 0, phi: 1.3, dist: st.camera.aspect < .9 ? 52 : 40, target: new T.Vector3(2, 7, 4) } }, "all");
     const place = (q, v) => {
       const gap = Math.max(0, v) * U, sx = gap + .1;
-      spindle.position.set(sx + 5, 0, 0); thimble.position.set(sx + 13 + 3, 0, 0); thimble.rotation.x = v / .5 * Math.PI * 2; ratchet.position.set(sx + 20, 0, 0);
+      spindle.position.set(sx + 5, 0, 0); thimble.position.set(sx + 13 + 3, 0, 0); th.rotation.x = v / .5 * Math.PI * 2; ratchet.position.set(sx + 20, 0, 0);
       Object.values(objs).forEach(o => o.visible = false);
       if (q) { const o = objs[q.obj]; o.visible = true; const s = Math.max(.2, gap); if (q.obj === "wire") { o.scale.set(s, 1, s); o.rotation.x = Math.PI / 2; } else if (q.obj === "ball") o.scale.setScalar(s); else o.scale.set(s, 1, 1); o.position.set(s / 2 + .05, 0, 0); }
       st.invalidate();
@@ -246,24 +271,71 @@
     const R = room(ctx), T = R.T, st = R.st, ui = PX.ui;
     let d = PX.store.get("px-sphero3", null);
     if (!d) { d = { r0: 3 + Math.round(rnd(0, 300)) / 100, t: 1.08 + rnd(0, .06), Rc: 75 + rnd(0, 15), a: 40 + rnd(-.6, .6) }; d.h = d.a * d.a / 6 / d.Rc; PX.store.set("px-sphero3", d); }
-    const glass = new T.Mesh(new T.BoxGeometry(22, .8, 16), new T.MeshPhysicalMaterial({ color: 0xd8ecf4, transparent: true, opacity: .6, roughness: .05 })); glass.position.set(0, .4, 2); R.scene.add(glass);
+    /* Drawn to scale: legs 40 mm apart stand on a circle of radius 4, so 1 mm = MM units. */
+    const MM = 4 / (40 / Math.sqrt(3)), TOP = .8, LEGS = [Math.PI / 6, Math.PI * 5 / 6, -Math.PI / 2];
+    const std = (color, metalness, roughness) => new T.MeshStandardMaterial({ color, metalness, roughness });
+    const steel = std(0xc8ccd2, .9, .28), iron = std(0x3a4048, .6, .45), brass = std(0xc79a4b, .85, .32), dark = std(0x23272e, .4, .5);
+    const put = (parent, geo, mat, x, y, z) => { const m = new T.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); parent.add(m); return m; };
+    const face = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 4; return x; };
+    const glass = put(R.scene, new T.BoxGeometry(22, .8, 16), new T.MeshPhysicalMaterial({ color: 0xd8ecf4, transparent: true, opacity: .6, roughness: .05 }), 0, .4, 2);
     const sg = new T.Group(); R.scene.add(sg);
-    const steel = new T.MeshStandardMaterial({ color: 0xc8ccd2, metalness: .9, roughness: .25 });
-    const plate = new T.Mesh(new T.CylinderGeometry(5, 5, .5, 3), steel); plate.position.y = 6; sg.add(plate);
-    for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3 + Math.PI / 6, leg = new T.Mesh(new T.CylinderGeometry(.2, .05, 5.8, 8), steel); leg.position.set(Math.cos(a) * 4, 3.1, Math.sin(a) * 4); sg.add(leg); }
-    const vs = new T.Mesh(new T.BoxGeometry(.5, 7, .3), new T.MeshStandardMaterial({ color: 0xe8e1cf })); vs.position.set(4.2, 9.8, 0); sg.add(vs);
+    // tripod frame: three arms that end in a boss exactly over each leg
+    const fr = new T.Shape(), px = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
+    LEGS.slice().sort((p, q) => p - q).forEach((a, i) => {
+      const e = [px(4.1, a - .2), px(4.95, a - .08), px(4.95, a + .08), px(4.1, a + .2), px(1.15, a + Math.PI / 3), px(4.1, a + Math.PI * 2 / 3 - .2)];
+      if (!i) fr.moveTo(...e[0]);
+      fr.quadraticCurveTo(...px(4.75, a - .19), ...e[1]); fr.lineTo(...e[2]); fr.quadraticCurveTo(...px(4.75, a + .19), ...e[3]); fr.quadraticCurveTo(...e[4], ...e[5]);
+    });
+    const plate = put(sg, new T.ExtrudeGeometry(fr, { depth: .4, bevelEnabled: true, bevelSize: .08, bevelThickness: .08, bevelSegments: 2, curveSegments: 14 }), iron, 0, 6.2, 0); plate.rotation.x = Math.PI / 2;
+    put(sg, new T.CylinderGeometry(.95, 1.1, 1.5, 32), brass, 0, 6.15, 0);
+    LEGS.forEach(a => {
+      const [x, z] = px(4, a);
+      put(sg, new T.CylinderGeometry(.42, .42, .8, 20), steel, x, 6, z);
+      put(sg, new T.CylinderGeometry(.24, .24, 4.1, 16), steel, x, 3.85, z);
+      put(sg, new T.CylinderGeometry(.24, .03, 1, 16), steel, x, TOP + .5, z);
+    });
+    // upright millimetre scale, fixed over the right-hand leg with its marks beside the disc
+    const DISC = TOP + 9, sLow = 6.3, sHigh = 13.4, sLen = sHigh - sLow, sR = 4.05;
+    const mmAt = y => d.r0 + (y - DISC) / MM;
+    const drawScale = (g, w, h) => {
+      g.fillStyle = "#f6f3ea"; g.fillRect(0, 0, w, h); g.fillStyle = g.strokeStyle = "#15181d"; g.lineWidth = 3; g.font = "700 40px sans-serif"; g.textBaseline = "middle"; g.textAlign = "right";
+      for (let m = Math.ceil(mmAt(sLow + .15)); m <= mmAt(sHigh - .15); m++) { const y = (sHigh - (DISC + (m - d.r0) * MM)) / sLen * h, L = m % 10 === 0 ? 62 : m % 5 === 0 ? 46 : 28; g.beginPath(); g.moveTo(0, y); g.lineTo(L, y); g.stroke(); if (m % 10 === 0 && y > 24 && y < h - 24) g.fillText(m, w - 6, y); }
+    };
+    const sMat = new T.MeshStandardMaterial({ map: face(128, 1136, drawScale), roughness: .6 }), up = new T.Group(); sg.add(up);
+    up.position.set(...(([x, z]) => [x, 0, z])(px(sR, LEGS[0])));
+    put(up, new T.BoxGeometry(.8, sLen, .14), [steel, steel, steel, steel, sMat, steel], .3, (sLow + sHigh) / 2, 0);
+    put(up, new T.BoxGeometry(.5, .5, .5), steel, .1, 6.4, 0);
+    // screw: threaded rod with a pointed tip, graduated disc and milled head, all turning together
     const screw = new T.Group(); sg.add(screw);
-    const sc = new T.Mesh(new T.CylinderGeometry(.35, .1, 10, 12), steel); screw.add(sc);
-    const disc = new T.Mesh(new T.CylinderGeometry(3.8, 3.8, .5, 40), new T.MeshStandardMaterial({ color: 0xb9c0c8, metalness: .8, roughness: .3 })); disc.position.y = 4; screw.add(disc);
-    const knob = new T.Mesh(new T.CylinderGeometry(.9, .9, 1.4, 20), new T.MeshStandardMaterial({ color: 0x2b3038 })); knob.position.y = 5.2; screw.add(knob);
-    const slide = new T.Mesh(new T.BoxGeometry(7.6, .4, 2.6), new T.MeshPhysicalMaterial({ color: 0xbfe2ee, transparent: true, opacity: .7, roughness: .05 })); slide.position.set(0, 1, 0); R.scene.add(slide);
-    const wg = new T.Mesh(new T.SphereGeometry(18, 40, 20, 0, Math.PI * 2, 0, .42), new T.MeshPhysicalMaterial({ color: 0xd8ecf4, transparent: true, opacity: .5, roughness: .05, side: T.DoubleSide })); wg.position.set(0, .8 - 18 * Math.cos(.42) + 0, 0); R.scene.add(wg);
-    st.label("ගෝලමානය", new T.Vector3(0, 17, 0), "tag");
-    camSet(st, { all: { theta: .3, phi: 1.1, dist: st.camera.aspect < .9 ? 46 : 36, target: new T.Vector3(0, 6, 0) } }, "all");
+    put(screw, new T.CylinderGeometry(.33, .33, 9, 20), steel, 0, .4, 0);
+    put(screw, new T.CylinderGeometry(.33, .02, .9, 20), steel, 0, -4.55, 0);
+    const turns = 34, coil = []; for (let i = 0; i <= turns * 12; i++) { const a = i / 12 * Math.PI * 2; coil.push(new T.Vector3(Math.cos(a) * .345, -3.6 + i / 12 * .21, Math.sin(a) * .345)); }
+    put(screw, new T.TubeGeometry(new T.CatmullRomCurve3(coil), turns * 12, .05, 4), steel);
+    const TS = Math.PI / 2 - LEGS[0];                       // where the scale stands, measured the way the disc turns
+    const dMat = new T.MeshStandardMaterial({ roughness: .45, metalness: .25, map: face(1024, 1024, (g, w) => {
+      const c = w / 2; g.fillStyle = "#e3e6ea"; g.fillRect(0, 0, w, w); g.translate(c, c); g.strokeStyle = g.fillStyle = "#15181d"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "700 50px sans-serif";
+      g.lineWidth = 3; g.beginPath(); g.arc(0, 0, c - 74, 0, 7); g.stroke();
+      for (let k = 0; k < 100; k++) { g.save(); g.rotate(-(TS - k / 100 * Math.PI * 2)); g.lineWidth = k % 10 ? 4 : 7; g.beginPath(); g.moveTo(c - 4, 0); g.lineTo(c - (k % 10 === 0 ? 74 : k % 5 === 0 ? 56 : 38), 0); g.stroke(); if (k % 10 === 0) { g.translate(c - 108, 0); g.rotate(Math.PI / 2); g.fillText(k, 0, 0); } g.restore(); }
+    }) });
+    const disc = put(screw, new T.CylinderGeometry(3.85, 3.7, .26, 96), [steel, dMat, steel], 0, 3.87, 0);
+    const kn = new T.Shape(); for (let i = 0; i <= 72; i++) { const a = i / 72 * Math.PI * 2, r = i % 2 ? .98 : .9; i ? kn.lineTo(Math.cos(a) * r, Math.sin(a) * r) : kn.moveTo(r, 0); }
+    const knob = put(screw, new T.ExtrudeGeometry(kn, { depth: 1.1, bevelEnabled: true, bevelSize: .05, bevelThickness: .08, bevelSegments: 2 }), dark, 0, 6.1, 0); knob.rotation.x = Math.PI / 2;
+    put(screw, new T.CylinderGeometry(.55, .75, .9, 28), brass, 0, 4.45, 0);
+    const slide = put(R.scene, new T.BoxGeometry(7.6, 1, 2.6), new T.MeshPhysicalMaterial({ color: 0xbfe2ee, transparent: true, opacity: .75, roughness: .05 }));
+    const wg = put(R.scene, new T.BufferGeometry(), new T.MeshPhysicalMaterial({ color: 0xd8ecf4, transparent: true, opacity: .5, roughness: .05, side: T.DoubleSide }));
+    let curve = null;                                       // the watch glass: its real radius, and how high the legs and the tip sit on it
+    const fit = () => {
+      const r = d.Rc * MM, ang = Math.asin(5.6 / r), cy = TOP - r * Math.cos(ang), foot = cy + Math.sqrt(r * r - 16);
+      wg.geometry.dispose(); wg.geometry = new T.SphereGeometry(r, 48, 14, 0, Math.PI * 2, 0, ang); wg.position.y = cy; curve = { lift: foot - TOP, sag: cy + r - foot };
+      slide.scale.y = d.t * MM; slide.position.set(0, TOP + d.t * MM / 2, 0); const g = sMat.map.image.getContext("2d"); drawScale(g, 128, 1136); sMat.map.needsUpdate = true;
+    };
+    fit();
+    st.label("ගෝලමානය", new T.Vector3(0, 15.4, 0), "tag");
+    camSet(st, { all: { theta: .3, phi: 1.1, dist: st.camera.aspect < .9 ? 32 : 28, target: new T.Vector3(0, 6.6, 0) } }, "all");
     const S = PX.store.get("px-sphero3-st", null) || { lcOk: false, stage: "plane", t: [], hv: null, a: [] };
     const save = () => PX.store.set("px-sphero3-st", S);
     const rdOf = () => S.stage === "plane" ? d.r0 : S.stage === "slide" ? r2(d.r0 + d.t + [0, .01, -.01][S.t.length] , .01) : r2(d.r0 + d.h, .01);
-    const vis = () => { slide.visible = S.stage === "slide"; wg.visible = S.stage === "curve"; const tip = S.stage === "slide" ? 1.2 : S.stage === "curve" ? .8 + d.h * .5 : .8; sg.position.set(0, S.stage === "curve" ? .3 : 0, S.stage === "slide" ? 0 : 0); screw.position.set(0, tip + 5, 0); disc.rotation.y = rdOf() * Math.PI * 2; st.invalidate(); };
+    const vis = () => { const on = S.stage; slide.visible = on === "slide"; wg.visible = on === "curve"; sg.position.y = on === "curve" ? curve.lift : 0; screw.position.y = TOP + 5 + (on === "slide" ? d.t * MM : on === "curve" ? curve.sag : 0); disc.rotation.y = rdOf() * Math.PI * 2; st.invalidate(); };
     function render() {
       let h;
       if (!S.lcOk) h = ui.step(1, 4, "කුඩාම මිනුම", "ගෝලමානයේ ඉස්කුරුප්පු අන්තරාලය 1 mm කි; වෘත්තාකාර පරිමාණයේ කොටස් 100 කි. කුඩාම මිනුම = x / y. mm වලින් ටයිප් කරන්න.", '<div class="px-in-row"><input class="px-in" id="pxLc" type="text" inputmode="decimal" placeholder="කුඩාම මිනුම (mm)"><button type="button" class="px-btn pri" id="pxLcOk">පරීක්ෂා කරන්න</button></div>');
@@ -289,7 +361,7 @@
       on(pane, "#pxAuto", () => { S.t.push(r2(rdOf() - S.r0, .01)); if (S.t.length >= 3) S.stage = "curve"; save(); render(); });
       if (S.stage === "slide" && S.t.length >= 3) { S.stage = "curve"; save(); render(); }
       on(pane, "#pxA", () => { S.a.push(Math.round((d.a + rnd(-.15, .15)) * 10) / 10); save(); render(); });
-      on(pane, "#pxReset", () => { PX.store.set("px-sphero3", null); PX.store.set("px-sphero3-st", null); Object.assign(S, { lcOk: true, stage: "plane", t: [], hv: null, a: [], r0: null }); d = { r0: 3 + Math.round(rnd(0, 300)) / 100, t: 1.08 + rnd(0, .06), Rc: 75 + rnd(0, 15), a: 40 + rnd(-.6, .6) }; d.h = d.a * d.a / 6 / d.Rc; PX.store.set("px-sphero3", d); save(); render(); });
+      on(pane, "#pxReset", () => { PX.store.set("px-sphero3", null); PX.store.set("px-sphero3-st", null); Object.assign(S, { lcOk: true, stage: "plane", t: [], hv: null, a: [], r0: null }); d = { r0: 3 + Math.round(rnd(0, 300)) / 100, t: 1.08 + rnd(0, .06), Rc: 75 + rnd(0, 15), a: 40 + rnd(-.6, .6) }; d.h = d.a * d.a / 6 / d.Rc; PX.store.set("px-sphero3", d); fit(); save(); render(); });
     }
     render();
     ctx.hint("පරිමාණය කියවා පාඨාංක ටයිප් කරන්න", 3200);
@@ -305,13 +377,27 @@
     let d = PX.store.get("px-tmic4", null);
     if (!d) { d = { cap: .045 + rnd(0, .01), ri: .26 + rnd(0, .03), ro: .41 + rnd(0, .03), x0: 4 + rnd(0, 2), y0: 6 + rnd(0, 2) }; PX.store.set("px-tmic4", d); }
     const ms = new T.Group(); ms.position.set(12, 0, 0); R.scene.add(ms);
-    const base = new T.Mesh(new T.BoxGeometry(14, 1.2, 10), R.dark); base.position.y = .6; ms.add(base);
-    const col = new T.Mesh(new T.BoxGeometry(1.6, 22, 1.6), R.metal); col.position.set(-4, 12, -3); ms.add(col);
-    const tubeM = new T.Mesh(new T.CylinderGeometry(1, 1, 10, 20), R.dark); tubeM.rotation.z = Math.PI / 2; tubeM.position.set(-5, 10, 0); ms.add(tubeM);
-    const stand = new T.Mesh(new T.CylinderGeometry(.4, .4, 12, 10), R.metal); stand.position.set(-12, 6, -3); R.scene.add(stand);
+    const tmBrass = new T.MeshStandardMaterial({ color: 0xc79a45, metalness: .9, roughness: .26 }), tmBlack = new T.MeshStandardMaterial({ color: 0x1a1c21, metalness: .4, roughness: .4 });
+    const mk = (geo, mat, x, y, z, to) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); (to || ms).add(m); return m; };
+    const ruler = (len, mm) => R.kit.canvasTex(1024, 64, (c, w, h) => { c.fillStyle = "#d9dde2"; c.fillRect(0, 0, w, h); c.fillStyle = "#111"; for (let k = 0; k <= mm; k++) { const x = 8 + k * (w - 16) / mm; c.fillRect(x, 0, 2, k % 10 === 0 ? 34 : k % 5 === 0 ? 25 : 16); if (k % 10 === 0) { c.font = "bold 22px sans-serif"; c.fillText(String(k / 10), x + 4, 56); } } });
+    // a levelled bed with two rails, a carriage on it, and the upright that carries the microscope
+    mk(new T.BoxGeometry(18, 1.2, 10), R.dark, 0, 1.3, 0); [[-8, -4], [8, -4], [-8, 4], [8, 4]].forEach(q => { mk(new T.CylinderGeometry(.35, .35, 2.2, 18), R.metal, q[0], 1.1, q[1]); mk(new T.CylinderGeometry(.85, .95, .5, 24), tmBrass, q[0], .3, q[1]); });
+    [-2.6, 2.6].forEach(z => { const r = mk(new T.CylinderGeometry(.32, .32, 17, 20), R.metal, 0, 2.3, z); r.rotation.z = Math.PI / 2; });
+    mk(new T.BoxGeometry(17, .9, .16), new T.MeshStandardMaterial({ map: ruler(17, 170), roughness: .45, metalness: .3 }), 0, 1.35, 5.08);
+    mk(new T.BoxGeometry(6, 1.2, 7.4), tmBlack, -4, 3, 0); mk(new T.BoxGeometry(2, .7, .2), R.metal, -4, 2.05, 5.2);
+    const col = mk(new T.BoxGeometry(1.6, 19, 1.6), R.metal, -4, 13, -3);
+    mk(new T.PlaneGeometry(18, 1.1), new T.MeshStandardMaterial({ map: ruler(18, 180), roughness: .45, metalness: .3 }), -4, 13, -2.18).rotation.z = Math.PI / 2;
+    mk(new T.BoxGeometry(2.1, .5, 2.1), tmBlack, -4, 22.7, -3);
+    [[-7.4, 3, 4], [-4, 3, 4.2]].forEach((q, i) => { const k = mk(new T.CylinderGeometry(.75, .75, .7, 14), tmBrass, q[0], q[1], q[2]); k.rotation[i ? "x" : "z"] = Math.PI / 2; });
+    const tubeM = new T.Group(); tubeM.position.set(-5, 10, 0); ms.add(tubeM);
+    { const L = (pts, mat) => { const m = new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(p[1], p[0])), 48), mat); m.rotation.z = Math.PI / 2; tubeM.add(m); };   // [towards the object, radius]
+      L([[5.9, 0], [5.9, .34], [5.2, .42], [4.9, .62], [4, .66], [3.9, .8]], tmBrass); L([[3.9, .8], [3.7, 1], [-3.4, 1], [-3.5, .86]], tmBlack); L([[-3.5, .86], [-5, .86], [-5.1, 1.12], [-5.7, 1.12], [-5.8, .95], [-5.55, .7], [-5.5, 0]], tmBrass); L([[1.6, 1.0], [1.6, 1.14], [.8, 1.14], [.8, 1]], tmBrass);
+      const s = mk(new T.BoxGeometry(2.6, 2.6, 2.4), tmBlack, 1, 0, -2.4, tubeM); const k = mk(new T.CylinderGeometry(.8, .8, .6, 18), tmBrass, 2.65, 0, -2.4, tubeM); k.rotation.z = Math.PI / 2; const k2 = mk(new T.CylinderGeometry(.6, .6, .5, 18), tmBrass, -.4, -.2, 1.15, tubeM); k2.rotation.x = Math.PI / 2; }
+    const stand = new T.Mesh(new T.CylinderGeometry(.4, .4, 21, 20), R.metal); stand.position.set(-15, 11, -3); R.scene.add(stand);
+    mk(new T.BoxGeometry(7, .8, 6), R.dark, -15, .4, -2, R.scene); const hold = mk(new T.BoxGeometry(.6, .6, 4.2), R.metal, -15, 10, -1.6, R.scene);
     const objMat = new T.MeshStandardMaterial({ color: 0xe9eef2, roughness: .4 });
-    const capT = new T.Mesh(new T.CylinderGeometry(.35, .35, 10, 16), R.glass(.7)); capT.rotation.z = Math.PI / 2; capT.position.set(-9, 10, 0); R.scene.add(capT);
-    const rub = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 5, 24, 1, true), new T.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .9, side: T.DoubleSide })); rub.rotation.z = Math.PI / 2; rub.position.set(-9, 10, 0); R.scene.add(rub);
+    const capT = new T.Mesh(new T.CylinderGeometry(.35, .35, 10, 16), R.glass(.7)); capT.rotation.z = Math.PI / 2; capT.position.set(-11, 10, 0); R.scene.add(capT);
+    const rub = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 5, 24, 1, true), new T.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .9, side: T.DoubleSide })); rub.rotation.z = Math.PI / 2; rub.position.set(-12.5, 10, 0); R.scene.add(rub);
     st.label("චල අණ්වීක්ෂය", new T.Vector3(12, 25, 0), "tag");
     camSet(st, { all: { theta: .3, phi: 1.2, dist: st.camera.aspect < .9 ? 52 : 40, target: new T.Vector3(0, 9, 0) } }, "all");
     const TASKS = [
@@ -382,7 +468,7 @@
       "<h4>ප්‍රතිඵලය</h4><p>ඉහත ගණනයට අනුව ඔබේ ප්‍රතිඵල සටහන් කරන්න.</p>" + DISC +
       "<h4>සටහන</h4><p>ව’නියර කැලිපරයක ශුන්‍ය දෝෂය එහි ශුන්‍ය සලකුණේ පිහිටීමට අනුව කියවීමත්, නිවැරදි කිරීම අදාළ මිනුමෙන් අඩු කළ යුතු ද එකතු කළ යුතු ද යන්න තීරණය කිරීමත් වැදගත් ය.</p>" +
       "<p>1.9 රූපයට අනුව ශුන්‍ය දෝෂය (ව’නියර පරිමාණයේ ශුන්‍යය හා ප්‍රධාන පරිමාණයේ ශුන්‍යය අතර පරතරය) පරිමාණයෙන් කෙලින්ම කියවිය හැකි ය; මෙම අගය 0.3 mm කි. ව’නියර පරිමාණයේ චලනය මෙම පිහිටීමෙන් ආරම්භ වුව ද පාඨාංක සටහන් වන්නේ ප්‍රධාන පරිමාණයේ ශුන්‍යයේ සිට ය. එබැවින් නිවැරදි කිරීම සඳහා මෙම අගය (0.3 mm) අදාළ පාඨාංකයෙන් අඩු කළ යුතු ය.</p>" +
-      "<p>1.10 රූපයට අනුව ශුන්‍ය දෝෂය පරිමාණයේ පාඨාංකවලින් කෙලින්ම ලබා ගත නොහැකි ය. සමපාත වන පාඨාංකය දක්වා ඇති ව’නියර කොටස්වල පරතරය සොයා, එයින් ප්‍රධාන පරිමාණ කොටස්වල පරතරය අඩු කිරීමෙන් ශුන්‍ය දෝෂය සෙවිය යුතු ය: ශුන්‍ය දෝෂය = (8 × 0.9 − 7.0) mm = 0.2 mm. නිවැරදි කිරීම සඳහා මෙම අගය (0.2 mm) අදාළ පාඨාංකයට එකතු කළ යුතු ය. වඩාත් පහසු ක්‍රමයක් ලෙස, ව’නියර පරිමාණයේ මුළු කොටස් ගණනින් සමපාත වන පාඨාංකය අඩු කර එය වර්නියරයේ කුඩාම මිනුමෙන් ගුණ කළ හැකි ය: ශුන්‍ය දෝෂය = (10 − 8) × 0.1 mm = 0.2 mm.</p>";
+      "<p>1.10 රූපයට අනුව ශුන්‍ය දෝෂය පරිමාණයේ පාඨාංකවලින් කෙලින්ම ලබා ගත නොහැකි ය. සමපාත වන පාඨාංකය දක්වා ඇති ව’නියර කොටස්වල පරතරය සොයා, එයින් ප්‍රධාන පරිමාණ කොටස්වල පරතරය අඩු කිරීමෙන් ශුන්‍ය දෝෂය සෙවිය යුතු ය: ශුන්‍ය දෝෂය = (8 × 0.9 − 7.0) mm = 0.2 mm. නිවැරදි කිරීම සඳහා මෙම අගය (0.2 mm) අදාළ පාඨාංකයට එකතු කළ යුතු ය. වඩාත් පහසු ක්‍රමයක් ලෙස, ව’නියර පරිමාණයේ මුළු කොටස් ගණනින් සමපාත වන පාඨාංකය අඩු කර එය ව’නියරයේ කුඩාම මිනුමෙන් ගුණ කළ හැකි ය: ශුන්‍ය දෝෂය = (10 − 8) × 0.1 mm = 0.2 mm.</p>";
   }
   function guide2() {
     return SRC + "2</div><h3>මයික්‍රෝමීටර ඉස්කුරුප්පු ආමානය භාවිතය</h3><p>1. සිහින් කම්බියක විෂ්කම්භය සෙවීම<br>2. වානේ / වීදුරු බෝලයක විෂ්කම්භය සෙවීම<br>3. අණ්වීක්ෂ කදාවක ඝනකම සෙවීම<br>4. ඡායා පිටපත් කඩදාසියක ඝනකම සෙවීම</p>" +

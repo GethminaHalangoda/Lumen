@@ -19,8 +19,18 @@
     const T = R.T, g = new T.Group(); g.position.set(x, 0, z); R.scene.add(g);
     const base = new T.Mesh(new T.BoxGeometry(12, .8, 10), R.metal); base.position.y = .4; g.add(base);
     const top = new T.Mesh(new T.BoxGeometry(12, .8, 10), R.metal); g.add(top);
-    const arms = []; for (let i = 0; i < 2; i++) { const a = new T.Mesh(new T.BoxGeometry(.5, 1, 12), R.dark); g.add(a); arms.push(a); }
-    return { g, set(y) { top.position.y = y - .4; const h = y - 1.2; arms.forEach((a, i) => { a.scale.y = Math.max(.2, h); a.position.set(i ? 2 : -2, .8 + h / 2, 0); a.rotation.x = (i ? 1 : -1) * Math.atan2(10, Math.max(.5, h)) * .4; }); R.st.invalidate(); } };
+    // scissor arms on both sides, joined by cross rods, with the screw and its knob through the middle
+    const L = 9.6, arms = [], pins = [], pinG = new T.CylinderGeometry(.24, .24, 9, 16), armG = new T.BoxGeometry(L + .8, .8, .3);
+    [-4, 4].forEach(z => [-1, 1].forEach(s => { const a = new T.Mesh(armG, R.dark); a.position.z = z + s * .18; a.userData.s = s; g.add(a); arms.push(a); }));
+    for (let i = 0; i < 5; i++) { const p = new T.Mesh(pinG, R.metal); p.rotation.x = Math.PI / 2; g.add(p); pins.push(p); }
+    const screw = new T.Mesh(new T.CylinderGeometry(.22, .22, 13, 16), R.metal); screw.rotation.z = Math.PI / 2; g.add(screw);
+    const knob = new T.Mesh(new T.CylinderGeometry(1, 1, .9, 14), R.dark); knob.rotation.z = Math.PI / 2; g.add(knob);
+    return { g, set(y) {
+      top.position.y = y - .4; const h = Math.max(.3, y - 1.9), a = Math.asin(Math.min(.98, h / L)), hw = Math.cos(a) * L / 2, m = .95 + h / 2;
+      arms.forEach(o => { o.position.y = m; o.rotation.z = o.userData.s * a; });
+      [[-hw, .95], [hw, .95], [-hw, .95 + h], [hw, .95 + h], [0, m]].forEach((q, i) => pins[i].position.set(q[0], q[1], 0));
+      screw.position.set(1, m, 0); knob.position.set(7.8, m, 0); R.st.invalidate();
+    } };
   }
 
   /* ============================================================

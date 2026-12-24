@@ -238,7 +238,8 @@
     const tGl = new T.Mesh(new T.CylinderGeometry(1.5, 1.5, 17, 20, 1, true), R.glass(.35)); tGl.position.y = 8.5; tGl.renderOrder = 6; tube.add(tGl);
     const shots = new T.Group(); tube.add(shots);
     const leadMat = new T.MeshStandardMaterial({ color: 0x6f7680, metalness: .7, roughness: .45 });
-    for (let i = 0; i < 70; i++) { const s = new T.Mesh(new T.SphereGeometry(.32, 8, 6), leadMat); s.position.set(rnd(-1.05, 1.05), .4 + (i / 70) * 5.5 + rnd(-.2, .2), rnd(-1.05, 1.05)); shots.add(s); }
+    const shot = new T.InstancedMesh(new T.SphereGeometry(.32, 14, 10), leadMat, 70), sm = new T.Matrix4(); shot.castShadow = shot.receiveShadow = true; shot.frustumCulled = false;      // all 70 drawn in one go; the lowest are last, so they leave first
+    for (let i = 0; i < 70; i++) shot.setMatrixAt(69 - i, sm.makeTranslation(rnd(-1.05, 1.05), .4 + (i / 70) * 5.5 + rnd(-.2, .2), rnd(-1.05, 1.05))); shots.add(shot);
     const thHot = R.thermometer(22, 110); thHot.g.position.set(-14.6, heat.top + 3, .4);
     // calorimeter, balance, water jug and the 0–50 °C thermometer
     const cal = R.calorimeter({ r: 3.2, h: 7.5 }); cal.g.position.set(14, 0, 4);
@@ -342,7 +343,7 @@
         S.busy = true; render();
         const from = tube.position.clone();
         await st.tween(1100, k => { tube.position.lerpVectors(from, new T.Vector3(11, 15, 4), k); tube.position.y += Math.sin(k * Math.PI) * 8; tube.rotation.z = -k * 2.2; });
-        await st.tween(500, k => { shots.children.forEach((s, i) => { s.visible = k < .2 + i / 140 ? s.visible : false; }); });
+        await st.tween(500, k => { shot.count = Math.max(0, Math.min(shot.count, 70 - Math.ceil((k - .2) * 140))); });
         S.mixed = true; S.peak = S.tw; S.stir = 2.5; S.busy = false;
         await st.tween(700, k => { tube.position.lerpVectors(new T.Vector3(11, 15, 4), new T.Vector3(-26, 2, 6), k); tube.rotation.z = -2.2 * (1 - k) - k * Math.PI / 2; });
         cal.set(7.2); render();
@@ -356,7 +357,7 @@
       on(pane, "#pxW3", async () => { await toBalance(); S.m = S.m3 = g01(d.m1 + d.mw + d.mpb); render(); await new Promise(r => setTimeout(r, 900)); await offBalance(); S.step = 6; render(); });
       on(pane, "#pxAgain", () => {
         d = fresh(); Object.assign(S, { step: 1, m: null, m1: null, m2: null, m3: null, t1: null, t2: null, t3: null, tw: troom, tpb: troom, heater: false, mixed: false, peak: troom });
-        heat.on(false); cal.set(0); jug.set(.75 * 9); shots.children.forEach(s => s.visible = true); tube.position.set(-14, heat.top + 2, 0); tube.rotation.z = 0; st.fly(VIEWS.all); render();
+        heat.on(false); cal.set(0); jug.set(.75 * 9); shot.count = 70; tube.position.set(-14, heat.top + 2, 0); tube.rotation.z = 0; st.fly(VIEWS.all); render();
       });
     }
     lblL.visible(true); lblC.visible(true);

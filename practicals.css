@@ -19,8 +19,8 @@
 .px-card { position: relative; display: flex; flex-direction: column; text-align: left; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); overflow: hidden; cursor: pointer; padding: 0; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s; }
 .px-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -22px rgba(0,0,0,.35); border-color: var(--line-strong); }
 .px-card:active { transform: scale(.985); }
-.px-art { position: relative; height: 138px; display: grid; place-items: center; background: var(--px-c1, #dbe7ff); overflow: hidden; }
-.px-art svg { width: 100%; height: 100%; display: block; }
+.px-art { position: relative; aspect-ratio: 2 / 1; display: grid; place-items: center; background: var(--px-c1, #dbe7ff); overflow: hidden; }
+.px-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .px-card .px-sub { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.9); color: #1a2030; font: 800 .7rem/1.2 var(--px-si); }
 .px-card .px-3d { position: absolute; right: 12px; top: 12px; padding: 4px 8px; border-radius: 8px; background: rgba(12,14,20,.72); color: #fff; font: 800 .66rem/1.2 system-ui, sans-serif; letter-spacing: .06em; }
 .px-cbody { padding: 14px 16px 16px; display: grid; gap: 6px; }
@@ -43,8 +43,12 @@
 .px-lab { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); opacity: 0; transform: translateY(14px) scale(.99); transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1); padding-top: max(env(safe-area-inset-top, 0px), var(--sat, 0px)); }
 .px-lab.on { opacity: 1; transform: none; }
 html.px-open { overflow: hidden; }
+/* once a lab covers the screen, the app behind it stops painting, so the phone can give the 3D view everything */
+html.px-full .app, html.px-full .lx-thumb { visibility: hidden; }
+html.px-full .app * { visibility: hidden !important; animation-play-state: paused !important; }
+html.px-full body::before, html.px-full body::after { display: none; }
 html.px-open body { overflow: hidden; }
-.px-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); position: relative; z-index: 3; }
+.px-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface); position: relative; z-index: 3; }
 .px-x { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; cursor: pointer; transition: transform .15s; }
 .px-x:active { transform: scale(.92); }
 .px-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -58,17 +62,17 @@ html.px-open body { overflow: hidden; }
 .px-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .px-stage { position: relative; flex: none; height: min(52svh, 520px); min-height: 250px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #f7f8fb, #dfe3ea 70%, #cfd5df); touch-action: none; user-select: none; -webkit-user-select: none; }
 /* the labs are lit, light rooms in both themes: a dark backdrop showed as black patches wherever a bench or floor ends */
-html[data-theme="dark"] .px-stage { background: radial-gradient(120% 90% at 50% 0%, #e9ecf1, #d3d8e0 70%, #c3c9d3); }
+html[data-theme="dark"] .px-stage { background: radial-gradient(120% 90% at 50% 0%, #343a49, #232733 70%, #171a22); }
 .px-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; outline: none; touch-action: none; }
 .px-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.px-lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.88); color: #1b2130; font: 800 .72rem/1.35 var(--px-si); white-space: nowrap; box-shadow: 0 2px 6px -2px rgba(0,0,0,.3); will-change: transform; transition: opacity .2s; }
+.px-lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.88); color: #1b2130; font: 800 .72rem/1.35 var(--px-si); white-space: nowrap; will-change: transform; transition: opacity .2s; }
 .px-lbl.pt { background: none; box-shadow: none; color: #1b2130; font-size: .8rem; font-style: italic; font-family: "Times New Roman", serif; font-weight: 700; padding: 0; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
 .px-lbl.tag { background: rgba(20,24,33,.82); color: #fff; font-weight: 700; }
 .px-lbl[hidden] { display: none; }
 
 .px-hud { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 2; }
-.px-views { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: auto; box-shadow: 0 4px 14px -6px rgba(0,0,0,.3); }
-html[data-theme="dark"] .px-views { background: rgba(30,34,44,.72); }
+.px-views { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(250,250,252,.92); pointer-events: auto; }
+html[data-theme="dark"] .px-views { background: rgba(24,27,36,.92); }
 .px-views button { border: 0; background: none; border-radius: 999px; padding: 6px 10px; font: 700 .72rem/1.2 var(--px-si); color: var(--muted); cursor: pointer; }
 .px-views button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .px-views button:disabled { opacity: .35; cursor: default; }

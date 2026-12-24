@@ -27,25 +27,25 @@
     const T = B.T, st = B.st, kit = B.kit, scene = B.scene;
     const metal = new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .85, roughness: .3 });
     const stand = new T.Group(); stand.position.set(x, 0, z); scene.add(stand);
-    const sb = new T.Mesh(new T.BoxGeometry(14, .8, 10), new T.MeshStandardMaterial({ color: 0x2b3038, roughness: .5 })); sb.position.set(-2, .4, -2); stand.add(sb);
-    const rod = new T.Mesh(new T.CylinderGeometry(.45, .45, 52, 14), metal); rod.position.set(-6, 26, -5); stand.add(rod);
-    const clampA = new T.Mesh(new T.BoxGeometry(6, .6, .6), metal); clampA.position.set(-3, 38, -5); stand.add(clampA);
-    const tile = new T.Mesh(new T.BoxGeometry(9, .4, 9), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 })); tile.position.set(0, .2, 0); stand.add(tile);
+    const sb = new T.Mesh(new T.BoxGeometry(14, .8, 11), new T.MeshStandardMaterial({ color: 0x2b3038, roughness: .5 })); sb.position.set(-2.2, .4, 0); stand.add(sb);
+    const rod = new T.Mesh(new T.CylinderGeometry(.45, .45, 64, 14), metal); rod.position.set(-6.8, 32.8, 0); stand.add(rod);
+    [21, 61].forEach(y => { const c = new T.Mesh(new T.BoxGeometry(6, .6, .6), metal); c.position.set(-3.8, y, 0); stand.add(c); });   // gripped below and above the scale, so no mark is hidden
+    const tile = new T.Mesh(new T.BoxGeometry(9, .4, 9), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 })); tile.position.set(0, 1, 0); stand.add(tile);
     const BURH = 44, by0 = 16, TOP_Y = 7 + 36;
-    const bur = new T.Group(); bur.position.set(0, by0, -4); stand.add(bur);
+    const bur = new T.Group(); bur.position.set(0, by0, 0); stand.add(bur);
     const bGlass = new T.Mesh(new T.CylinderGeometry(.62, .62, BURH, 16, 1, true), B.glassMat(.35)); bGlass.position.y = BURH / 2 + 3; bGlass.renderOrder = 7; bur.add(bGlass);
     const bTip = new T.Mesh(new T.CylinderGeometry(.62, .1, 3, 14), B.glassMat(.4)); bTip.position.y = 1.5; bur.add(bTip);
     const tap = new T.Mesh(new T.BoxGeometry(1.8, .4, .4), new T.MeshStandardMaterial({ color: 0x1e40af, roughness: .4 })); tap.position.set(0, 2.6, .5); bur.add(tap);
     const scTex = kit.canvasTex(128, 1024, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "rgba(10,15,30,.9)"; for (let i = 0; i <= 500; i++) { const y = 10 + i * (h - 20) / 500, l = i % 10 === 0 ? 50 : i % 5 === 0 ? 34 : 18; g.fillRect(0, y, l, i % 10 === 0 ? 3 : 2); if (i % 50 === 0) { g.font = "bold 30px sans-serif"; g.fillText(String(i / 10), 60, y + 10); } } });
     const sc = new T.Mesh(new T.CylinderGeometry(.63, .63, 36, 16, 1, true, -0.55, 1.1), new T.MeshBasicMaterial({ map: scTex, transparent: true, depthWrite: false })); sc.position.y = 25; sc.renderOrder = 8; bur.add(sc);
     const bLiq = new T.Mesh(new T.CylinderGeometry(.55, .55, 1, 14), B.liquidMat(0xd8ecff, .42)); bLiq.renderOrder = 3; bur.add(bLiq);
-    const flask = new T.Group(); flask.position.set(0, .4, 0); stand.add(flask);
+    const flask = new T.Group(); flask.position.set(0, 1.2, 0); stand.add(flask);
     const fprof = [[0, .05], [3.6, .05], [3.8, .4], [1.3, 7.2], [1.3, 9.6], [1.5, 9.8]].map(p => new T.Vector2(p[0], p[1]));
     const fGlass = new T.Mesh(new T.LatheGeometry(fprof, 40), B.glassMat(.22)); fGlass.renderOrder = 7; flask.add(fGlass);
     const fMat = B.liquidMat(0xf4f8ff, .4);
     const fLiq = new T.Mesh(new T.CylinderGeometry(2.55, 3.55, 2.6, 40), fMat); fLiq.position.y = 1.4; fLiq.renderOrder = 3; flask.add(fLiq);
     const drop = new T.Mesh(new T.SphereGeometry(.14, 10, 8), B.liquidMat(0xd8ecff, .9)); drop.visible = false; scene.add(drop);
-    st.label(titrant, new T.Vector3(x, by0 + BURH + 5, z - 4), "tag");
+    st.label(titrant, new T.Vector3(x, by0 + BURH + 5, z), "tag");
     const t = {
       flask, r0: 0, va: 0, flow: 0, vol0: 0, empty: true, pHAt: null, ind: false, curve: [],
       reading: () => Math.round((t.r0 + t.va) * 20) / 20,
@@ -64,7 +64,7 @@
     st.tick(dt => {
       if (t.flow > 0 && !t.empty) {
         t.va = Math.min(49 - t.r0, t.va + t.flow * dt / 1000);
-        dropT += dt / 1000; drop.visible = true; const k = (dropT * 3) % 1; drop.position.set(x, by0 + .3 - k * 7, z - 4 + k * 4);
+        dropT += dt / 1000; drop.visible = true; const k = (dropT * 3) % 1; drop.position.set(x, by0 + .3 - k * 7, z);
         t.visuals(); if (t.onFlow) t.onFlow();
       } else drop.visible = false;
       return true;
