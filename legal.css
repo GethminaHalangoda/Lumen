@@ -1,4 +1,4 @@
-/* Shared styles for Terms, Privacy, Refund and Contact pages. Matches the Lumen site. */
+/* Shared styles for Terms, Privacy and Contact pages. Matches the Lumen site. */
 :root{--bg:#050506;--ink:#f5f2ef;--muted:#9a958f;--line:rgba(255,255,255,.09);--ember:#ff5a2a;--ember2:#ff9a5c;--peach:#f0bf9f;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque","Noto Sans Sinhala",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}

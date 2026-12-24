@@ -2,62 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>(function(){var l=location;if(!/(^|\.)lumenhq\.online$/.test(l.hostname))return;var p=l.pathname.replace(/\.html$/,"").replace(/^\/(index)?$/,"/home");if(p!==l.pathname)history.replaceState(history.state,"",p+l.search+l.hash)})()</script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Lumen account</title>
-<meta name="theme-color" content="#050506">
-<link rel="icon" type="image/png" sizes="32x32" href="lumen-favicon-32.png">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#050506;--ink:#f5f2ef;--muted:#9a958f;--line:rgba(255,255,255,.09);--ember:#ff5a2a;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.5;background-image:radial-gradient(60% 40% at 50% 110%,rgba(255,90,40,.18),transparent 70%)}
-main{width:min(560px,calc(100% - 32px));margin:0 auto;padding:110px 0 60px}
-a{color:inherit}
-.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:600;margin-bottom:22px}
-h1{margin:0 0 6px;font-size:clamp(2rem,6vw,2.8rem);letter-spacing:-.04em;line-height:1.05}
-.sub{color:var(--muted);margin:0 0 26px}
-.card{padding:26px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,#121214,#0a0a0b)}
-.card small{display:block;color:var(--muted);font-weight:600;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
-.plan{font-size:2rem;font-weight:700;letter-spacing:-.03em;margin:4px 0 2px}
-.detail{color:#c9c4be;margin:0}
-.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:999px;font:inherit;font-weight:700;border:1px solid transparent;cursor:pointer;text-decoration:none}
-.btn.w{background:#fff;color:#0b0b0c}
-.btn.g{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--ink)}
-.btn:disabled{opacity:.6;cursor:default}
-#msg{margin:16px 0 0;color:#ffcbb8;font-weight:600;min-height:1.5em}
-.links{margin-top:28px;color:var(--muted);font-size:.9rem}.links a{color:var(--muted)}.links a:hover{color:var(--ink)}
-html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
-</style>
+<title>Lumen</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=home">
+<script>location.replace("home")</script>
+<style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#050506;color:#f5f2ef;font-family:system-ui,sans-serif}a{color:inherit}</style>
 </head>
-<body>
-<main>
-  <a class="back" href="home">← Lumen</a>
-  <h1>Your account</h1>
-  <p class="sub" id="who">Checking your sign-in…</p>
-  <section class="card" id="card" hidden>
-    <small>Current plan</small>
-    <div class="plan" id="plan">…</div>
-    <p class="detail" id="detail"></p>
-    <div class="btns">
-      <button class="btn w" id="manage" type="button">Manage billing</button>
-      <a class="btn g" href="pricing">See plans</a>
-    </div>
-    <p id="msg" role="status"></p>
-  </section>
-  <section class="card" id="signin" hidden>
-    <p class="detail">Sign in to Lumen to see your plan and manage billing.</p>
-    <div class="btns"><a class="btn w" href="app">Sign in</a></div>
-  </section>
-  <p class="links"><a href="contact">Contact</a> · <a href="refund">Refunds</a> · <a href="terms">Terms</a> · <a href="privacy">Privacy</a></p>
-</main>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=2.7.0"></script>
-<script src="paddle-config.js"></script>
-<script src="account.js"></script>
-<script src="lumen-scroll.js?v=4.2.4" defer></script>
-</body>
+<body><a href="home">Go to Lumen</a></body>
 </html>

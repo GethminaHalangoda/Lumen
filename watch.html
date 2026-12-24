@@ -109,8 +109,16 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);padding:10px 18px;border-radius:999px;background:#fff;color:#0b0b0c;font-weight:700;font-size:.9rem;opacity:0;transition:opacity .25s,transform .25s;z-index:99;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* chapters */
-.chap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:18px 2px 4px;margin:0 -2px}
+.chapbar{position:relative;padding-top:18px}
+.chap{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px;cursor:grab;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;--l:0px;--r:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}
+.chap.more-l{--l:64px}.chap.more-r{--r:64px}
 .chap::-webkit-scrollbar{display:none}
+.chap.grab{cursor:grabbing;user-select:none;-webkit-user-select:none}.chap.grab button{cursor:grabbing}
+.chapnav{position:absolute;top:19px;z-index:2;display:grid;place-items:center;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--line);background:#19191c;color:var(--ink);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s,background .2s}
+.chapnav:hover{background:#26262a}.chapnav.on{opacity:1;visibility:visible}
+.chapnav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#chapL{left:-4px}#chapR{right:-4px}
+.seek.jump .fill{transition:width .32s cubic-bezier(.3,.7,.2,1)}.seek.jump .knob{transition:left .32s cubic-bezier(.3,.7,.2,1)}
 .chap button{flex:none;display:flex;align-items:center;gap:8px;font:inherit;font-size:.85rem;font-weight:700;color:#d8d3cd;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .chap button span{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
 .chap button:hover{background:rgba(255,255,255,.08);color:var(--ink)}
@@ -120,7 +128,7 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
 .sitefoot{border-top:1px solid var(--line);padding:26px 0 36px;color:var(--muted);font-size:.88rem}
 .sitefoot .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .sitefoot nav{display:flex;gap:18px;flex-wrap:wrap}.sitefoot a{text-decoration:none;color:var(--muted)}.sitefoot a:hover{color:var(--ink)}
-@media(prefers-reduced-motion:reduce){.big::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.big::after{animation:none}.seek.jump .fill,.seek.jump .knob{transition:none}}
 </style>
 </head>
 <body>
@@ -134,7 +142,7 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
 <symbol id="i-exit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 4v4a1 1 0 0 1-1 1H4M20 9h-4a1 1 0 0 1-1-1V4M15 20v-4a1 1 0 0 1 1-1h4M4 15h4a1 1 0 0 1 1 1v4"/></symbol>
 </defs></svg>
 <div class="amb" aria-hidden="true"></div>
-<nav class="nav" aria-label="Main"><a class="brand" href="home" aria-label="Lumen home"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</a><a class="lnk on" href="watch" aria-current="page">Watch</a><a class="lnk" href="pricing">Pricing</a><a class="lnk" href="download">Get the app</a><a class="cta" href="app">Open Lumen</a></nav>
+<nav class="nav" aria-label="Main"><a class="brand" href="home" aria-label="Lumen home"><svg aria-hidden="true"><use href="#lt"/></svg>Lumen</a><a class="lnk on" href="watch" aria-current="page">Watch</a><a class="lnk" href="home">Home</a><a class="lnk" href="download">Get the app</a><a class="cta" href="app">Open Lumen</a></nav>
 <main class="wrap">
   <header>
     <span class="kick">The film</span>
@@ -166,14 +174,18 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
     </div>
   </div>
 
-  <div class="chap" id="chap" aria-label="Chapters"></div>
+  <div class="chapbar">
+    <button type="button" class="chapnav" id="chapL" aria-label="Earlier chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+    <div class="chap" id="chap" role="group" aria-label="Chapters"></div>
+    <button type="button" class="chapnav" id="chapR" aria-label="Later chapters"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  </div>
 
   <div class="after">
     <a class="btn w" href="app">Start a focus session</a>
     <a class="btn g" href="download">Get the Android app</a>
   </div>
 </main>
-<footer class="sitefoot"><div class="wrap"><span>&copy; 2026 Lumen</span><nav aria-label="More"><a href="home">Home</a><a href="pricing">Pricing</a><a href="contact">Contact</a></nav></div></footer>
+<footer class="sitefoot"><div class="wrap"><span>&copy; 2026 Lumen</span><nav aria-label="More"><a href="home">Home</a><a href="contact">Contact</a></nav></div></footer>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function () {
@@ -192,6 +204,33 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
     chap.appendChild(b);
     if (i) { const k = document.createElement("div"); k.className = "tick"; k.style.left = (t / 200 * 100) + "%"; seek.querySelector(".track").appendChild(k); }
   });
+  // the strip slides: drag it with the mouse, swipe it, use the arrows, and it follows the film
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const slide = x => chap.scrollTo({ left: x, behavior: calm ? "auto" : "smooth" });
+  function edges() {
+    const max = chap.scrollWidth - chap.clientWidth, l = chap.scrollLeft > 4, r = chap.scrollLeft < max - 4;
+    chap.classList.toggle("more-l", l); chap.classList.toggle("more-r", r); $("chapL").classList.toggle("on", l); $("chapR").classList.toggle("on", r);
+  }
+  $("chapL").onclick = () => slide(chap.scrollLeft - chap.clientWidth * .7);
+  $("chapR").onclick = () => slide(chap.scrollLeft + chap.clientWidth * .7);
+  chap.addEventListener("scroll", edges, { passive: true }); addEventListener("resize", edges);
+  let grab = null, touched = 0, slid = false;
+  chap.addEventListener("pointerdown", e => { touched = Date.now(); slid = false; if (e.pointerType === "mouse" && e.button === 0) grab = { x: e.clientX, from: chap.scrollLeft }; });
+  addEventListener("pointermove", e => {
+    if (!grab) return; const dx = e.clientX - grab.x;
+    if (!slid && Math.abs(dx) > 5) { slid = true; chap.classList.add("grab"); }
+    if (slid) { chap.scrollLeft = grab.from - dx; touched = Date.now(); }
+  });
+  const drop = () => { grab = null; chap.classList.remove("grab"); };
+  addEventListener("pointerup", drop); addEventListener("pointercancel", drop);
+  chap.addEventListener("click", e => { if (slid) { e.stopPropagation(); e.preventDefault(); slid = false; } }, true);   // letting go after a drag is not a click
+  chap.addEventListener("dragstart", e => e.preventDefault());
+  let shown = -1;
+  function follow(c) {
+    if (c === shown) return; const first = shown < 0; shown = c;
+    if (first && c === 0 || Date.now() - touched < 2500 && slid) return;
+    const b = chap.children[c]; slide(b.offsetLeft - (chap.clientWidth - b.offsetWidth) / 2);
+  }
   const chapAt = t => { let c = 0; CHAPTERS.forEach(([s], i) => { if (t >= s - .05) c = i; }); return c; };
 
   // start time from ?t=48 or #t=48
@@ -201,7 +240,11 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
 
   function play() { P.classList.add("started"); const p = v.play(); if (p && p.catch) p.catch(() => {}); }
   function toggle() { v.paused || v.ended ? play() : v.pause(); }
-  function go(t) { v.currentTime = Math.max(0, Math.min(DUR() - .05, t)); paint(); }
+  // seek one step at a time: a new position is sent only when the last one has arrived, so dragging stays smooth
+  let want = null, jumpT = 0;
+  function seekTo(t) { t = Math.max(0, Math.min(DUR() - .05, t)); if (v.seeking && v.readyState > 0) want = t; else { want = null; v.currentTime = t; } return t; }
+  v.addEventListener("seeked", () => { if (want !== null) { const t = want; want = null; v.currentTime = t; } });
+  function go(t) { seek.classList.add("jump"); clearTimeout(jumpT); jumpT = setTimeout(() => { jumpT = 0; seek.classList.remove("jump"); }, 340); seekTo(t); paint(); }
   $("big").onclick = play; $("pp").onclick = toggle;
   v.addEventListener("click", () => { if (!P.classList.contains("started")) return play(); toggle(); });
   v.addEventListener("dblclick", fullscreen);
@@ -212,23 +255,23 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
   // progress
   let dragging = false;
   function paint() {
-    const d = DUR(), t = v.currentTime, p = t / d * 100;
+    const d = DUR(), t = want !== null ? want : v.currentTime, p = t / d * 100;
     fill.style.width = p + "%"; knob.style.left = p + "%";
     time.innerHTML = fmt(t) + " <span>/ " + fmt(d) + "</span>";
     seek.setAttribute("aria-valuemax", Math.round(d)); seek.setAttribute("aria-valuenow", Math.round(t)); seek.setAttribute("aria-valuetext", fmt(t));
-    const c = chapAt(t); [...chap.children].forEach((b, i) => b.classList.toggle("on", i === c && t > 0));
+    const c = chapAt(t); [...chap.children].forEach((b, i) => b.classList.toggle("on", i === c && t > 0)); follow(c);
     if (v.buffered.length) { let end = 0; for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= t + .5) end = Math.max(end, v.buffered.end(i)); buf.style.width = (end / d * 100) + "%"; }
   }
-  v.addEventListener("timeupdate", () => { if (!dragging) paint(); });
-  v.addEventListener("progress", paint); v.addEventListener("loadedmetadata", paint);
-  (function loop() { if (!v.paused && !dragging) paint(); requestAnimationFrame(loop); })();   // smooth bar between timeupdates
+  v.addEventListener("timeupdate", () => { if (!dragging && !jumpT) paint(); });
+  v.addEventListener("progress", () => { if (!dragging && !jumpT) paint(); }); v.addEventListener("loadedmetadata", paint);
+  (function loop() { if (!v.paused && !dragging && !jumpT) paint(); requestAnimationFrame(loop); })();   // smooth bar between timeupdates
 
   // scrubbing with mouse, pen or touch
   const posAt = e => { const r = seek.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
   function hover(e) { const k = posAt(e), t = k * DUR(); tip.style.left = (k * 100) + "%"; tip.innerHTML = fmt(t) + "<small>" + CHAPTERS[chapAt(t)][1] + "</small>"; }
-  seek.addEventListener("pointermove", e => { hover(e); if (dragging) { const t = posAt(e) * DUR(); v.currentTime = t; fill.style.width = knob.style.left = (posAt(e) * 100) + "%"; time.innerHTML = fmt(t) + " <span>/ " + fmt(DUR()) + "</span>"; } });
+  seek.addEventListener("pointermove", e => { hover(e); if (dragging) { const t = seekTo(posAt(e) * DUR()); fill.style.width = knob.style.left = (posAt(e) * 100) + "%"; time.innerHTML = fmt(t) + " <span>/ " + fmt(DUR()) + "</span>"; } });
   let wasPlaying = false;
-  seek.addEventListener("pointerdown", e => { seek.setPointerCapture(e.pointerId); dragging = true; seek.classList.add("drag"); wasPlaying = !v.paused; v.pause(); P.classList.add("started"); hover(e); v.currentTime = posAt(e) * DUR(); });
+  seek.addEventListener("pointerdown", e => { seek.setPointerCapture(e.pointerId); dragging = true; seek.classList.add("drag"); wasPlaying = !v.paused; v.pause(); P.classList.add("started"); hover(e); seekTo(posAt(e) * DUR()); paint(); });
   const end = () => { if (!dragging) return; dragging = false; seek.classList.remove("drag"); paint(); if (wasPlaying) play(); };
   seek.addEventListener("pointerup", end); seek.addEventListener("pointercancel", end);
   seek.addEventListener("keydown", e => { if (e.key === "ArrowRight") { go(v.currentTime + 5); e.preventDefault(); } if (e.key === "ArrowLeft") { go(v.currentTime - 5); e.preventDefault(); } if (e.key === "Home") go(0); if (e.key === "End") go(DUR()); });
@@ -280,7 +323,7 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
     else if (k === "f") fullscreen();
     else if (k === "escape" && shareOn) openShare(false);
   });
-  paint();
+  paint(); edges(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(edges);
 })();
 </script>
 <script src="lumen-scroll.js?v=4.2.4" defer></script>

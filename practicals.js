@@ -19,12 +19,12 @@
   const LIST = [
     {
       id: "vern1", file: ["px-heat.js", "px-mech.js", "px-meas.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 1",
-      title: "වර්නියර් කැලිපරය භාවිතය",
+      title: "ව’නියර කැලිපරය භාවිතය",
       en: "Using the vernier callipers", mins: 15, c1: "#f2f4f6", c2: "#d4dae1"
     },
     {
       id: "micro2", file: ["px-heat.js", "px-mech.js", "px-meas.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 2",
-      title: "මයික්‍රොමීටර ඉස්කුරුප්පු ආමානය භාවිතය",
+      title: "මයික්‍රෝමීටර ඉස්කුරුප්පු ආමානය භාවිතය",
       en: "Using the micrometer screw gauge", mins: 12, c1: "#eaf0fa", c2: "#c3d2ee"
     },
     {
@@ -34,17 +34,17 @@
     },
     {
       id: "tmic4", file: ["px-heat.js", "px-mech.js", "px-meas.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 4",
-      title: "චලිත අන්වීක්ෂය භාවිතය",
+      title: "චල අණ්වීක්ෂය භාවිතය",
       en: "Using the travelling microscope", mins: 12, c1: "#f1f1f6", c2: "#d2d2e4"
     },
     {
       id: "pgram5", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 5",
-      title: "බල සමාන්තරාස්‍ර නියමය සත්‍යාපනය කිරීම හා එය භාවිතයෙන් වස්තුවක ස්කන්ධය සෙවීම",
+      title: "බල සමාන්තරාස්‍ර නියමය සත්‍යාපනය කිරීම සහ එය භාවිතයෙන් දෙන ලද වස්තුවක ස්කන්ධය සෙවීම",
       en: "Parallelogram of forces, and the mass of a body", mins: 15, c1: "#f6f2ea", c2: "#e2d3b8"
     },
     {
       id: "moment6", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 6",
-      title: "සූර්ණ මූලධර්මය භාවිතයෙන් වස්තුවක ස්කන්ධය සෙවීම",
+      title: "ඝූර්ණ පිළිබඳ මූලධර්මය භාවිතයෙන් වස්තුවක ස්කන්ධය නිර්ණය කිරීම",
       en: "Mass of a body by the principle of moments", mins: 12, c1: "#f8f3e4", c2: "#eadbb0"
     },
     {
@@ -59,47 +59,47 @@
     },
     {
       id: "float9", file: ["px-heat.js", "px-mech2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 9",
-      title: "බර කළ පරීක්ෂා නළයක් භාවිතයෙන් ද්‍රවයක ඝනත්වය සෙවීම",
+      title: "බර යෙදූ පරීක්ෂා නළයක් භාවිතයෙන් ද්‍රවයක ඝනත්වය සෙවීම",
       en: "Density of a liquid with a weighted test tube", mins: 12, c1: "#eef7fb", c2: "#c8e4f1"
     },
     {
       id: "pend10", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 10",
-      title: "සරල ලෝලකය භාවිතයෙන් ගුරුත්වජ ත්වරණය සෙවීම",
+      title: "සරල අවලම්බය භාවිතයෙන් ගුරුත්වජ ත්වරණය සෙවීම",
       en: "g with a simple pendulum", mins: 15, c1: "#eef1fb", c2: "#c9d2f1"
     },
     {
       id: "spring11", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 11",
-      title: "හෙලික්ස් දුන්නකින් එල්ලා ඇති ස්කන්ධය හා එහි දෝලන ආවර්ත කාලය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
+      title: "හෙලික්සීය දුන්නකින් අවලම්බනය කර ඇති වස්තුවක ස්කන්ධය හා දෝලන කාලාවර්තය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
       en: "Mass on a helical spring and its period", mins: 15, c1: "#f3f6f1", c2: "#d4e2cb"
     },
     {
       id: "sono12", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 12",
-      title: "සොනෝමීටරය භාවිතයෙන් සරසුලක සංඛ්‍යාතය සෙවීම",
+      title: "ධ්වනිමානය භාවිතයෙන් සරසුලක සංඛ්‍යාතය සෙවීම",
       en: "Frequency of a tuning fork with the sonometer", mins: 15, c1: "#fbf3e9", c2: "#ecd3b0"
     },
     {
       id: "sono13", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 13",
-      title: "සොනෝමීටරය භාවිතයෙන් ඇදි තන්තුවක සංඛ්‍යාතය හා කම්පන දිග අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
+      title: "ධ්වනිමානය භාවිතයෙන් ඇදි කම්බියක සංඛ්‍යාතය සහ කම්පන දිග අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
       en: "Frequency and vibrating length of a string", mins: 12, c1: "#fcf0ea", c2: "#efcdb9"
     },
     {
       id: "tube14", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 14",
-      title: "සංවෘත අනුනාද නළයක් හා සරසුලක් භාවිතයෙන් ධ්වනි ප්‍රවේගය හා අන්ත ශෝධනය සෙවීම",
+      title: "සංවෘත නළයක් හා එක් සරසුලක් භාවිතයෙන් වාතයේ ධ්වනි ප්‍රවේගය සහ නළයේ ආන්ත ශෝධනය සෙවීම",
       en: "Speed of sound and end correction (one fork)", mins: 12, c1: "#eaf6fb", c2: "#bfe1ef"
     },
     {
       id: "tube15", file: ["px-heat.js", "px-osc.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 15",
-      title: "සංවෘත අනුනාද නළයක් හා සරසුල් කට්ටලයක් භාවිතයෙන් ධ්වනි ප්‍රවේගය හා අන්ත ශෝධනය සෙවීම",
+      title: "සංවෘත නළයක් හා සරසුල් කට්ටලයක් භාවිතයෙන් වාතයේ ධ්වනි ප්‍රවේගය සහ නළයේ ආන්ත ශෝධනය සෙවීම",
       en: "Speed of sound and end correction (set of forks)", mins: 15, c1: "#e9f3fb", c2: "#bcd8ef"
     },
     {
       id: "depth16", file: ["px-heat.js", "px-optic.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 16",
-      title: "චලිත අන්වීක්ෂය හා වීදුරු කුට්ටියක් භාවිතයෙන් වීදුරුවේ වර්තන අංකය සෙවීම",
+      title: "චල අණ්වීක්ෂය හා වීදුරු කුට්ටියක් භාවිතයෙන් වීදුරුවල වර්තන අංකය සෙවීම",
       en: "Refractive index of glass by real and apparent depth", mins: 12, c1: "#eef8f9", c2: "#c6e7ec"
     },
     {
       id: "mindev17", file: ["px-heat.js", "px-optic.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 17",
-      title: "ප්‍රිස්මයක් මගින් කිරණයක අපගමනයේ විචලනය නිරීක්ෂණයෙන් අවම අපගමන කෝණය සෙවීම",
+      title: "ප්‍රිස්මයක් තුළින් සිදු වන කිරණයක අපගමනය පරීක්ෂා කර, එමඟින් ප්‍රිස්මයේ අවම අපගමන කෝණය සෙවීම",
       en: "Minimum deviation of a prism by the pin method", mins: 15, c1: "#f4f0fb", c2: "#dcd0f2"
     },
     {
@@ -114,17 +114,17 @@
     },
     {
       id: "spec20", file: "px-spectro.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 20",
-      title: "වර්ණාවලිමානය භාවිතයෙන් ප්‍රිස්මයක අවම අපගමන කෝණය සහ ප්‍රිස්මය තනා ඇති ද්‍රව්‍යයේ වර්තන අංකය සෙවීම",
+      title: "වර්ණාවලිමානය භාවිතයෙන් ප්‍රිස්මයක අවම අපගමන කෝණය සෙවීම සහ ප්‍රිස්මය තනා ඇති ද්‍රව්‍යයේ වර්තන අංකය සෙවීම",
       en: "Minimum deviation and refractive index with the spectrometer", mins: 12, c1: "#fff1d6", c2: "#ffd99a"
     },
     {
       id: "lens211", file: "px-lens.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 21.1",
-      title: "උත්තල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සමපාත ක්‍රමයෙන් ලබා ගැනීම සහ එමඟින් කාචයේ නාභීය දුර සෙවීම",
+      title: "උත්තල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සම්පාත ක්‍රමයෙන් ලබා ගැනීම සහ එමඟින් කාචයේ නාභීය දුර සෙවීම",
       en: "Convex lens: images by no-parallax and the focal length", mins: 15, c1: "#e3f6ff", c2: "#b8e4fb"
     },
     {
       id: "lens212", file: "px-lens.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 21.2",
-      title: "අවතල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සමපාත ක්‍රමයෙන් ලබා ගැනීම සහ එමඟින් කාචයේ නාභීය දුර සෙවීම",
+      title: "අවතල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සම්පාත ක්‍රමයෙන් ලබා ගැනීම සහ එමඟින් කාචයේ නාභීය දුර සෙවීම",
       en: "Concave lens: images by no-parallax with a mirror strip", mins: 15, c1: "#e9ecff", c2: "#c3caff"
     },
     {
@@ -139,7 +139,7 @@
     },
     {
       id: "press24", file: "px-heat.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 24",
-      title: "නියත පරිමාවේ දී වායුවක පීඩනය හා නිරපේක්ෂ උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
+      title: "නියත පරිමාවේ දී වායුවක පීඩනය සහ නිරපේක්ෂ උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම",
       en: "Pressure and absolute temperature of a gas at constant volume", mins: 15, c1: "#f0ecff", c2: "#d5cbff"
     },
     {
@@ -154,7 +154,7 @@
     },
     {
       id: "ice27", file: "px-heat.js", subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 27",
-      title: "මිශ්‍රණ ක්‍රමයෙන් අයිස්වල ද්‍රවාංකයේ විශිෂ්ට ගුප්ත තාපය සෙවීම",
+      title: "මිශ්‍රණ ක්‍රමයෙන් අයිස්වල විලයනයේ විශිෂ්ට ගුප්ත තාපය සෙවීම",
       en: "Specific latent heat of fusion of ice by the method of mixtures", mins: 15, c1: "#e9fbff", c2: "#bdeef8"
     },
     {
@@ -164,17 +164,17 @@
     },
     {
       id: "dew29", file: ["px-heat.js", "px-heat2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 29",
-      title: "ඔප දැමූ කැලරිමීටරයක් භාවිතයෙන් වාතයේ සාපේක්ෂ ආර්ද්‍රතාව සෙවීම",
+      title: "ඔප දැමූ කැලරිමීටරයක් ඇසුරෙන් වාතයේ සාපේක්ෂ ආර්ද්‍රතාව සෙවීම",
       en: "Relative humidity of air with a polished calorimeter", mins: 12, c1: "#eef7f6", c2: "#c4e6e1"
     },
     {
       id: "searle30", file: ["px-heat.js", "px-heat2.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 30",
-      title: "සර්ල් ක්‍රමයෙන් ලෝහයක තාප සන්නායකතාව සෙවීම",
+      title: "ස’ල් ක්‍රමය මඟින් ලෝහයක තාප සන්නායකතාව සෙවීම",
       en: "Thermal conductivity of a metal by Searle's method", mins: 15, c1: "#fbf0e6", c2: "#efcfae"
     },
     {
       id: "cell31", file: ["px-heat.js", "px-elec.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 31",
-      title: "ශුෂ්ක කෝෂයක අභ්‍යන්තර ප්‍රතිරෝධය හා විද්‍යුත් ගාමක බලය සෙවීම",
+      title: "වියළි කෝෂයක අභ්‍යන්තර ප්‍රතිරෝධය සහ විද්‍යුත්ගාමක බලය සෙවීම",
       en: "Internal resistance and e.m.f. of a dry cell", mins: 12, c1: "#e8f0ff", c2: "#c2d4fb"
     },
     {
@@ -184,7 +184,7 @@
     },
     {
       id: "pot33", file: ["px-heat.js", "px-pot.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 33",
-      title: "විභවමානය භාවිතයෙන් කෝෂ දෙකක විද්‍යුත් ගාමක බල සංසන්දනය කිරීම",
+      title: "විභවමානය භාවිතයෙන් කෝෂ දෙකක විද්‍යුත්ගාමක බල සංසන්දනය කිරීම",
       en: "Comparing the e.m.f.s of two cells with the potentiometer", mins: 12, c1: "#eaf1ff", c2: "#c4d6fa"
     },
     {
@@ -194,32 +194,32 @@
     },
     {
       id: "diode35", file: ["px-heat.js", "px-pot.js", "px-semi.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 35",
-      title: "පෙර නැඹුරු කළ අර්ධ සන්නායක ඩයෝඩයක I-V වක්‍රය ගොඩනැගීම",
+      title: "අර්ධ සන්නායක ඩයෝඩයක් සඳහා I-V වක්‍රය ලබා ගැනීම (ඉදිරි නැඹුරු සඳහා)",
       en: "I–V curve of a forward-biased semiconductor diode", mins: 12, c1: "#eef6ff", c2: "#c6dcf6"
     },
     {
       id: "tr36", file: ["px-heat.js", "px-pot.js", "px-semi.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 36",
-      title: "පොදු විමෝචක වින්‍යාසයේ ට්‍රාන්සිස්ටරයක IB හා IC අතර සංක්‍රාමණ ලාක්ෂණික වක්‍රය ගොඩනැගීම",
+      title: "ට්‍රාන්සිස්ටරයක් භාවිතයෙන් පොදු විමෝචක වින්‍යාසයේ දී Ib හා Ic අතර සංක්‍රමණික ලාක්ෂණික වක්‍රය ලබා ගැනීම",
       en: "Transfer characteristic IC–IB of a transistor (common emitter)", mins: 15, c1: "#f3eeff", c2: "#d9cbff"
     },
     {
       id: "gate37", file: ["px-heat.js", "px-pot.js", "px-semi.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 37",
-      title: "සරල මූලික තාර්කික ද්වාරවල සත්‍යතා වගු පරීක්ෂණාත්මකව විමර්ශනය කර ද්වාර හඳුනා ගැනීම",
+      title: "සරල මූලික තාර්කික ද්වාරවල සත්‍යතා වගු පරීක්ෂණාත්මකව විමසා බැලීම හා ඒ මගින් දෙන ලද ද්වාර හඳුනා ගැනීම",
       en: "Truth tables of logic gates and identifying the gates", mins: 12, c1: "#e9f7ff", c2: "#bfe3f7"
     },
     {
       id: "young38", file: ["px-heat.js", "px-mech.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 38",
-      title: "කම්බියක ආකාරයෙන් ඇති ලෝහයක (වානේ) යංමාපාංකය සෙවීම",
+      title: "කම්බියක ආකාරයෙන් ඇති ලෝහයක (වානේ) යං මාපාංකය සෙවීම",
       en: "Young's modulus of steel in the form of a wire", mins: 15, c1: "#f1f3f6", c2: "#d3d9e1"
     },
     {
       id: "visc39", file: ["px-heat.js", "px-mech.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 39",
-      title: "පොයිසෙල් සූත්‍රය භාවිතයෙන් කේශික ප්‍රවාහ ක්‍රමයෙන් ජලයේ දුස්ස්‍රාවිතා සංගුණකය සෙවීම",
+      title: "කේශික ප්‍රවාහ ක්‍රමයෙන් ද්‍රවයක (ජලයේ) දුස්ස්‍රාවිතා සංගුණකය සෙවීම (පොයිසෙල් සූත්‍රය ඇසුරෙන්)",
       en: "Viscosity of water by capillary flow (Poiseuille)", mins: 15, c1: "#e6f6ff", c2: "#b9e0f6"
     },
     {
       id: "slide40", file: ["px-heat.js", "px-mech.js", "px-surf.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 40",
-      title: "අන්වීක්ෂ කදාවක් භාවිතයෙන් ජලයේ පෘෂ්ඨික ආතතිය සෙවීම",
+      title: "අණ්වීක්ෂ කදාවක් භාවිතයෙන් ජලයේ පෘෂ්ඨික ආතතිය සෙවීම",
       en: "Surface tension of water with a microscope slide", mins: 12, c1: "#eefaf7", c2: "#c4ebe1"
     },
     {
@@ -229,7 +229,7 @@
     },
     {
       id: "jaeger42", file: ["px-heat.js", "px-mech.js", "px-surf.js"], subject: "physics", subj: "භෞතික විද්‍යාව", no: "පරීක්ෂණ අංක 42",
-      title: "යේගර් ක්‍රමයෙන් ද්‍රවයක පෘෂ්ඨික ආතතිය සෙවීම",
+      title: "ජේගර් ක්‍රමයෙන් ද්‍රවයක පෘෂ්ඨික ආතතිය සෙවීම",
       en: "Surface tension of a liquid by Jaeger's method", mins: 15, c1: "#fff8e6", c2: "#f3e1a8"
     },
     {
@@ -239,52 +239,52 @@
     },
     {
       id: "vsepr2", file: ["px-chem2.js", "px-chem11.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 2",
-      title: "ආකෘති භාවිතයෙන් අණු හා අයනවල හැඩ දැක්වීම",
+      title: "ආකෘති මඟින් අණු සහ අයනවල හැඩ පෙන්නුම් කිරීම",
       en: "Shapes of molecules and ions (VSEPR models)", mins: 20, c1: "#fdeeee", c2: "#f2c6c6"
     },
     {
       id: "glass3", file: ["px-chem2.js", "px-chem3.js", "px-chem4.js", "px-chem6.js", "px-chem8.js", "px-chem12.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 3",
-      title: "වීදුරු භාණ්ඩ හා සිව් දඬු තුලාව හැසිරවීම",
+      title: "වීදුරු භාණ්ඩ පරිහරණය හා සිවු දඬු තුලාව පරිහරණය",
       en: "Glassware and the four beam balance", mins: 15, c1: "#eef4fb", c2: "#c9daf0"
     },
     {
       id: "std4", file: ["px-chem2.js", "px-chem3.js", "px-chem4.js", "px-chem6.js", "px-chem8.js", "px-chem12.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 4",
-      title: "සම්මත ද්‍රාවණ පිළියෙල කිරීම",
+      title: "ප්‍රාමාණික ද්‍රාවණ පිළියෙල කිරීම",
       en: "Preparing a standard solution", mins: 12, c1: "#f1f7ef", c2: "#cfe5c6"
     },
     {
       id: "o2_5", file: ["px-chem2.js", "px-chem6.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 5",
-      title: "වායුවක (O₂) මවුලික පරිමාව පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "වායුවක මවුලික පරිමාව පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Molar volume of a gas (oxygen from KMnO₄)", mins: 15, c1: "#f6eefb", c2: "#ddc6ee"
     },
     {
       id: "mg6", file: ["px-chem2.js", "px-chem6.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 6",
-      title: "හයිඩ්‍රජන්හි මවුලික පරිමාව භාවිතයෙන් මැග්නීසියම්හි සාපේක්ෂ පරමාණුක ස්කන්ධය නිර්ණය කිරීම",
+      title: "හයිඩ්‍රජන්වල මවුලික පරිමාව භාවිතයෙන් මැග්නීසියම්වල සාපේක්ෂ පරමාණුක ස්කන්ධය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Relative atomic mass of Mg from the volume of hydrogen", mins: 15, c1: "#eef4fa", c2: "#cbdbec"
     },
     {
       id: "neut7", file: ["px-chem2.js", "px-chem6.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 7",
-      title: "අම්ල/භස්ම උදාසීනීකරණයේ එන්තැල්පිය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "අම්ල - භස්ම උදාසීනීකරණ එන්තැල්පිය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Enthalpy of acid/base neutralisation", mins: 15, c1: "#fff1ea", c2: "#f8cdb6"
     },
     {
       id: "hess8", file: ["px-chem2.js", "px-chem6.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 8",
-      title: "පරීක්ෂණ මගින් හෙස් නියමය සත්‍යාපනය කිරීම",
+      title: "හෙස් නියමය පරීක්ෂණාත්මකව සත්‍යාපනය කිරීම",
       en: "Verifying Hess's law by experiment", mins: 20, c1: "#fdf0f0", c2: "#f2c4c4"
     },
     {
       id: "sblock9", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 9",
-      title: "s ගොනුවේ ලෝහ වාතය, ජලය හා අම්ල සමඟ දක්වන ප්‍රතික්‍රියා සංසන්දනය කිරීම",
+      title: "වාතය, ජලය සහ අම්ල සමඟ s ගොනුවේ ලෝහවල ප්‍රතික්‍රියා සංසන්දනය",
       en: "Reactions of s block metals with air, water and acids", mins: 12, c1: "#f1f6fb", c2: "#cbdcee"
     },
     {
       id: "flame10", file: ["px-chem2.js", "px-chem6.js", "px-chem7.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 10",
-      title: "දැලි පරීක්ෂාවෙන් සංයෝගවල මූලද්‍රව්‍ය හඳුනා ගැනීම (Li, Na, K, Ca, Sr, Ba)",
+      title: "පහන් සිළු පරීක්ෂාව මඟින් සංයෝගවල ඇති Li⁺, Na⁺, K⁺, Ca²⁺, Sr²⁺, Ba²⁺ මූලද්‍රව්‍ය හඳුනා ගැනීම",
       en: "Identifying elements in compounds by the flame test", mins: 12, c1: "#fff4e6", c2: "#ffd0a0"
     },
     {
       id: "anion11", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 11",
-      title: "ඇනායන හඳුනා ගැනීම (SO₄²⁻, SO₃²⁻, S₂O₃²⁻, S²⁻, CO₃²⁻, NO₃⁻, NO₂⁻)",
+      title: "ඇනායන හඳුනා ගැනීම (SO₄²⁻, SO₃²⁻, S₂O₃²⁻, S²⁻, CO₃²⁻, NO₃⁻)",
       en: "Identification of anions", mins: 15, c1: "#f7f5ee", c2: "#e3dcc4"
     },
     {
@@ -299,7 +299,7 @@
     },
     {
       id: "thio14", file: ["px-chem2.js", "px-chem4.js", "px-chem8.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 14",
-      title: "KIO₃ හා KI භාවිතයෙන් තයෝසල්ෆේට් අයන ද්‍රාවණයක් සම්මතකරණය කිරීම",
+      title: "KIO₃ හා KI භාවිත කර තයෝසල්ෆේට් ද්‍රාවණයක් ප්‍රමාණීකරණය කිරීම",
       en: "Standardising a thiosulphate solution with KIO₃ and KI", mins: 15, c1: "#f3f0ff", c2: "#cfc6f5"
     },
     {
@@ -309,12 +309,12 @@
     },
     {
       id: "solub16", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 16",
-      title: "s ගොනුවේ මූලද්‍රව්‍යවල ලවණවල ද්‍රාව්‍යතාව පරීක්ෂා කිරීම",
+      title: "s ගොනුවේ මූලද්‍රව්‍යවල ලවණ ද්‍රාව්‍යතා පරීක්ෂා කිරීම",
       en: "Solubility of salts of s block elements", mins: 15, c1: "#f6f7f2", c2: "#dfe3cf"
     },
     {
       id: "therm17", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 17",
-      title: "s ගොනුවේ නයිට්‍රේට, කාබනේට හා බයිකාබනේටවල තාප ස්ථායීතාව පරීක්ෂා කිරීම",
+      title: "s ගොනුවේ මූලද්‍රව්‍යවල නයිට්‍රේට හා කාබනේට්වල තාප ස්ථායීතාව පරීක්ෂා කිරීම",
       en: "Thermal stability of s block carbonates, bicarbonates and nitrates", mins: 15, c1: "#fdf1ea", c2: "#f3cdb3"
     },
     {
@@ -324,32 +324,32 @@
     },
     {
       id: "fe19", file: ["px-chem2.js", "px-chem4.js", "px-chem6.js", "px-chem8.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 19",
-      title: "ආම්ලික KMnO₄ භාවිතයෙන් ෆෙරස් අයන ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම",
+      title: "ආම්ලිකෘත පොටෑසියම් පර්මැංගනේට් භාවිතයෙන් ෆෙරස් අයන ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම",
       en: "Concentration of an Fe²⁺ solution with acidified KMnO₄", mins: 15, c1: "#fdeef6", c2: "#f1c0da"
     },
     {
       id: "mno20", file: ["px-chem2.js", "px-chem4.js", "px-chem6.js", "px-chem8.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 20",
-      title: "සම්මත ආම්ලික ඔක්සලේට් ද්‍රාවණයක් භාවිතයෙන් KMnO₄ ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම",
+      title: "ආම්ලිකෘත සම්මත K₂C₂O₄ ද්‍රාවණයක් මඟින් KMnO₄ ද්‍රාවණයක සාන්ද්‍රණය නිර්ණය කිරීම",
       en: "Standardising KMnO₄ with oxalate", mins: 20, c1: "#f8eef8", c2: "#e2bfe4"
     },
     {
       id: "cplx21", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 21",
-      title: "Cu(II), Ni(II) හා Co(II) ලවණ HCl හා ඇමෝනියා සමඟ දක්වන වර්ණ නිරීක්ෂණය කිරීම",
+      title: "Cu(II), Ni(II) හා Co(II) හයිඩ්රොක්ලෝරික් අම්ලය හා ඇමෝනියා සමඟ සාදන සංයෝගවල වර්ණ ඔක්සිකරණ හා ඔක්සිහරණ ප්‍රතික්‍රියා ඇසුරෙන් නිරීක්ෂණය",
       en: "Colours of Cu(II), Ni(II), Co(II) with HCl and ammonia", mins: 10, c1: "#eef2fc", c2: "#c9d3f3"
     },
     {
       id: "mn22", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem7.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 22",
-      title: "රෙඩොක්ස් ප්‍රතික්‍රියා භාවිතයෙන් මැංගනීස්හි විවිධ ඔක්සිකරණ අවස්ථා (+2, +4, +6, +7) නිරීක්ෂණය කිරීම",
+      title: "+2, +4, +6 හා +7 ඔක්සිකරණ අවස්ථාවලට අනුරූප මැංගනීස් අයනවල වර්ණ නිරීක්ෂණය",
       en: "Oxidation states of manganese by redox reactions", mins: 10, c1: "#f8ecf8", c2: "#e3bfe3"
     },
     {
       id: "ions23", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem7.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 23",
-      title: "NaOH හා NH₃ භාවිතයෙන් Ni²⁺, Fe²⁺, Fe³⁺, Cu²⁺ හා Cr³⁺ අයන හඳුනා ගැනීමේ පරීක්ෂා",
+      title: "Ni²⁺, Fe²⁺, Fe³⁺, Cu²⁺ හා Cr³⁺ හඳුනා ගැනීමේ පරීක්ෂා",
       en: "Tests for Ni²⁺, Fe²⁺, Fe³⁺, Cu²⁺ and Cr³⁺ ions", mins: 15, c1: "#eaf6f0", c2: "#bfe3cf"
     },
     {
       id: "alkene24", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 24",
-      title: "ඇල්කීන හා ඇල්කයිනවල ප්‍රතික්‍රියා හා ගුණ නිරීක්ෂණය",
+      title: "ඇල්කීන හා ඇල්කයිනවල ප්‍රතික්‍රියා හා ගුණාංග නිරීක්ෂණය",
       en: "Reactions of ethene and ethyne", mins: 12, c1: "#fdf3e4", c2: "#f2d6a8"
     },
     {
@@ -359,7 +359,7 @@
     },
     {
       id: "phenol26", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 26",
-      title: "ෆීනෝල්හි ගුණ පරීක්ෂා කිරීම",
+      title: "ෆීනෝල්වල ගුණ පරීක්ෂා කිරීම",
       en: "Properties of phenol", mins: 8, c1: "#f4eefa", c2: "#ddcdee"
     },
     {
@@ -374,77 +374,77 @@
     },
     {
       id: "aniline29", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-chem10.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 29",
-      title: "ඇනිලීන් සඳහා පරීක්ෂා — ඩයසෝනියම් ලවණය හා ඇසෝ සායම",
+      title: "ඇනිලීන් හඳුනා ගැනීමේ පරීක්ෂා",
       en: "Aniline: diazonium salt and an azo dye", mins: 10, c1: "#fdeee6", c2: "#f5c3a8"
     },
     {
       id: "mgrate", file: "px-chem.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 30",
-      title: "Mg සහ අම්ලය අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි අම්ල සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "මැග්නීසියම් සහ අම්ල අතර ප්‍රතික්‍රියාවේ අම්ල සාන්ද්‍රණය ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Effect of acid concentration on the rate of the Mg + HCl reaction", mins: 15, c1: "#dcf5ea", c2: "#b5e8d2"
     },
     {
       id: "thio31", file: "px-chem2.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 31",
-      title: "Na₂S₂O₃ සහ HNO₃ අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "සෝඩියම් තයෝසල්ෆේට් සහ නයිට්‍රික් අම්ලය අතර ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි ප්‍රතික්‍රියක සාන්ද්‍රණයේ බලපෑම පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Effect of concentration on the rate of the Na₂S₂O₃ + HNO₃ reaction", mins: 15, c1: "#fff6d8", c2: "#f6e3a0"
     },
     {
       id: "clock32", file: "px-chem2.js", subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 32",
-      title: "Fe³⁺ සහ I⁻ අතර ප්‍රතික්‍රියාවේ Fe³⁺ සම්බන්ධයෙන් ප්‍රතික්‍රියා පෙළ පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "Fe³⁺ හා I⁻ අතර ප්‍රතික්‍රියාව සඳහා Fe³⁺ වලට සාපේක්ෂව ප්‍රතික්‍රියාවේ පෙළ පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Order of the Fe³⁺ + I⁻ reaction (iodine clock)", mins: 15, c1: "#e2e6ff", c2: "#b9c3ff"
     },
     {
       id: "eq33", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 33",
-      title: "Fe³⁺ සහ SCN⁻ පද්ධතිය භාවිතයෙන් ගතික සමතුලිත පද්ධතියක ලක්ෂණ පරීක්ෂණාත්මකව අධ්‍යයනය කිරීම",
+      title: "Fe³⁺/SCN⁻ පද්ධතිය උපයෝගි කර ගනිමින් ගතික සමතුලිතතාවේ පවත්නා පද්ධතියක ලාක්ෂණික ගුණ පරීක්ෂණාත්මකව අධ්‍යයනය කිරීම",
       en: "Dynamic equilibrium with Fe³⁺ and SCN⁻ (Le Chatelier)", mins: 12, c1: "#ffe9e3", c2: "#ffbfb0"
     },
     {
       id: "no2_34", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 34",
-      title: "NO₂(g) සහ N₂O₄(g) පද්ධතිය කෙරෙහි උෂ්ණත්වයේ බලපෑම පරීක්ෂණාත්මකව අධ්‍යයනය කිරීම",
+      title: "NO₂/N₂O₄ සමතුලිත පද්ධතිය කෙරෙහි උෂ්ණත්වයේ බලපෑම පරීක්ෂණාත්මකව අධ්‍යයනය කිරීම",
       en: "Effect of temperature on the NO₂ / N₂O₄ equilibrium", mins: 12, c1: "#fbeee2", c2: "#e9c6a3"
     },
     {
       id: "ph35", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 35",
-      title: "ලවණවල ජලීය ද්‍රාවණවල ආම්ලික/භාස්මික/උදාසීන ස්වභාවය pH පරීක්ෂා කිරීමෙන් නිර්ණය කිරීම",
+      title: "pH අගය පරීක්ෂා කිරීමෙන් ජලීය ලවණ ද්‍රාවණවල ආම්ලික, භාස්මික, උදාසීන ස්වභාවය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Acidic, basic or neutral salts by pH", mins: 12, c1: "#eefbe9", c2: "#c9efb9"
     },
     {
       id: "tit36", file: ["px-chem2.js", "px-chem3.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 36",
-      title: "ෆිනොල්ප්තලීන් හා මෙතිල් ඔරේන්ජ් භාවිතයෙන් Na₂CO₃ සහ HCl අතර අනුමාපනය",
+      title: "ෆීනොප්තලීන් සහ මෙතිල් ඔරේන්ජ් භාවිත කර සෝඩියම් කාබනේට් හා හයිඩ්රොක්ලෝරික් අම්ලය අතර අනුමාපනය",
       en: "Na₂CO₃ + HCl titration with two indicators", mins: 12, c1: "#fff0f6", c2: "#ffc7df"
     },
     {
       id: "ksp37", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 37",
-      title: "Ca(OH)₂ හි ද්‍රාව්‍යතා ගුණිතය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "කැල්සියම් හයිඩ්‍රොක්සයිඩ්වල ද්‍රාව්‍යතා ගුණිතය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Solubility product of Ca(OH)₂ (common ion, temperature and pH)", mins: 15, c1: "#f3f6ec", c2: "#d9e6c3"
     },
     {
       id: "kd38", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 38",
-      title: "ජලය හා බියුටන්-1-ඕල් අතර එතනොයික් අම්ලයේ ව්‍යාප්ති සංගුණකය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "ජලය හා බියුටනෝල් අතර එතනොයික් අම්ලයේ ව්‍යාප්ති සංගුණකය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Distribution coefficient of ethanoic acid between water and butan-1-ol", mins: 15, c1: "#fff7e6", c2: "#f7dca5"
     },
     {
       id: "metal39", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 39",
-      title: "විද්‍යුත් රසායනික ශ්‍රේණියේ පොදු ලෝහවල සාපේක්ෂ පිහිටීම් පරීක්ෂණාත්මකව නිර්ණය කිරීම",
+      title: "සුලභ ලෝහ කීපයක් විද්‍යුත් රසායනික ශ්‍රේණියේ පවතින සාපේක්ෂ ස්ථානය පරීක්ෂණාත්මකව නිර්ණය කිරීම",
       en: "Relative positions of metals in the electrochemical series", mins: 15, c1: "#e8f2ff", c2: "#bcd6f7"
     },
     {
       id: "agcl40", file: ["px-chem2.js", "px-chem4.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 40",
-      title: "සම්මත Ag(s), AgCl(s) | Cl⁻(aq) ඉලෙක්ට්‍රෝඩය පිළියෙල කිරීම",
+      title: "සම්මත Ag(s), AgCl(s)/Cl⁻(aq) ඉලෙක්ට්‍රෝඩය පිළියෙල කිරීම",
       en: "Preparing a standard Ag/AgCl reference electrode", mins: 12, c1: "#f1f1f4", c2: "#d4d5dd"
     },
     {
       id: "soap41", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 41",
-      title: "රසායනාගාරයේ දී සබන් සාම්පලයක් පිළියෙල කිරීම",
+      title: "විද්‍යාගාරයේ දී සබන් සාම්පලයක් පිළියෙල කිරීම",
       en: "Preparing a soap sample in the laboratory", mins: 15, c1: "#fdf8ec", c2: "#efe2bf"
     },
     {
       id: "steam42", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 42",
-      title: "හුමාල ආසවනයෙන් සගන්ධ තෙල් නිස්සාරණය කිරීම",
+      title: "හුමාල ආසවනය භාවිත කර කුරුඳු කොළවලින් කුරුඳු තෙල් නිස්සාරණය",
       en: "Extracting essential oil (cinnamon) by steam distillation", mins: 15, c1: "#f5f1e8", c2: "#dccfb3"
     },
     {
       id: "bio43", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 43",
-      title: "ජෛව ඩීසල් පිළියෙල කිරීම",
+      title: "ජෛව ඩීසල් නිෂ්පාදනය",
       en: "Preparing biodiesel", mins: 12, c1: "#fbf6e2", c2: "#ecdc9c"
     },
     {
@@ -454,7 +454,7 @@
     },
     {
       id: "do45", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 45",
-      title: "වින්ක්ලර් ක්‍රමයෙන් ජලයේ ද්‍රාවිත ඔක්සිජන් ප්‍රමාණය නිර්ණය කිරීම",
+      title: "වින්ක්ලර් ක්‍රමයෙන් ජලයේ ද්‍රාවිත ඔක්සිජන් මට්ටම නිර්ණය කිරීම",
       en: "Dissolved oxygen in water by the Winkler method", mins: 15, c1: "#eaf3ff", c2: "#bcd3f2"
     }
   ];
@@ -557,13 +557,15 @@
      Practicals page
      ============================================================ */
   let filter = "all", query = "";
+  // everyday spellings and names, so searching for them still finds the handbook title
+  const ALSO = { vern1: "වර්නියර් කැලිපරය", tmic4: "චලිත අන්වීක්ෂය", pend10: "සරල ලෝලකය", sono12: "සොනෝමීටරය", sono13: "සොනෝමීටරය", depth16: "චලිත අන්වීක්ෂය", searle30: "සර්ල් ක්‍රමය", cell31: "ශුෂ්ක කෝෂය", slide40: "අන්වීක්ෂ කදාව", jaeger42: "යේගර් ක්‍රමය", flame10: "දැල්ල පරීක්ෂාව", tit36: "Na2CO3 HCl ෆිනොල්ප්තලීන්" };
   const numOf = p => (p.no.match(/[\d.]+/) || [""])[0];          // "පරීක්ෂණ අංක 21.1" -> "21.1"
   /** Search: a number finds the practical with that NIE number (24, 21.1; "2" shows 20–29), words search the titles. */
   function matches(p) {
     const q = query.trim().toLowerCase().replace(/^(no\.?|#|අංක)\s*/, "");
     if (!q) return true;
     if (/^\d+(\.\d*)?$/.test(q)) return numOf(p).startsWith(q);
-    return (p.title + " " + p.en + " " + p.subj).toLowerCase().includes(q);
+    return (p.title + " " + (ALSO[p.id] || "") + " " + p.en + " " + p.subj).toLowerCase().includes(q);
   }
   function cardsHtml() {
     const res = store.get("px-results", {});

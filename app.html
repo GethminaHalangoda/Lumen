@@ -1001,13 +1001,6 @@ main:has(#panel-schedule:not([hidden])){max-width:1320px}
 @keyframes leafPulse{0%,100%{box-shadow:0 0 0 0 rgba(63,190,110,.55);transform:scale(1)}50%{box-shadow:0 0 0 6px rgba(63,190,110,0);transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.needs-water .leaf-cue{animation:none}}
 .prefs a.btn{text-decoration:none}
-.sub-plan{font-size:.82rem;font-weight:800;padding:6px 14px;border-radius:999px;background:var(--line);white-space:nowrap}
-.sub-plan.paid{background:linear-gradient(135deg,#ff9a5c,#ff5a2a);color:#fff}
-.sub-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 14px}
-.sub-t{display:grid;gap:3px;padding:12px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 3%,transparent)}
-.sub-t.hot{border-color:color-mix(in srgb,var(--flame) 55%,transparent)}
-.sub-t b{font-size:.95rem}.sub-t span{font-size:.85rem;font-weight:700;color:var(--flame)}.sub-t small{color:var(--muted);font-size:.74rem;line-height:1.35}
-@media (max-width:760px){.sub-tiers{grid-template-columns:1fr}.sub-t{grid-template-columns:auto 1fr;align-items:baseline;column-gap:10px}.sub-t small{grid-column:1/-1}}
 .tree-open{cursor:pointer;transition:transform .18s ease,filter .18s ease}.tree-open:hover{filter:brightness(1.08)}.tree-open:active{transform:scale(.97)}.tree-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .streak-chip.paused{color:#7aa7ff}
 .m-str-note{margin:12px 0 0;font-size:.84rem;line-height:1.45;color:var(--muted)}
@@ -1309,7 +1302,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.1">
+<link rel="stylesheet" href="practicals.css?v=5.2.2">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1561,8 +1554,6 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 :is(#_,html):not([data-tab="timer"]) .subj-row :is(input.field,.subj-edit,.subj-del){background:none!important}:is(#_,html):not([data-tab="timer"]) .subj-row input.field:focus{background:var(--gs)!important}:is(#_,html):not([data-tab="timer"]) #panel-subjects #addSubjectBtn{border-radius:99px}
 :is(#_,html):not([data-tab="timer"]) .mr-ic{border-radius:50%}
 /* settings */
-:is(#_,html):not([data-tab="timer"]) .sub-t{border:0;background:var(--gs);border-radius:18px}:is(#_,html):not([data-tab="timer"]) .sub-t.hot{background:color-mix(in srgb,var(--accent) 24%,transparent)}:is(#_,html):not([data-tab="timer"]) .sub-t span{color:var(--gd)}:is(#_,html):not([data-tab="timer"]) .sub-plan{background:var(--gs)}:is(#_,html):not([data-tab="timer"]) .stepper output,:is(#_,html):not([data-tab="timer"]) .gstep output{font-size:1.7rem;min-width:2.1ch}
-@media(max-width:760px){:is(#_,html):not([data-tab="timer"]) .pref:has(>.switch,>.stepper,>.gstep,>.btn.small,>.sub-plan){flex-direction:row;align-items:center;justify-content:space-between;gap:14px}:is(#_,html):not([data-tab="timer"]) .pref>div:first-child{min-width:0}:is(#_,html):not([data-tab="timer"]) .pref>:is(.switch,.stepper,.gstep,.btn){flex:none}}
 /* practicals */
 :is(#_,html):not([data-tab="timer"]) .px-hero{background:none;border:0;padding:0 2px 4px}:is(#_,html):not([data-tab="timer"]) .px-hero::after,:is(#_,html):not([data-tab="timer"]) .px-hero h2{display:none}:is(#_,html):not([data-tab="timer"]) .px-hero p{margin-top:8px}:is(#_,html):not([data-tab="timer"]) .px-hero small{color:var(--gd);font-size:.8rem}
 :is(#_,html):not([data-tab="timer"]) .px-filter button{background:none;border-color:transparent;color:var(--gi);min-height:40px}:is(#_,html):not([data-tab="timer"]) .px-filter button[aria-pressed="true"]{background:var(--gd);border-color:var(--gd);color:var(--got)}
@@ -1961,19 +1952,6 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
         <div class="pref"><div><h2>Save profile</h2><p>Name, bio, picture and daily target.</p></div><button type="button" class="btn" id="pSave" data-fx="magnetic ripple">Save changes</button></div>
         <div class="pref"><div><h2>Log out</h2><p>Your data stays safe in your account.</p></div><button type="button" class="btn ghost" id="pOut" data-fx="ripple">Log out</button></div>
       </div>
-      <div class="card prefs sub-card" id="subCard" style="margin-top:14px">
-        <div class="pref">
-          <div><h2>Subscription</h2><p id="subTx">You're on the Free plan.</p></div>
-          <span class="sub-plan" id="subPlan">Free</span>
-        </div>
-        <div class="sub-tiers" role="list">
-          <div class="sub-t" role="listitem"><b>Starter</b><span>US$1 / month</span><small>15 practicals per subject a month, Premium badge</small></div>
-          <div class="sub-t hot" role="listitem"><b>Pro</b><span>US$2 / month</span><small>30 practicals per subject a month</small></div>
-          <div class="sub-t" role="listitem"><b>Advanced</b><span>US$5 / month</span><small>All 88 practicals, no limits</small></div>
-        </div>
-        <div class="pref"><div><h2>Plans</h2><p>Every paid plan starts with a 7-day free trial. Cancel any time.</p></div><a class="btn" id="subPlans" href="https://lumenhq.online/pricing" target="_blank" rel="noopener" data-fx="ripple">See plans</a></div>
-        <div class="pref"><div><h2>Billing</h2><p>Change your plan or card, cancel, or download invoices.</p></div><a class="btn ghost" href="https://lumenhq.online/account" target="_blank" rel="noopener" data-fx="ripple">Manage</a></div>
-      </div>
       <div class="card prefs" style="margin-top:14px">
         <div class="pref"><div><h2>Feedback</h2><p>Tell us what's working, what isn't and what to add next. It takes about a minute.</p></div><a class="btn ghost" href="https://form.typeform.com/to/HC1YkPHu" data-feedback="app" data-fx="ripple">Send feedback</a></div>
       </div>
@@ -2126,10 +2104,10 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.1"></script>
-<script src="app.js?v=5.2.1c"></script>
-<script src="visit.js?v=5.2.1" defer></script>
-<script src="practicals.js?v=5.2.1"></script>
+<script src="firebase-config.js?v=5.2.2"></script>
+<script src="app.js?v=5.2.2"></script>
+<script src="visit.js?v=5.2.2" defer></script>
+<script src="practicals.js?v=5.2.2"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

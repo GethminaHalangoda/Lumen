@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.1",
-    "versionCode":  50201,
-    "file":  "apk/Lumen-5.2.1.apk",
-    "size":  2910360,
-    "sha256":  "25c164d983cbafdab2ba415e912fcfd68282ccb2a96863a87d7e916b2040f1f5",
-    "date":  "2026-12-23",
-    "notes":  "Live timer in the notification, a new streak tree that runs smoothly, bios in the rankings, and messages that open the right page."
+    "versionName":  "5.2.2",
+    "versionCode":  50202,
+    "file":  "apk/Lumen-5.2.2.apk",
+    "size":  2910448,
+    "sha256":  "666331ace84c4728475117939e316d11907d65101c7e74f781ee276e1205f63a",
+    "date":  "2026-12-24",
+    "notes":  "Practical names now match the official Sinhala handbooks word for word, and Preferences is simpler."
 }
