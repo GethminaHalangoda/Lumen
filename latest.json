@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.5",
-    "versionCode":  50205,
-    "file":  "apk/Lumen-5.2.5.apk",
-    "size":  3584303,
-    "sha256":  "cb84ee51967e339b1562a4094d3fd8cb3b0327947adbf81847a3f9379f9446c8",
+    "versionName":  "5.2.6",
+    "versionCode":  50206,
+    "file":  "apk/Lumen-5.2.6.apk",
+    "size":  4108244,
+    "sha256":  "b530ac478d52cdc2958462dc193994a7e9d7b30821e3aab13b99803907b6fc79",
     "date":  "2026-12-25",
-    "notes":  "Messages from Lumen can now come with a picture. Full screen keeps the timer the same comfortable size on big displays, everyone has a starting bio in the rankings, and Lumen tells you when the team changes something on your account."
+    "notes":  "Watch the Lumen film from the More page. A/L and O/L students now have their own rankings, Pulse and quizzes. Choose your exam in Settings."
 }

@@ -300,6 +300,7 @@
   let currentTab = "timer";
 
   function showTab(name) {
+    if (name === "practicals" && examLevel === "ol") name = "timer";                          // the labs are A/L ones
     if (name === "more" && !matchMedia("(max-width: 760px)").matches) name = "timer";   // the More page is phone-only
     if (!document.getElementById("panel-" + name)) name = "timer";
     if (currentTab === "tasks" && name !== "tasks") clearDone();
@@ -405,8 +406,10 @@
   }
 
   const CM = "Combined Mathematics";
-  const canonName = n => /^\s*mathematics\s*$/i.test(String(n || "")) ? CM : String(n || "");
-  const canonSubjects = list => {   // "Mathematics" and "Combined Mathematics" are one subject
+  let examLevel = store.get("focus-level", "al") === "ol" ? "ol" : "al";      // A/L or O/L (kept in the profile as "level"; none means A/L)
+  const canonName = n => /^\s*mathematics\s*$/i.test(String(n || "")) ? (examLevel === "ol" ? "Maths" : CM) : String(n || "");
+  const canonSubjects = list => {   // "Mathematics" and "Combined Mathematics" are one subject (at O/L it is its own subject, "Maths")
+    if (examLevel === "ol") return list.map(s => /^\s*mathematics\s*$/i.test(String(s.name)) ? Object.assign({}, s, { name: "Maths" }) : s);
     const hasCM = list.some(s => String(s.name).trim().toLowerCase() === CM.toLowerCase()); let renamed = false; const out = [];
     list.forEach(s => {
       if (/^\s*mathematics\s*$/i.test(String(s.name))) { if (hasCM || renamed) return; renamed = true; out.push(Object.assign({}, s, { name: CM })); }
@@ -1361,6 +1364,19 @@
 
   Object.assign(H, {
     getCountdowns: () => cds,
+    /* A/L or O/L. The ready-made A/L exam countdown makes no sense for an O/L student, so it goes (only if untouched) and comes back at A/L. */
+    setLevel(l) {
+      examLevel = l === "ol" ? "ol" : "al"; store.set("focus-level", examLevel);
+      if (document.documentElement.dataset.level !== examLevel) document.documentElement.dataset.level = examLevel;   // hides the Practicals at O/L
+      if (examLevel === "ol" && document.documentElement.dataset.tab === "practicals") showTab("timer");
+    },
+    levelCountdown() {
+      const d = defaultCds()[0], own = c => c.id === d.id && c.name === d.name;
+      if (examLevel === "ol" && cds.some(own)) cds = normCds(cds.filter(c => !own(c)));
+      else if (examLevel === "al" && !cds.length) cds = defaultCds();
+      else return;
+      cdSave();
+    },
     applyCountdowns(list) {
       cds = normCds(list === null ? defaultCds() : (Array.isArray(list) ? list : []).filter(validCd).map(cleanCd));
       let pinned = false;
@@ -2186,7 +2202,15 @@
   const hideWelcome = () => { wel.hidden = true; };
   /* ---------- First sign-in: choose the subjects you study ---------- */
   const SP = $("#subjDlg"), spGrid = $("#spGrid"), spCustom = $("#spCustom"), spGo = $("#spGo");
-  const SP_PRESETS = ["Combined Mathematics", "Physics", "Chemistry", "Biology", "ICT", "English", "Sinhala", "Tamil", "Economics", "Accounting", "Business Studies", "History", "Geography", "Science", "Literature", "Art"];
+  const SP_AL = ["Combined Mathematics", "Physics", "Chemistry", "Biology", "ICT", "English", "Sinhala", "Tamil", "Economics", "Accounting", "Business Studies", "History", "Geography", "Science", "Literature", "Art"];
+  const SP_OL = ["Maths", "Science", "English", "Sinhala", "Tamil", "Religion", "History", "ICT", "Commerce", "Geography", "Civics", "Health", "Literature", "Art", "Music", "Dancing"];
+  const levelOf = u => u && u.level === "ol" ? "ol" : "al", LEVELS = { al: "A/L", ol: "O/L" };
+  let spLevel = "al", SP_PRESETS = SP_AL;
+  const paintLevel = (box, l) => $$("[data-lv]", box).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lv === l)));
+  $("#spLevel").addEventListener("click", e => {
+    const b = e.target.closest("[data-lv]"); if (!b || b.dataset.lv === spLevel) return;
+    spLevel = b.dataset.lv; SP_PRESETS = spLevel === "ol" ? SP_OL : SP_AL; spSel.length = 0; paintLevel($("#spLevel"), spLevel); spDraw();
+  });
   const spSel = [];   // chosen names, in order
   let spDone = false;
   const spId = n => ({ "combined mathematics": "mathematics", physics: "physics", chemistry: "chemistry" })[n.toLowerCase()] || "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -2208,8 +2232,9 @@
     SP.hidden = false; spDraw();
   }
   function spAddCustom() {
-    const n = spCustom.value.trim().slice(0, 24);
+    let n = spCustom.value.trim().slice(0, 24);
     if (!n) return;
+    if (spLevel === "ol" && /^mathematics$/i.test(n)) n = "Maths";
     const hit = SP_PRESETS.concat(spSel).find(x => x.toLowerCase() === n.toLowerCase());
     const name = hit || n;
     if (!spSel.includes(name)) spSel.push(name);
@@ -2218,9 +2243,9 @@
   $("#spAdd").addEventListener("click", spAddCustom);
   spCustom.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); spAddCustom(); } });
   async function spFinish(list) {
-    spDone = true; SP.hidden = true;
+    spDone = true; SP.hidden = true; H.setLevel(spLevel);
     if (list) H.applySubjects(list);
-    try { if (ref) await ref.update(list ? { subjects: list, needsSubjects: false } : { needsSubjects: false }); }
+    try { if (ref) await ref.update(Object.assign({ needsSubjects: false, level: spLevel }, list ? { subjects: list } : {})); }
     catch (e) { H.toast(errMsg("Could not save your subjects", e)); }
   }
   spGo.addEventListener("click", () => {
@@ -2342,6 +2367,7 @@
     else if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + (isOwner(user) ? CROWN : "") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
     else { b.innerHTML = '<span class="d-only">Sign in with Google</span><span class="m-only">Sign in</span>'; b.classList.remove("signed"); b.removeAttribute("aria-label"); }
     if (me) {
+      H.setLevel(levelOf(me));
       const s = JSON.stringify(me.subjects), t = JSON.stringify(me.tasks), p = JSON.stringify(me.prefs), pp = JSON.stringify(me.papers);
       if (memo.s !== s) { memo.s = s; H.applySubjects(me.subjects); }
       if (memo.t !== t) { memo.t = t; H.applyTasks(me.tasks); }
@@ -2349,6 +2375,7 @@
       if (memo.pp !== pp) { memo.pp = pp; if (me.papers !== undefined) { H.applyPapers(me.papers); if (oldM(me.papers)) H.onPapers(H.getPapers()); } }
       const cc = JSON.stringify(me.countdowns);
       if (memo.cc !== cc) { memo.cc = cc; if (me.countdowns !== undefined) { H.applyCountdowns(me.countdowns); if (oldM(me.countdowns)) H.onCountdowns(H.getCountdowns()); } else H.onCountdowns(H.getCountdowns()); }
+      if (me.level && memo.lv !== me.level) { const moved = memo.lv !== undefined; memo.lv = me.level; if (me.level === "ol" || moved) H.levelCountdown(); }
       const hh = JSON.stringify(me.homework);
       if (memo.hh !== hh) { memo.hh = hh; if (me.homework !== undefined) { H.applyHomework(me.homework); if (oldM(me.homework)) H.onHomework(H.getHomework()); } else H.onHomework(H.getHomework());
       }
@@ -2705,7 +2732,7 @@
     if (!$("#panel-quiz")) return;
     qzMineCard();
     const mine = new Set(H.getSubjects().map(s => key(s.name)));
-    const others = (QZ.list || []).filter(q => !user || q.uid !== user.uid);
+    const others = (QZ.list || []).filter(q => (!user || q.uid !== user.uid) && levelOf(q) === levelOf(me));
     // the quiz tab badge: unanswered quizzes for your subjects
     const fresh = others.filter(q => !qzAns(q.id) && mine.has(key(q.subject))).length;
     const nd = $('#mnav [data-go="quiz"] .nd'); if (nd) nd.hidden = !fresh;
@@ -2792,7 +2819,7 @@
     QZ.busy = true; const btn = $("#qzPost"); btn.disabled = true; btn.textContent = "Posting...";
     try {
       const id = qzToday(), day = dstr();
-      await qzCol().doc(id).set({ uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: (me && me.photoURL) || user.photoURL || "", ver: isVer(me),
+      await qzCol().doc(id).set({ ...(levelOf(me) === "ol" ? { level: "ol" } : {}), uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: (me && me.photoURL) || user.photoURL || "", ver: isVer(me),
         subject: $("#qzSubject").value.slice(0, 24), type: QZ.type, q: q.slice(0, 240), opts: opts.map(o => o.slice(0, 80)), key: await qzHash(id, QZ.pick), day, ts: Date.now(), n: 0, c: 0 });
       $("#qzQ").value = ""; QZ.pick = -1; qzCloseForm();
       const r = btn.getBoundingClientRect(); H.burst(r.left + r.width / 2, r.top, 16, 1);
@@ -2817,22 +2844,27 @@
   }
   setInterval(() => { if (!$("#panel-ranking").hidden && rk.list) renderRank(); }, 30000);
   $("#rkChips").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { rk.cat = b.dataset.k; renderRank(); } });
+  $("#rkLevel").addEventListener("click", e => { const b = e.target.closest("[data-rl]"); if (b) { rk.level = b.dataset.rl; renderRank(); } });
   $("#rankList").addEventListener("pointermove", e => { const r = e.target.closest(".spot"); if (!r) return; const b = r.getBoundingClientRect(); r.style.setProperty("--mx", e.clientX - b.left + "px"); r.style.setProperty("--my", e.clientY - b.top + "px"); });
   function renderRank() {
     const list = $("#rankList"), empty = $("#rankEmpty"), chips = $("#rkChips");
+    // A/L and O/L students never meet: everyone sees only their own group. The owner can look at either one.
+    const lv = isOwner(user) && rk.level ? rk.level : levelOf(me);
+    $("#rkLevel").innerHTML = isOwner(user) ? ["al", "ol"].map(x => '<button type="button" data-rl="' + x + '" aria-pressed="' + (x === lv) + '">' + LEVELS[x] + "</button>").join("") : "";
     if (!user) { list.innerHTML = ""; chips.innerHTML = ""; $("#rkNote").textContent = ""; empty.hidden = false; empty.classList.add("signin"); empty.textContent = "Sign in with Google to see the rankings."; return; }
     empty.classList.remove("signin");
     if (!rk.list) return;
     const t = dstr(), live = u => u.studying && Date.now() - (u.studyingAt || 0) < 150000;
-    const subs = [...new Map(rk.list.flatMap(u => u.subjects || []).map(s => { const n = H.canonName(s.name); return [key(n), n]; })).values()].slice(0, 10);
+    const group = rk.list.filter(u => levelOf(u) === lv);
+    const subs = [...new Map(group.flatMap(u => u.subjects || []).map(s => { const n = H.canonName(s.name); return [key(n), n]; })).values()].slice(0, 10);
     const cats = [["all", "All subjects"]].concat(subs.map(s => ["s:" + key(s), s]), [["alltime", "All time"]]);
     if (!cats.some(c => c[0] === rk.cat)) rk.cat = "all";
     chips.innerHTML = cats.map(c => '<span class="chip' + (rk.cat === c[0] ? " on" : "") + '" style="--c:var(--accent);--oc:var(--on-accent)"><button type="button" class="chip-main" data-k="' + esc(c[0]) + '">' + esc(c[1]) + "</button></span>").join("");
-    $("#rkNote").textContent = rk.cat === "alltime" ? "All-time ranking by points." : "Daily ranking. It starts fresh every day.";
+    $("#rkNote").textContent = LEVELS[lv] + (rk.cat === "alltime" ? " students, all time, by points." : " students today. It starts fresh every day.");
     const today = u => daysOf(u)[t] || null;
     const val = u => { if (rk.cat === "alltime") return u.totalPoints || 0; const x = today(u); return !x ? 0 : rk.cat === "all" ? x.total || 0 : byKey(x.by || {}, rk.cat.slice(2)); };
     const bio = u => bioOf(u).slice(0, 120);
-    const rows = rk.list.filter(u => u.banned !== true).map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
+    const rows = group.filter(u => u.banned !== true).map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
     const max = rows.length ? Math.max(rows[0].v, 1) : 1;
     empty.hidden = rows.length > 0; empty.textContent = "Nobody here yet. Save a session to take the first spot.";
     list.innerHTML = rows.map((u, i) => '<li class="row spot' + (u.id === user.uid ? " me" : "") + '" data-fx="spot"><span class="pos">' + (i + 1) + '</span><span class="avatar">' + av(u) + '</span><span class="name two"><span class="nl"><span>' + esc(u.name) + "</span>" + badge(u) + (live(u) ? '<span class="live">Studying</span>' : "") + "</span>" + (bio(u) ? '<span class="bio" title="' + esc(bio(u)) + '">' + esc(bio(u)) + "</span>" : "") + '</span><span class="meter"><i style="--w:' + Math.round(u.v / max * 100) + '%"></i></span><span class="mins">' + (rk.cat === "alltime" ? u.v.toFixed(1) + " pts" : fmt(u.v)) + "</span></li>").join("");
@@ -2843,10 +2875,18 @@
     if (!$("#pName")) return;
     $("#pName").value = me ? me.name || "" : ""; $("#pBio").value = me ? bioOf(me) : "";
     photo = me ? me.photoURL || "" : ""; goal = me && me.dailyGoal ? me.dailyGoal : 4; $("#goalOut").textContent = goal;
-    $("#pAv").innerHTML = av({ name: me && me.name, photoURL: photo });
+    $("#pAv").innerHTML = av({ name: me && me.name, photoURL: photo }); paintLevel($("#pLevel"), levelOf(me));
     const own = isOwner(user), line = $("#pOwner"); line.hidden = !own;          // "name + crown / Owner", only on the owner's own profile
     if (own) line.innerHTML = "<b>" + esc((me && me.name) || "") + CROWN + "</b><small>Owner</small>";
   }
+  $("#pLevel").addEventListener("click", async e => {           // saved straight away
+    const b = e.target.closest("[data-lv]"); if (!b) return;
+    if (!user || !me) { login(); return; }
+    const l = b.dataset.lv; if (l === levelOf(me)) return;
+    paintLevel($("#pLevel"), l);
+    try { await ref.update({ level: l }); H.toast("You are now in the " + LEVELS[l] + " group"); }
+    catch (err) { paintLevel($("#pLevel"), levelOf(me)); H.toast(errMsg("Could not change your exam", err)); }
+  });
   ["#pName", "#pBio"].forEach(s => $(s).addEventListener("input", () => { dirty = true; }));
   $$("[data-g]").forEach(b => b.addEventListener("click", () => { goal = Math.min(20, Math.max(4, goal + +b.dataset.g)); $("#goalOut").textContent = goal; dirty = true; }));
   $("#pFile").addEventListener("change", e => {
@@ -2903,7 +2943,7 @@
     if (!user || !db) return;
     const p = force === false ? null : presenceNow();
     const photo = me && me.photoURL && me.photoURL.length < 20000 ? me.photoURL : "";
-    const base = { uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: photo, email: user.email, verified: !!(me && me.verified) };
+    const base = { uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: photo, email: user.email, verified: !!(me && me.verified), level: levelOf(me) };
     db.collection("presence").doc(user.uid).set(p ? Object.assign(base, p) : Object.assign(base, { status: "idle", endTime: 0, updatedAt: Date.now() })).catch(() => {});
     clearInterval(hbTimer); hbTimer = p && p.mode === "stopwatch" ? setInterval(() => presenceSync(), 15 * 60000) : null;
   }
@@ -2926,7 +2966,7 @@
     const grid = $("#pulseGrid"), empty = $("#pulseEmpty"), count = $("#pulseCount"), pill = count.parentElement, now = Date.now();
     $("#pulseNote").textContent = H.getPrefs().ghost ? "Ghost mode is on: others cannot see you, but you can see them." : "Ghost mode hides you from this room while you still see everyone else.";
     if (!user) { grid.innerHTML = ""; count.textContent = "Sign in to see who is focusing"; pill.classList.add("off"); empty.hidden = false; empty.textContent = "Sign in with Google to join the room."; return; }
-    const act = pr.list.filter(p => p.status === "focusing" && p.endTime + 60000 > now).sort((a, b) => a.startTime - b.startTime), n = act.length, sent = sparkedSet();
+    const act = pr.list.filter(p => p.status === "focusing" && (p.uid === user.uid || levelOf(p) === levelOf(me)) && p.endTime + 60000 > now).sort((a, b) => a.startTime - b.startTime), n = act.length, sent = sparkedSet();
     count.textContent = n === 0 ? "Nobody is focusing right now" : n + (n === 1 ? " person" : " people") + " focusing right now";
     pill.classList.toggle("off", n === 0);
     empty.hidden = n > 0; empty.textContent = "The room is quiet. Start a session and light it up.";
@@ -3003,7 +3043,7 @@
       : sd.items.map(x => '<label class="sd-item"><input type="checkbox" value="' + esc(x.id) + '"' + (sd.ids.has(x.id) ? " checked" : "") + "><span><b>" + esc(x.lesson) + "</b> <small>" + esc(x.subject) + "</small></span></label>").join("");
   }
   function renderSendUsers() {
-    const q = sd.q.trim().toLowerCase(), rows = (sd.users || []).filter(u => !q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q)).slice(0, 40);
+    const q = sd.q.trim().toLowerCase(), rows = (sd.users || []).filter(u => (isOwner(user) || levelOf(u) === levelOf(me)) && (!q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))).slice(0, 40);
     $("#sdUsers").innerHTML = rows.length ? rows.map(u => '<label class="sd-user"><input type="radio" name="sdu" value="' + esc(u.id) + '"' + (sd.pick && sd.pick.id === u.id ? " checked" : "") + '><span class="avatar">' + av(u) + "</span><span><b>" + esc(u.name || "Unnamed") + badge(u) + "</b><small>" + esc(u.email || "") + "</small></span></label>").join("") : '<p class="empty">No one found.</p>';
   }
   $("#sdSearch").addEventListener("input", e => { sd.q = e.target.value; renderSendUsers(); });
@@ -3076,7 +3116,7 @@
     };
     if (!window.LumenAdmin) note("Loading the Admin page…");
     adminLoad().then(() => {
-      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, bioOf, key, pts, streak: streakInfo, FV: firebase.firestore.FieldValue });
+      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, bioOf, level: levelOf, key, pts, streak: streakInfo, FV: firebase.firestore.FieldValue });
     }).catch(e => { console.error("Admin page:", e); note("The Admin page could not load", true); });
   }
   // One download at a time; a slow or failed one is given up after 20 seconds so the next try starts afresh.

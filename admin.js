@@ -80,7 +80,7 @@
       '<div class="own-two"><div class="card own-card"><div class="own-h"><h2>Visits</h2><span>Last 14 days</span></div><p class="own-read" id="ownRead"></p><div class="own-bars" id="ownBars"></div><div class="own-x" id="ownX"></div></div>' +
       '<div class="card own-card"><div class="own-h"><h2>Studying now</h2><span class="own-live" id="ownNowN"></span></div><ul class="own-list own-scroll" id="ownNow"></ul></div></div>' +
       '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Users</h2><span id="ownUN"></span></div><div class="own-tools"><input class="field" id="ownQ" type="search" placeholder="Search by name or email" aria-label="Search users" autocomplete="off"></div>' +
-      '<div class="own-fl" id="ownF" role="group" aria-label="Filter users">' + [["all", "All"], ["today", "Here today"], ["new", "New this week"], ["ver", "Verified"], ["ban", "Banned"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("") + "</div>" +
+      '<div class="own-fl" id="ownF" role="group" aria-label="Filter users">' + [["all", "All"], ["today", "Here today"], ["new", "New this week"], ["al", "A/L"], ["ol", "O/L"], ["ver", "Verified"], ["ban", "Banned"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("") + "</div>" +
       '<ul class="own-list" id="ownU"></ul><button type="button" class="btn ghost" id="ownMore" hidden style="margin-top:12px">Show more</button></div>' +
       '<div class="own-two" style="margin-bottom:0"><div class="card own-card"><div class="own-h"><h2>Latest activity</h2></div><ul class="own-list own-scroll" id="ownA"></ul></div>' +
       '<div class="card own-card"><div class="own-h"><h2>Quizzes this week</h2><span id="ownQN"></span></div><ul class="own-list own-scroll" id="ownZ"></ul></div></div>';
@@ -125,7 +125,7 @@
       tile("Studying now", num(studying().length), n(u => Date.now() - lastSeen(u) < 12 * 60000) + " online in the last 12 min") +
       tile("Users here today", num(n(u => isToday(lastSeen(u)))), num(n(u => (today(u).total || 0) >= 60)) + " studied at least a minute") +
       tile("Focus time today", K.H.num(K.fmt(sum(u => today(u).total || 0))), plural(sum(u => (today(u).s || []).length), "session") + " saved") +
-      tile("All users", num(users.length), num(n(u => ms(u.createdAt) > wk)) + " joined this week") +
+      tile("All users", num(users.length), num(n(u => K.level(u) === "al")) + " A/L · " + num(n(u => K.level(u) === "ol")) + " O/L · " + num(n(u => ms(u.createdAt) > wk)) + " new this week") +
       tile("New today", num(n(u => isToday(ms(u.createdAt)))), "Accounts created today") +
       tile("Verified", num(n(u => K.isVer(u))), "Blue badge or crown") +
       tile("Banned", num(n(u => u.banned)), "Can't study, post or appear");
@@ -149,7 +149,7 @@
   function drawUsers() {
     if (!users) { K.$("#ownU").innerHTML = '<li class="empty">' + (usersErr ? K.esc(usersErr) : "Loading users…") + "</li>"; return; }
     const s = q.trim().toLowerCase(), wk = Date.now() - 7 * 864e5;
-    const F = { all: () => true, today: u => isToday(lastSeen(u)), new: u => ms(u.createdAt) > wk, ver: u => K.isVer(u), ban: u => !!u.banned }[filter];
+    const F = { all: () => true, today: u => isToday(lastSeen(u)), new: u => ms(u.createdAt) > wk, al: u => K.level(u) === "al", ol: u => K.level(u) === "ol", ver: u => K.isVer(u), ban: u => !!u.banned }[filter];
     const L = users.filter(u => F(u) && (!s || (u.name || "").toLowerCase().includes(s) || (u.email || "").toLowerCase().includes(s))).sort((a, b) => (filter === "new" ? ms(b.createdAt) - ms(a.createdAt) : lastSeen(b) - lastSeen(a)) || (a.name || "").localeCompare(b.name || ""));
     K.$("#ownUN").textContent = L.length + " of " + users.length;
     K.$("#ownMore").hidden = L.length <= max;
@@ -160,13 +160,13 @@
   }
   function row(u) {
     const on = open === u.id, dd = (a, b) => "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>";
-    let h = '<li class="own-u' + (on ? " open" : "") + '" data-uid="' + K.esc(u.id) + '"><button type="button" class="own-uh" aria-expanded="' + on + '"><span class="avatar">' + K.av(u) + '</span><span class="own-w"><b><span>' + K.esc(u.name || "Unnamed") + "</span>" + K.badge(u) + (u.banned ? '<span class="own-tag ban">Banned</span>' : "") + "</b><small>" + K.esc(u.email || "No email") + '</small></span><span class="own-t">' + K.fmt(today(u).total || 0) + "<small>" + (lastSeen(u) ? since(lastSeen(u)) : "not seen") + "</small></span>" + CH + "</button>";
+    let h = '<li class="own-u' + (on ? " open" : "") + '" data-uid="' + K.esc(u.id) + '"><button type="button" class="own-uh" aria-expanded="' + on + '"><span class="avatar">' + K.av(u) + '</span><span class="own-w"><b><span>' + K.esc(u.name || "Unnamed") + "</span>" + K.badge(u) + (K.level(u) === "ol" ? '<span class="lv-tag">O/L</span>' : "") + (u.banned ? '<span class="own-tag ban">Banned</span>' : "") + "</b><small>" + K.esc(u.email || "No email") + '</small></span><span class="own-t">' + K.fmt(today(u).total || 0) + "<small>" + (lastSeen(u) ? since(lastSeen(u)) : "not seen") + "</small></span>" + CH + "</button>";
     if (!on) return h + "</li>";
     const joined = ms(u.createdAt);
     h += '<div class="own-d">' + '<p class="bio">' + K.esc(K.bioOf(u)) + "</p>" + "<dl>" + dd("Joined", joined ? new Date(joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown") + dd("Last seen", since(lastSeen(u)) + (u.lastOn ? ", " + (u.lastOn === "app" ? "app" : "web") : "")) +
-      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(u.totalPoints || 0).toFixed(1)) + dd("Streak", plural(K.streak(u).cur, "day")) + dd("Sessions", num(u.sessionCount)) + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) : "") + "</dl>";
+      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(u.totalPoints || 0).toFixed(1)) + dd("Streak", plural(K.streak(u).cur, "day")) + dd("Sessions", num(u.sessionCount)) + dd("Exam", K.level(u) === "ol" ? "O/L" : "A/L") + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) : "") + "</dl>";
     if (ed && ed.id === u.id) return h + editForm(u) + "</div></li>";
-    h += '<div class="own-act">' + (K.isOwner(u) ? '<span class="own-tag">Owner</span>' : '<button type="button" class="btn ghost" data-a="ver">' + (u.verified ? "Remove badge" : "Verify") + '</button><button type="button" class="btn ghost" data-a="edit">Edit time and streak</button>' +
+    h += '<div class="own-act">' + (K.isOwner(u) ? '<span class="own-tag">Owner</span>' : '<button type="button" class="btn ghost" data-a="ver">' + (u.verified ? "Remove badge" : "Verify") + '</button><button type="button" class="btn ghost" data-a="edit">Edit time and streak</button><button type="button" class="btn ghost" data-a="lvl">Move to ' + (K.level(u) === "ol" ? "A/L" : "O/L") + '</button>' +
       (u.banned ? '<button type="button" class="btn" data-a="unban">Unban</button>'
         : arm === u.id ? '<p>They can\'t study, post quizzes, or show in Pulse and the rankings until you unban them. Their progress is kept.</p><input class="field" id="ownWhy" maxlength="140" placeholder="Reason (they will see this)" aria-label="Reason for the ban"><button type="button" class="btn dng" data-a="ban">Ban ' + K.esc((u.name || "user").split(" ")[0]) + '</button><button type="button" class="btn ghost" data-a="no">Cancel</button>'
           : '<button type="button" class="btn dng" data-a="arm">Ban</button>')) + "</div></div>";
@@ -186,6 +186,7 @@
     b.disabled = true;
     try {
       if (a === "ver") { const v = !u.verified, p = { verified: v, adminNote: tell(u, [v ? "You now have the verified badge." : "Your verified badge was removed."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + (v ? " is now verified" : " is no longer verified")); }
+      if (a === "lvl") { const l = K.level(u) === "ol" ? "al" : "ol", T = l === "ol" ? "O/L" : "A/L", p = { level: l, adminNote: tell(u, ["You are now in the " + T + " group. You can change this in Settings."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + " is now in " + T); }
       if (a === "ban") {
         const p = { banned: true, banReason: K.$("#ownWhy").value.trim().slice(0, 140), bannedAt: Date.now(), studying: false };
         await ref.update(p); Object.assign(u, p); arm = "";

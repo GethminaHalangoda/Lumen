@@ -1302,7 +1302,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.5">
+<link rel="stylesheet" href="practicals.css?v=5.2.6">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1578,6 +1578,18 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 /*V43-START*/
 .row .name.two{display:block;white-space:normal}.name.two .nl{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.name.two .nl>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .name.two .bio{display:block;margin-top:2px;font-size:.78rem;font-weight:450;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-card{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:26px;overflow:hidden;background:#0c0c10;color:#fff;font:inherit;text-align:left;cursor:pointer;isolation:isolate;transition:transform .18s cubic-bezier(.2,.9,.3,1.3);-webkit-tap-highlight-color:transparent}
+.film-card:active{transform:scale(.98)}.film-card :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.film-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 34%,#08080cd9 100%)}
+.film-card .fc-t{position:absolute;left:18px;right:84px;bottom:16px;z-index:1;font-weight:700;font-size:1.22rem;line-height:1.15;letter-spacing:-.02em}.film-card small{display:block;margin-top:4px;font-size:.84rem;font-weight:500;letter-spacing:0;color:#ffffffd0}
+.film-card .fc-p{position:absolute;right:16px;bottom:16px;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b0b0c}.film-card .fc-p svg{width:22px;height:22px;margin-left:3px}
+.film-box{position:fixed;inset:0;z-index:3200;background:#000;display:grid;place-items:center}.film-box video{width:100%;height:100%;object-fit:contain;background:#000}
+.film-x{position:absolute;top:14px;left:14px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:#1b1b20cc;color:#fff;cursor:pointer}.film-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.film-m{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#000;z-index:1}.film-m[hidden]{display:none}.film-m p{margin:0;max-width:34ch}
+.lv-seg{display:flex;gap:6px}.lv-seg button,.rk-lv button{padding:9px 18px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}.lv-seg button[aria-pressed="true"],.rk-lv button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!important}html[data-level="ol"] [data-go="practicals"]+.more-row::before{display:none}
+.rk-lv{display:flex;justify-content:center;gap:6px;margin:0 0 10px}.rk-lv:empty{display:none}#subjDlg .lv-seg{justify-content:center;margin:0 0 14px}
+.lv-tag{flex:none;padding:1px 7px;border-radius:999px;font-size:.68rem;font-weight:600;line-height:1.5;color:var(--muted);border:1px solid var(--line-strong)}
 .ban-box{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:var(--bg)}.ban-box .card{width:min(420px,100%);padding:30px 26px!important;text-align:center}.ban-box h2{margin:14px 0 8px;font-size:1.4rem}.ban-box p{margin:0 0 12px;overflow-wrap:anywhere}.ban-box .btn{margin-top:8px}.note-box{background:color-mix(in srgb,var(--bg) 78%,transparent);overflow:auto}.note-box .ban-ic{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}.note-box ul{list-style:none;margin:0 0 14px;padding:4px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);text-align:left;font-size:.92rem;max-height:40vh;overflow:auto}.note-box li{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.note-box li:last-child{border-bottom:0}.note-box .note a{color:inherit;text-decoration:underline}
 .ban-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}.ban-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /*V43-END*/
@@ -1932,6 +1944,7 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
       <img class="banner b-dark" src="leaderboard-dark.jpg" alt="Leaderboard" width="1904" height="560">
       <div class="card m-join m-only" id="rkJoin" hidden><span class="m-join-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/></svg></span><h2>Join the leaderboard</h2><p>Sign in with the Google account you use on the website to study alongside everyone.</p></div>
       <button type="button" class="btn m-only m-cta" id="rkJoinBtn" hidden data-fx="ripple">Continue with Google</button>
+      <div class="rk-lv" id="rkLevel" role="group" aria-label="Exam group"></div>
       <div class="subjects rk-chips" id="rkChips" role="group" aria-label="Ranking category"></div>
       <p class="note" id="rkNote" style="margin:0 0 14px;text-align:center"></p>
       <div class="card">
@@ -1949,6 +1962,7 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
         </div>
         <div class="pref col"><h2>Name</h2><input class="field" id="pName" type="text" maxlength="30" placeholder="Your name"></div>
         <div class="pref col"><h2>Bio</h2><input class="field" id="pBio" type="text" maxlength="120" placeholder="A line about you"></div>
+        <div class="pref"><div><h2>Exam</h2><p>You only see students from your own group.</p></div><div class="lv-seg" id="pLevel" role="group" aria-label="Exam"><button type="button" data-lv="al" aria-pressed="true">A/L</button><button type="button" data-lv="ol" aria-pressed="false">O/L</button></div></div>
         <div class="pref">
           <div><h2>Daily target</h2><p>Between 4 and 20 hours.</p></div>
           <div class="gstep"><button type="button" class="icon-btn" data-g="-0.5" data-fx="ripple" aria-label="Decrease daily target">−</button><output id="goalOut">4</output><small>h</small><button type="button" class="icon-btn" data-g="0.5" data-fx="ripple" aria-label="Increase daily target">+</button></div>
@@ -2043,6 +2057,9 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
       <div class="more-group" data-group="reflect"><h3>Reflect</h3><div class="card more-list">
         <button type="button" class="more-row" data-go="insights"><span class="mr-ic" style="--c:#a855f7"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-9M16 7h4v4"/></svg></span><span class="mr-t">Insights<small>Your study patterns</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div></div>
+      <div class="more-group" data-group="film"><h3>Film</h3>
+        <button type="button" class="film-card" id="filmCard" aria-label="Watch the Lumen film, 3 minutes 20 seconds"><img src="film/card.jpg" alt="" loading="lazy" decoding="async"><span class="fc-t">Watch the film<small>See everything Lumen can do · 3:20</small></span><span class="fc-p"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg></span></button>
+      </div>
       <div class="more-group" data-group="you"><h3>You</h3><div class="card more-list">
         <button type="button" class="more-row" data-go="preferences"><span class="mr-ic" style="--c:#64748b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></span><span class="mr-t">Settings<small>Profile, timer and app</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="more-row" data-go="admin" id="moreAdmin" hidden><span class="mr-ic" style="--c:#ef4444"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6z"/><path d="M8.500 12.500l2.500 2.500 4.500-5"/></svg></span><span class="mr-t">Admin<small>What is happening on Lumen</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -2088,7 +2105,8 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 <div class="welcome" id="subjDlg" role="dialog" aria-modal="true" aria-labelledby="spTitle" hidden>
   <div class="welcome-card card sp-card">
     <h2 id="spTitle">What do you study?</h2>
-    <p>Choose your subjects. They appear on the timer, in your schedule and in paper progress. You can change them any time in Subjects.</p>
+    <div class="lv-seg" id="spLevel" role="group" aria-label="Which exam are you studying for?"><button type="button" data-lv="al" aria-pressed="true">A/L</button><button type="button" data-lv="ol" aria-pressed="false">O/L</button></div>
+    <p>Choose your exam, then your subjects. They appear on the timer, in your schedule and in paper progress. You can change your subjects in Subjects and your exam in Settings.</p>
     <div class="sp-grid" id="spGrid"></div>
     <div class="sp-add"><input class="field" id="spCustom" type="text" maxlength="24" placeholder="Add another subject" aria-label="Add another subject"><button type="button" class="btn ghost" id="spAdd">Add</button></div>
     <button type="button" class="btn" id="spGo" data-fx="ripple" disabled>Pick at least one</button>
@@ -2108,10 +2126,11 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.5"></script>
-<script src="app.js?v=5.2.5"></script>
-<script src="visit.js?v=5.2.5" defer></script>
-<script src="practicals.js?v=5.2.5"></script>
+<script src="firebase-config.js?v=5.2.6"></script>
+<script src="app.js?v=5.2.6"></script>
+<script src="visit.js?v=5.2.6" defer></script>
+<script src="film-card.js?v=5.2.6"></script>
+<script src="practicals.js?v=5.2.6"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){
