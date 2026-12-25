@@ -1302,7 +1302,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.6">
+<link rel="stylesheet" href="practicals.css?v=5.2.7">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1583,8 +1583,14 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 .film-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 34%,#08080cd9 100%)}
 .film-card .fc-t{position:absolute;left:18px;right:84px;bottom:16px;z-index:1;font-weight:700;font-size:1.22rem;line-height:1.15;letter-spacing:-.02em}.film-card small{display:block;margin-top:4px;font-size:.84rem;font-weight:500;letter-spacing:0;color:#ffffffd0}
 .film-card .fc-p{position:absolute;right:16px;bottom:16px;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b0b0c}.film-card .fc-p svg{width:22px;height:22px;margin-left:3px}
-.film-box{position:fixed;inset:0;z-index:3200;background:#000;display:grid;place-items:center}.film-box video{width:100%;height:100%;object-fit:contain;background:#000}
-.film-x{position:absolute;top:14px;left:14px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:#1b1b20cc;color:#fff;cursor:pointer}.film-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.film-box{position:fixed;inset:0;z-index:3200;background:#000;overflow:hidden;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.film-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.film-c{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#0009,#0000 26%,#0000 58%,#000b);transition:opacity .25s}.film-box.off :is(.film-c,.film-x){opacity:0;pointer-events:none}.film-box.off{cursor:none}
+.film-mid{display:flex;align-items:center;gap:34px}.film-c button{border:0;padding:0;display:grid;place-items:center;color:#fff;background:#1b1b20b3;border-radius:50%;cursor:pointer;width:54px;height:54px;transition:transform .15s}.film-c button:active{transform:scale(.92)}.film-c svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.film-c svg text{font-size:7.6px;font-weight:700;letter-spacing:-.2px;fill:currentColor;stroke:none;text-anchor:middle}
+.film-c .film-p{position:relative;width:76px;height:76px;background:#fff;color:#0b0b0c}.film-p svg{width:34px;height:34px;fill:currentColor;stroke:none}.film-p .b,.film-box.on .film-p .a{display:none}.film-box.on .film-p .b{display:block}
+.film-p::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid #fff3;border-top-color:#fff;opacity:0}.film-box.wait .film-p::after{opacity:1;animation:filmspin .9s linear infinite}@keyframes filmspin{to{transform:rotate(1turn)}}
+.film-b{position:absolute;left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:14px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}.film-c .film-v{width:44px;height:44px;background:none}.film-v svg{width:24px;height:24px}.film-v .b,.film-box.mute .film-v .a{display:none}.film-box.mute .film-v .b{display:block}
+.film-s{position:relative;flex:1;height:44px;cursor:pointer;touch-action:none;border-radius:8px}.film-s div{position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-2.5px;border-radius:9px;background:#fff3;overflow:hidden}.film-s i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0)}.film-s .f1{background:#fff4}.film-s .f2{background:var(--accent,#b9aee8)}.film-s b{position:absolute;inset:0;pointer-events:none}.film-s b::after{content:"";position:absolute;left:-8px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0008}.film-box.on:not(.drag) :is(.f2,.film-s b){transition:transform .26s linear}.film-box.jump :is(.f2,.film-s b){transition:none!important}
+.film-x{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:2;transition:opacity .25s;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:#1b1b20cc;color:#fff;cursor:pointer}.film-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .film-m{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:#fff;background:#000;z-index:1}.film-m[hidden]{display:none}.film-m p{margin:0;max-width:34ch}
 .lv-seg{display:flex;gap:6px}.lv-seg button,.rk-lv button{padding:9px 18px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}.lv-seg button[aria-pressed="true"],.rk-lv button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!important}html[data-level="ol"] [data-go="practicals"]+.more-row::before{display:none}
@@ -2126,11 +2132,11 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.6"></script>
-<script src="app.js?v=5.2.6"></script>
-<script src="visit.js?v=5.2.6" defer></script>
-<script src="film-card.js?v=5.2.6"></script>
-<script src="practicals.js?v=5.2.6"></script>
+<script src="firebase-config.js?v=5.2.7"></script>
+<script src="app.js?v=5.2.7"></script>
+<script src="visit.js?v=5.2.7" defer></script>
+<script src="film-card.js?v=5.2.7"></script>
+<script src="practicals.js?v=5.2.7"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

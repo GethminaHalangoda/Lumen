@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.6",
-    "versionCode":  50206,
-    "file":  "apk/Lumen-5.2.6.apk",
-    "size":  4108244,
-    "sha256":  "b530ac478d52cdc2958462dc193994a7e9d7b30821e3aab13b99803907b6fc79",
+    "versionName":  "5.2.7",
+    "versionCode":  50207,
+    "file":  "apk/Lumen-5.2.7.apk",
+    "size":  4111044,
+    "sha256":  "dfe1df6d1e302747029bcd03e9c0ab3d4f4981a937bbbb0295960b444d440c35",
     "date":  "2026-12-25",
-    "notes":  "Watch the Lumen film from the More page. A/L and O/L students now have their own rankings, Pulse and quizzes. Choose your exam in Settings."
+    "notes":  "The Lumen film now fits your whole screen and has proper controls: pause, skip 10 seconds, drag to any moment, and sound."
 }
