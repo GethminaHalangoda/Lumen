@@ -990,13 +990,15 @@
   }
   function openFull() {
     if (isFull() || page.dataset.tab !== "timer") return;
+    // On a big display the numbers keep the size they had on the page: the box they sat in is remembered for the styles
+    const box = $("#ringWrap"); if (box && box.clientWidth) { page.style.setProperty("--rw", box.clientWidth + "px"); page.style.setProperty("--rh", box.clientHeight + "px"); }
     page.classList.add("tfull"); fullFace(); fullWake();
     if (H.onFull) H.onFull(true);                               // the Android app hides its bars itself
     else if (page.requestFullscreen) { try { const p = page.requestFullscreen({ navigationUI: "hide" }); if (p) p.catch(() => {}); } catch (e) { /* not allowed here */ } }
   }
   function closeFull() {
     if (!isFull()) return false;
-    page.classList.remove("tfull", "tidle"); clearTimeout(idleT); fullFace();
+    page.classList.remove("tfull", "tidle"); clearTimeout(idleT); fullFace(); page.style.removeProperty("--rw"); page.style.removeProperty("--rh");
     if (H.onFull) H.onFull(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     return true;
@@ -2104,6 +2106,9 @@
   const pts = (prev, add) => { let p = 0, s = prev; const e = prev + add; while (s < e) { const h = Math.floor(s / 3600), end = Math.min(e, (h + 1) * 3600); p += (end - s) / 60 * Math.min(0.1 * (h + 1), 0.6); s = end; } return +p.toFixed(2); };
   const av = u => u && u.photoURL ? '<img src="' + esc(u.photoURL) + '" alt="">' : esc(((u && u.name) || "?").trim().charAt(0).toUpperCase() || "?");
   const daysOf = u => (u && u.days && typeof u.days === "object") ? u.days : {};
+  // Everyone has a bio: people who have not written one (or cleared it) show this line. It is never saved, so it can be changed here for all of them.
+  const BIO = "One focused session at a time.";
+  const bioOf = u => (u && typeof u.bio === "string" && u.bio.replace(/\s+/g, " ").trim()) || BIO;
 
   let auth, db, user = null, me = null, ref = null, unsub = null, setupErr = "";
   let chart = null, range = 7, dirty = false, photo = "", goal = 4, hadUser = false, memo = {};
@@ -2246,7 +2251,7 @@
     try { if (u) localStorage.setItem("lumen-user", JSON.stringify({ name: u.displayName || "", photoURL: u.photoURL || "" })); else localStorage.removeItem("lumen-user"); } catch (e) { /* ignore */ }
     if (u) hideWelcome();
     else if (!flag.get()) { flag.set(); wel.hidden = false; $("#wSignIn").focus(); }   // new visitor, signed out
-    spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; stopSparks(); stopPulse(); adminClose(); seenAt = 0; kicked = false; sd.users = null; stopInbox();
+    spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; noteDone = 0; stopSparks(); stopPulse(); adminClose(); seenAt = 0; kicked = false; sd.users = null; stopInbox();
     ref = u ? db.collection("users").doc(u.uid) : null;
     if (u) {
       hadUser = true;
@@ -2356,7 +2361,7 @@
       if (memo.rf !== rr) { memo.rf = rr; if (me.reflections !== undefined) H.applyReflections(me.reflections); else H.onReflections(H.getReflections()); }
     }
     renderStreak();
-    paintToday(); banSync();
+    paintToday(); banSync(); noteSync();
     $("#rkJoin").hidden = $("#rkJoinBtn").hidden = !!user; adminSync();
     document.documentElement.dataset.ver = isVer(me) ? "1" : "0";
     if (!$("#panel-schedule").hidden) H.renderSchedule();
@@ -2402,6 +2407,25 @@
     $("#banWhy").textContent = me.banReason ? "Reason: " + me.banReason : "You can't use Lumen with this account right now.";
   }
 
+  /* ---------- "Your account was updated": what the owner changed from the Admin tab, shown once ---------- */
+  let noteDone = 0;                                          // closed here already (the save may still be on its way)
+  function noteSync() {
+    const n = me && me.adminNote, items = n && Array.isArray(n.items) ? n.items.filter(x => typeof x === "string" && x) : [];
+    let box = $("#noteBox");
+    const on = !!(user && items.length && n.at > (me.adminSeen || 0) && n.at > noteDone && me.banned !== true && me.needsSubjects !== true);
+    if (!on) { if (box) box.remove(); return; }
+    if (!box && H.timer.running) return;                     // never interrupts a session; it comes up afterwards
+    if (box && box.dataset.at === String(n.at)) return;
+    if (!box) {
+      box = document.createElement("div"); box.id = "noteBox"; box.className = "ban-box note-box"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "noteT");
+      box.innerHTML = '<div class="card"><span class="ban-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/></svg></span><h2 id="noteT">Your account was updated</h2><p>The Lumen team changed this on your account:</p><ul id="noteL"></ul><p class="note">If you think this is a mistake, contact us at <a href="mailto:support@lumenhq.online">support@lumenhq.online</a>.</p><button type="button" class="btn" id="noteOk">Got it</button></div>';
+      document.body.appendChild(box);
+      $("#noteOk").addEventListener("click", () => { const at = +box.dataset.at; noteDone = at; box.remove(); if (ref) ref.update({ adminSeen: at }).catch(() => {}); });
+      setTimeout(() => { const b = $("#noteOk"); if (b) b.focus({ preventScroll: true }); }, 0);
+    }
+    box.dataset.at = n.at; $("#noteL").innerHTML = items.map(x => "<li>" + esc(x) + "</li>").join("");
+  }
+
   /* ---------- Last seen: lets the Admin tab count who is around today (written at most every 10 minutes) ---------- */
   let seenAt = 0;
   function markHere() {
@@ -2418,32 +2442,39 @@
      PAUSED for up to GRACE full days. Studying again within that time carries the
      streak on (paused days do not add to it); missing more than GRACE days resets it. */
   const GRACE = 2;
-  function streakInfo() {
-    const d = daysOf(me), legacy = (me && me.studyDays) || [];
+  // The owner can set a streak from the Admin tab. It is kept as streakSet: { n, d }, meaning "on day d the streak was n",
+  // and every study day after d adds to it as usual (n = 0 starts the count again after d).
+  const streakMark = u => { const a = u && u.streakSet; return a && Number.isInteger(a.n) && a.n >= 0 && /^\d{4}-\d\d-\d\d$/.test(a.d || "") && a.d <= dstr() ? a : null; };
+  function streakInfo(u) {
+    u = u || me;
+    const d = daysOf(u), legacy = (u && u.studyDays) || [], A = streakMark(u);
     const ok = x => (d[x] && d[x].total >= 60) || legacy.includes(x);
+    const hit = x => ok(x) || !!(A && A.n && x === A.d), over = x => !!A && (A.n ? x < A.d : x <= A.d);   // over: days the set streak already covers
     let last = -1;                                          // days since the last study day (0 = today)
-    for (let i = 0; i <= GRACE + 1; i++) if (ok(ago(i))) { last = i; break; }
+    for (let i = 0; i <= GRACE + 1; i++) { const x = ago(i); if (over(x)) break; if (hit(x)) { last = i; break; } }
     let cur = 0;
     const bridged = new Set();                              // missed days that the streak paused over
     if (last >= 0) {
       let gap = [];
       for (let i = last; i < 800; i++) {
         const x = ago(i);
-        if (ok(x)) { cur++; gap.forEach(g => bridged.add(g)); gap = []; }
+        if (over(x)) break;
+        if (hit(x)) { cur += A && x === A.d ? A.n : 1; gap.forEach(g => bridged.add(g)); gap = []; }
         else { gap.push(x); if (gap.length > GRACE) break; }
       }
     }
     for (let i = 1; i < last; i++) bridged.add(ago(i));     // the pause that is running now
     let best = 0, run = 0, prev = null;
-    Object.keys(d).concat(legacy).filter(ok).sort().filter((k, i, a) => a.indexOf(k) === i).forEach(k => {
+    Object.keys(d).concat(legacy, A && A.n ? [A.d] : []).filter(hit).sort().filter((k, i, a) => a.indexOf(k) === i).forEach(k => {
       const gap = prev ? Math.round((new Date(k + "T00:00:00") - new Date(prev + "T00:00:00")) / 864e5) - 1 : 0;
-      run = prev && gap <= GRACE ? run + 1 : 1;
+      run = prev && gap <= GRACE && !(A && !A.n && prev <= A.d && k > A.d) ? run + 1 : 1;
+      if (A && A.n && k === A.d) run = A.n;
       best = Math.max(best, run); prev = k;
     });
-    if (me && (me.lastStudyDate === dstr() || me.lastStudyDate === ago(1))) cur = Math.max(cur, me.streak || 0);   // older saves
+    if (u && !A && (u.lastStudyDate === dstr() || u.lastStudyDate === ago(1))) cur = Math.max(cur, u.streak || 0);   // older saves
     const paused = cur > 0 && last >= 2;                    // at least one full day missed, still inside the grace
     const daysLeft = paused ? GRACE + 2 - last : 0;         // 1 = study today, 2 = today or tomorrow
-    return { cur, best: Math.max(best, cur, (me && me.bestStreak) || 0), ok, paused, daysLeft, today: last === 0, bridged };
+    return { cur, best: Math.max(best, cur, (u && u.bestStreak) || 0), ok, paused, daysLeft, today: last === 0, bridged };
   }
   function renderStreak() {
     const s = streakInfo(), txt = s.cur + " day streak", short = s.paused ? s.cur + " · paused" : txt;
@@ -2800,7 +2831,7 @@
     $("#rkNote").textContent = rk.cat === "alltime" ? "All-time ranking by points." : "Daily ranking. It starts fresh every day.";
     const today = u => daysOf(u)[t] || null;
     const val = u => { if (rk.cat === "alltime") return u.totalPoints || 0; const x = today(u); return !x ? 0 : rk.cat === "all" ? x.total || 0 : byKey(x.by || {}, rk.cat.slice(2)); };
-    const bio = u => typeof u.bio === "string" ? u.bio.replace(/\s+/g, " ").trim().slice(0, 120) : "";
+    const bio = u => bioOf(u).slice(0, 120);
     const rows = rk.list.filter(u => u.banned !== true).map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
     const max = rows.length ? Math.max(rows[0].v, 1) : 1;
     empty.hidden = rows.length > 0; empty.textContent = "Nobody here yet. Save a session to take the first spot.";
@@ -2810,7 +2841,7 @@
   /* ---------- Profile (Preferences tab) ---------- */
   function fillProfile() {
     if (!$("#pName")) return;
-    $("#pName").value = me ? me.name || "" : ""; $("#pBio").value = me ? me.bio || "" : "";
+    $("#pName").value = me ? me.name || "" : ""; $("#pBio").value = me ? bioOf(me) : "";
     photo = me ? me.photoURL || "" : ""; goal = me && me.dailyGoal ? me.dailyGoal : 4; $("#goalOut").textContent = goal;
     $("#pAv").innerHTML = av({ name: me && me.name, photoURL: photo });
     const own = isOwner(user), line = $("#pOwner"); line.hidden = !own;          // "name + crown / Owner", only on the owner's own profile
@@ -2832,7 +2863,8 @@
   $("#pSave").addEventListener("click", async () => {
     if (!user) { login(); return; }
     const name = $("#pName").value.trim(); if (!name) return H.toast("Enter a name.");
-    try { await ref.update({ name, bio: $("#pBio").value.trim(), photoURL: photo, dailyGoal: goal }); dirty = false; H.toast("Changes saved"); }
+    const bio = $("#pBio").value.trim();
+    try { await ref.update({ name, bio: bio === BIO ? "" : bio, photoURL: photo, dailyGoal: goal }); dirty = false; if (!bio) fillProfile(); H.toast("Changes saved"); }
     catch (e) { H.toast(errMsg("Could not save", e)); }
   });
   $("#pOut").addEventListener("click", async () => {
@@ -3044,7 +3076,7 @@
     };
     if (!window.LumenAdmin) note("Loading the Admin page…");
     adminLoad().then(() => {
-      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, FV: firebase.firestore.FieldValue });
+      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, bioOf, key, pts, streak: streakInfo, FV: firebase.firestore.FieldValue });
     }).catch(e => { console.error("Admin page:", e); note("The Admin page could not load", true); });
   }
   // One download at a time; a slow or failed one is given up after 20 seconds so the next try starts afresh.

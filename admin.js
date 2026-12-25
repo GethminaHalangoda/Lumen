@@ -7,7 +7,7 @@
    ============================================================ */
 (function () {
   "use strict";
-  let K = null, subs = [], tick = 0, users = null, pres = [], visits = null, visitErr = "", usersErr = "", quizzes = [], open = "", arm = "", q = "", filter = "all", max = 40;
+  let K = null, subs = [], tick = 0, users = null, pres = [], visits = null, visitErr = "", usersErr = "", quizzes = [], open = "", arm = "", q = "", filter = "all", max = 40, ed = null;
   const CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const num = n => Number(n || 0).toLocaleString("en-US");
   const ms = v => !v ? 0 : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 : 0;
@@ -60,10 +60,16 @@
 .own-d .bio{margin:0 0 12px;color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
 .own-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.own-act .field{flex:1 1 200px;min-width:0}
 .own-act p{flex-basis:100%;margin:0;font-size:.84rem;color:var(--muted)}
+.own-ed{border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:14px}
+.own-ed h3{margin:0;font-size:.98rem}.own-ed .hint{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
+.own-er{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.own-er>span:first-child{flex:1 1 130px;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.own-hm{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.86rem}.own-ed .field{width:78px;min-width:0;text-align:right}.own-ed .field[type=date]{width:176px!important;flex:none;text-align:left}
+.own-sum{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}.own-sum.bad{color:var(--danger)}
+:root[data-theme="dark"] .own-sum.bad{color:#ff9aac}
 .own-warn{padding:14px 18px!important;margin-bottom:12px;font-size:.9rem;line-height:1.5}
 .own-warn b{display:block;margin-bottom:2px}
 @media (max-width:1100px){.own-tiles{grid-template-columns:repeat(2,1fr)}.own-two{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:760px){.own-tile{padding:14px 15px!important}.own-tile>b{font-size:1.8rem}.own-card{padding:16px!important}.own-d{padding-left:0}.own-fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px}.own-fl button{flex:none}}`;
+@media (max-width:760px){.own-ed .field{width:62px!important;padding-inline:10px!important}.own-ed .own-er{gap:8px}.own-er>span:first-child{flex-basis:90px}.own-tile{padding:14px 15px!important}.own-tile>b{font-size:1.8rem}.own-card{padding:16px!important}.own-d{padding-left:0}.own-fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px}.own-fl button{flex:none}}`;
     document.head.appendChild(st);
   }
 
@@ -80,10 +86,10 @@
       '<div class="card own-card"><div class="own-h"><h2>Quizzes this week</h2><span id="ownQN"></span></div><ul class="own-list own-scroll" id="ownZ"></ul></div></div>';
     const $ = K.$;
     $("#ownQ").value = q;
-    $("#ownQ").addEventListener("input", e => { q = e.target.value; max = 40; drawUsers(); });
-    $("#ownF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; max = 40; K.$$("#ownF button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawUsers(); });
-    $("#ownMore").addEventListener("click", () => { max += 40; drawUsers(); });
-    $("#ownU").addEventListener("click", onUser);
+    $("#ownQ").addEventListener("input", e => { q = e.target.value; max = 40; ed = null; drawUsers(); });
+    $("#ownF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; max = 40; ed = null; K.$$("#ownF button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawUsers(); });
+    $("#ownMore").addEventListener("click", () => { max += 40; ed = null; drawUsers(); });
+    $("#ownU").addEventListener("click", onUser); ["input", "change"].forEach(n => $("#ownU").addEventListener(n, onEdit));
     const bar = e => { const b = e.target.closest(".own-bar"); if (b) readDay(+b.dataset.i); };
     ["pointerover", "focusin", "click"].forEach(n => $("#ownBars").addEventListener(n, bar));
     $("#ownBars").addEventListener("pointerleave", () => readDay(13));
@@ -150,15 +156,17 @@
     const old = K.$("#ownWhy"), typed = old ? old.value : "", had = !!old && document.activeElement === old;     // a live update must not eat what is being typed
     K.$("#ownU").innerHTML = L.length ? L.slice(0, max).map(row).join("") : '<li class="empty">No users match.</li>';
     const w = K.$("#ownWhy"); if (w) { w.value = typed; if (had) w.focus(); }
+    if (ed) paintEdit();
   }
   function row(u) {
     const on = open === u.id, dd = (a, b) => "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>";
     let h = '<li class="own-u' + (on ? " open" : "") + '" data-uid="' + K.esc(u.id) + '"><button type="button" class="own-uh" aria-expanded="' + on + '"><span class="avatar">' + K.av(u) + '</span><span class="own-w"><b><span>' + K.esc(u.name || "Unnamed") + "</span>" + K.badge(u) + (u.banned ? '<span class="own-tag ban">Banned</span>' : "") + "</b><small>" + K.esc(u.email || "No email") + '</small></span><span class="own-t">' + K.fmt(today(u).total || 0) + "<small>" + (lastSeen(u) ? since(lastSeen(u)) : "not seen") + "</small></span>" + CH + "</button>";
     if (!on) return h + "</li>";
     const joined = ms(u.createdAt);
-    h += '<div class="own-d">' + (u.bio ? '<p class="bio">' + K.esc(u.bio) + "</p>" : "") + "<dl>" + dd("Joined", joined ? new Date(joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown") + dd("Last seen", since(lastSeen(u)) + (u.lastOn ? ", " + (u.lastOn === "app" ? "app" : "web") : "")) +
-      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(u.totalPoints || 0).toFixed(1)) + dd("Sessions", num(u.sessionCount)) + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) : "") + "</dl>";
-    h += '<div class="own-act">' + (K.isOwner(u) ? '<span class="own-tag">Owner</span>' : '<button type="button" class="btn ghost" data-a="ver">' + (u.verified ? "Remove badge" : "Verify") + "</button>" +
+    h += '<div class="own-d">' + '<p class="bio">' + K.esc(K.bioOf(u)) + "</p>" + "<dl>" + dd("Joined", joined ? new Date(joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown") + dd("Last seen", since(lastSeen(u)) + (u.lastOn ? ", " + (u.lastOn === "app" ? "app" : "web") : "")) +
+      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(u.totalPoints || 0).toFixed(1)) + dd("Streak", plural(K.streak(u).cur, "day")) + dd("Sessions", num(u.sessionCount)) + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) : "") + "</dl>";
+    if (ed && ed.id === u.id) return h + editForm(u) + "</div></li>";
+    h += '<div class="own-act">' + (K.isOwner(u) ? '<span class="own-tag">Owner</span>' : '<button type="button" class="btn ghost" data-a="ver">' + (u.verified ? "Remove badge" : "Verify") + '</button><button type="button" class="btn ghost" data-a="edit">Edit time and streak</button>' +
       (u.banned ? '<button type="button" class="btn" data-a="unban">Unban</button>'
         : arm === u.id ? '<p>They can\'t study, post quizzes, or show in Pulse and the rankings until you unban them. Their progress is kept.</p><input class="field" id="ownWhy" maxlength="140" placeholder="Reason (they will see this)" aria-label="Reason for the ban"><button type="button" class="btn dng" data-a="ban">Ban ' + K.esc((u.name || "user").split(" ")[0]) + '</button><button type="button" class="btn ghost" data-a="no">Cancel</button>'
           : '<button type="button" class="btn dng" data-a="arm">Ban</button>')) + "</div></div>";
@@ -167,23 +175,121 @@
   async function onUser(e) {
     const li = e.target.closest(".own-u"); if (!li) return;
     const id = li.dataset.uid, u = users.find(x => x.id === id), b = e.target.closest("[data-a]"); if (!u) return;
-    if (e.target.closest(".own-uh")) { open = open === id ? "" : id; arm = ""; return drawUsers(); }
+    if (e.target.closest(".own-uh")) { open = open === id ? "" : id; arm = ""; ed = null; return drawUsers(); }
     if (!b || K.isOwner(u)) return;
     const a = b.dataset.a, name = u.name || "User", ref = K.db.collection("users").doc(id), k = K;
     if (a === "arm") { arm = id; drawUsers(); K.$("#ownWhy").focus(); return; }
     if (a === "no") { arm = ""; return drawUsers(); }
+    if (a === "edit") { arm = ""; ed = { id, day: K.dstr(), days: {}, total: null, streak: null }; return drawUsers(); }
+    if (a === "edno") { ed = null; return drawUsers(); }
+    if (a === "edok") return saveEdit(u, b);
     b.disabled = true;
     try {
-      if (a === "ver") { const v = !u.verified; await ref.update({ verified: v }); u.verified = v; k.H.toast(name + (v ? " is now verified" : " is no longer verified")); }
+      if (a === "ver") { const v = !u.verified, p = { verified: v, adminNote: tell(u, [v ? "You now have the verified badge." : "Your verified badge was removed."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + (v ? " is now verified" : " is no longer verified")); }
       if (a === "ban") {
         const p = { banned: true, banReason: K.$("#ownWhy").value.trim().slice(0, 140), bannedAt: Date.now(), studying: false };
         await ref.update(p); Object.assign(u, p); arm = "";
         k.db.collection("presence").doc(id).delete().catch(() => {});          // leaves the Pulse room straight away
         k.H.toast(name + " is banned");
       }
-      if (a === "unban") { const p = { banned: false, banReason: "" }; await ref.update(p); Object.assign(u, p); k.H.toast(name + " can use Lumen again"); }
+      if (a === "unban") { const p = { banned: false, banReason: "", adminNote: tell(u, ["Your account is no longer suspended."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + " can use Lumen again"); }
     } catch (err) { k.H.toast(k.errMsg("Could not change " + name, err)); }
     drawAll();
+  }
+
+  /* ---------- change someone's study time or streak ----------
+     The owner types the new numbers; points, day totals and the all-time total follow from them. "ed" holds what was typed:
+     days = { "2026-12-25": { physics: seconds } }, total = seconds or null, streak = days or null (null: not touched). */
+  const two = n => Math.round(n * 100) / 100;
+  const dayName = d => "on " + new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const cap = s => s.replace(/(^|\s)\S/g, c => c.toUpperCase());
+  const subName = (u, k) => { const s = (u.subjects || []).find(x => K.key(x.name) === k); return s ? s.name : cap(k); };
+  const same = (a, b) => Math.floor(a / 60) === Math.floor(b / 60);                     // the form works in whole minutes
+  /** What the user is told on their next visit. Changes they have not seen yet stay in the list. */
+  function tell(u, lines) {
+    const n = u.adminNote, old = n && Array.isArray(n.items) && (n.at || 0) > (u.adminSeen || 0) ? n.items : [];
+    return { at: Date.now(), items: old.concat(lines).slice(-12) };
+  }
+  /** Works out every number that changes, from the profile as it is now. */
+  function plan(u, e) {
+    const P = {}, lines = [], D = Object.assign({}, K.daysOf(u));
+    let total = u.totalSec || 0, points = u.totalPoints || 0, count = u.sessionCount || 0, bad = "";
+    Object.keys(e.days).sort().forEach(d => {
+      const day = Object.assign({}, D[d]), by = Object.assign({}, day.by), was = day.total || 0; let s = (day.s || []).slice(), diff = 0;
+      Object.keys(e.days[d]).forEach(k => {
+        const v = e.days[d][k], old = by[k] || 0; if (same(v, old)) return;
+        diff += v - old; if (v) by[k] = v; else delete by[k];
+        lines.push(subName(u, k) + " " + dayName(d) + ": " + K.fmt(old) + " → " + K.fmt(v));
+        let sum = s.reduce((a, x) => a + (x && x.k === k ? x.d || 0 : 0), 0);              // saved sessions never add up to more than the time
+        for (let i = s.length - 1; i >= 0 && sum > v; i--) { const x = s[i]; if (!x || x.k !== k) continue; const cut = Math.min(x.d || 0, sum - v); sum -= cut; if (cut >= (x.d || 0)) { s.splice(i, 1); count--; } else s[i] = Object.assign({}, x, { d: x.d - cut }); }
+      });
+      if (!diff && s.length === (day.s || []).length) return;
+      const now = Math.max(0, was + diff), dp = K.pts(0, now) - K.pts(0, was);
+      if (now > 86400) bad = "A day can't have more than 24 hours.";
+      D[d] = P["days." + d] = Object.assign({}, day, { by, s, total: now, pts: two(Math.max(0, (day.pts || 0) + dp)) });
+      total += diff; points += dp;
+    });
+    if (e.total !== null && !same(e.total, total)) {                                       // no day is known for this time, so points keep the person's own average
+      points = total > 0 ? points * e.total / total : points + e.total / 600; total = e.total;
+    }
+    total = Math.max(0, total); points = two(Math.max(0, points)); count = Math.max(0, count);
+    if (total !== (u.totalSec || 0)) { P.totalSec = total; if (e.total !== null) lines.push("Total study time: " + K.fmt(u.totalSec || 0) + " → " + K.fmt(total)); }
+    if (points !== two(u.totalPoints || 0)) { P.totalPoints = points; lines.push("Points: " + (u.totalPoints || 0).toFixed(1) + " → " + points.toFixed(1)); }
+    if (count !== (u.sessionCount || 0)) P.sessionCount = count;
+    const cur = K.streak(u).cur;
+    if (e.streak !== null && e.streak !== cur) {
+      P.streakSet = { n: e.streak, d: ((D[K.dstr()] || {}).total || 0) >= 60 ? K.dstr() : K.ago(1) };       // studying today still adds a day, unless today is already counted
+      lines.push("Streak: " + plural(cur, "day") + " → " + plural(e.streak, "day"));
+    }
+    return { P, lines, bad, total };
+  }
+  const hm = (id, sec, label) => { const m = Math.floor(sec / 60); return '<span class="own-hm" data-hm="' + K.esc(id) + '"><input class="field" type="number" min="0" inputmode="numeric" value="' + Math.floor(m / 60) + '" aria-label="' + K.esc(label) + ' hours">h<input class="field" type="number" min="0" max="59" inputmode="numeric" value="' + m % 60 + '" aria-label="' + K.esc(label) + ' minutes">m</span>'; };
+  function editForm(u) {
+    const e = ed, by = ((K.daysOf(u)[e.day] || {}).by) || {}, typed = e.days[e.day] || {}, keys = [...new Set((u.subjects || []).map(s => K.key(s.name)).concat(Object.keys(by)))];
+    return '<div class="own-ed" id="ownEd"><h3>Study time by day</h3><div class="own-er"><span>Day</span><input class="field" type="date" id="ownDay" value="' + e.day + '" min="' + K.ago(399) + '" max="' + K.dstr() + '" aria-label="Day to change"></div>' +
+      (keys.map(k => '<div class="own-er"><span>' + K.esc(subName(u, k)) + "</span>" + hm("k:" + k, k in typed ? typed[k] : by[k] || 0, subName(u, k)) + "</div>").join("") || '<p class="hint">This user has no subjects yet.</p>') +
+      '<h3>All time</h3><div class="own-er"><span>Total study time</span>' + hm("total", e.total !== null ? e.total : plan(u, e).total, "Total") + "</div>" +
+      '<div class="own-er"><span>Streak</span><span class="own-hm"><input class="field" type="number" min="0" max="3650" inputmode="numeric" id="ownStr" value="' + (e.streak !== null ? e.streak : K.streak(u).cur) + '" aria-label="Streak in days">days</span></div>' +
+      '<p class="own-sum" id="ownSum" aria-live="polite"></p><p class="hint">Points update by themselves. ' + K.esc((u.name || "The user").split(" ")[0]) + ' sees these changes the next time they open Lumen.</p>' +
+      '<div class="own-act"><button type="button" class="btn" data-a="edok" id="ownOk">Save changes</button><button type="button" class="btn ghost" data-a="edno">Cancel</button></div></div>';
+  }
+  function paintEdit() {
+    const box = K.$("#ownEd"), u = users && users.find(x => x.id === ed.id); if (!box || !u) return;
+    const r = plan(u, ed), out = K.$("#ownSum");
+    out.classList.toggle("bad", !!r.bad); out.innerHTML = r.bad ? K.esc(r.bad) : r.lines.length ? r.lines.map(K.esc).join("<br>") : "Nothing changed yet.";
+    K.$("#ownOk").disabled = !!r.bad || !r.lines.length;
+    if (ed.total === null) { const i = K.$$('[data-hm="total"] input', box), m = Math.floor(r.total / 60); i[0].value = Math.floor(m / 60); i[1].value = m % 60; }
+  }
+  function onEdit(e) {
+    if (!ed || !e.target.closest("#ownEd")) return;
+    const el = e.target, int = (x, top) => Math.min(top, Math.max(0, Math.floor(+x.value || 0)));
+    if (el.id === "ownDay") { if (e.type === "change" && el.value && el.value <= K.dstr() && el.value >= K.ago(399)) { ed.day = el.value; drawUsers(); } return; }
+    if (e.type !== "input") return;
+    if (el.id === "ownStr") ed.streak = el.value === "" ? null : int(el, 3650);
+    const w = el.closest("[data-hm]");
+    if (w) {
+      const i = K.$$("input", w), k = w.dataset.hm, sec = int(i[0], k === "total" ? 50000 : 24) * 3600 + int(i[1], 59) * 60;
+      if (k === "total") ed.total = sec; else (ed.days[ed.day] = ed.days[ed.day] || {})[k.slice(2)] = sec;
+    }
+    paintEdit();
+  }
+  async function saveEdit(u, b) {
+    const e = ed, k = K, name = u.name || "User", ref = K.db.collection("users").doc(u.id); b.disabled = true;
+    let lower = false;
+    try {
+      // Read and write in one step, so a session the user saves at the same moment is not lost
+      await k.db.runTransaction(async tx => {
+        const s = await tx.get(ref), now = s.data(); if (!s.exists) throw new Error("this account no longer exists");
+        const r = plan(Object.assign({}, now, { id: u.id }), e); if (r.bad) throw new Error(r.bad); if (!r.lines.length) return;
+        lower = (r.P.totalSec !== undefined && r.P.totalSec < (now.totalSec || 0)) || (r.P.totalPoints !== undefined && r.P.totalPoints < (now.totalPoints || 0)) || r.P.sessionCount !== undefined;
+        tx.update(ref, Object.assign(r.P, { editedAt: Date.now(), adminNote: tell(now, r.lines) }));
+      });
+      if (ed === e) ed = null; k.H.toast("Saved. " + name + " will be told about it");
+    } catch (err) {
+      k.H.toast(lower && err && err.code === "permission-denied" ? "Lowering someone's time or points needs the new database rules. Publish firestore.rules in the Firebase console first." : k.errMsg("Could not change " + name, err), 8000);
+      b.disabled = false; return;
+    }
+    if (K) drawAll();
   }
 
   function drawActivity() {
@@ -201,7 +307,7 @@
     K.$("#ownQN").textContent = quizzes.length ? plural(quizzes.length, "quiz", "quizzes") : "";
     K.$("#ownZ").innerHTML = quizzes.length ? quizzes.map(z => '<li><div class="own-w"><b><span title="' + K.esc(z.q) + '">' + K.esc(z.q) + "</span></b><small>" + K.esc(z.name || "Someone") + " · " + K.esc(z.subject) + " · " + (z.n ? Math.round((z.c || 0) / z.n * 100) + "% right of " + num(z.n) : "no answers yet") + '</small></div><button type="button" class="btn ghost small" data-del="' + K.esc(z.id) + '">Delete</button></li>').join("") : '<li class="empty">No quizzes in the last 7 days.</li>';
   }
-  function drawAll() { if (!K || K.box.hidden) return; drawTiles(); drawNow(); drawUsers(); drawActivity(); }
+  function drawAll() { if (!K || K.box.hidden) return; drawTiles(); drawNow(); if (!ed) drawUsers(); drawActivity(); }   // a live update must not redraw a form that is being filled in
 
   /* ---------- live data ---------- */
   function show(k) {
@@ -224,7 +330,7 @@
   function hide() {
     subs.forEach(f => { try { f(); } catch (e) { /* already closed */ } }); subs = []; clearInterval(tick);
     if (K) { K.box.innerHTML = ""; K = null; }
-    users = null; pres = []; visits = null; visitErr = usersErr = ""; quizzes = []; arm = "";
+    users = null; pres = []; visits = null; visitErr = usersErr = ""; quizzes = []; arm = ""; ed = null;
   }
   window.LumenAdmin = { show, hide };
 })();

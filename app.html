@@ -1302,7 +1302,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.4">
+<link rel="stylesheet" href="practicals.css?v=5.2.5">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1324,7 +1324,7 @@ html[data-tab="timer"][data-tab] #time{font-family:"Lumen Digits",Impact,sans-se
 html[data-tab="timer"][data-tab] #time.long{font-size:min(calc((100cqh - 34px)*.86),31cqw)!important}
 html[data-tab="timer"][data-tab] #time.long:has(>:nth-child(8)){font-size:min(calc((100cqh - 34px)*.86),26.5cqw)!important}
 /* PC monitors: the digits stay a comfortable size instead of growing with the screen */
-@media(min-width:1000px){html[data-tab="timer"][data-tab]:not(:fullscreen) #time{font-size:min(calc((100cqh - 34px)*.62),25cqw,340px)!important}html[data-tab="timer"][data-tab]:not(:fullscreen) #time.long{font-size:min(calc((100cqh - 34px)*.62),22cqw,300px)!important}html[data-tab="timer"][data-tab]:not(:fullscreen) #time.long:has(>:nth-child(8)){font-size:min(calc((100cqh - 34px)*.62),19cqw,280px)!important}}
+@media(min-width:1000px){html[data-tab="timer"][data-tab] #time{font-size:min(calc((var(--rh,100cqh) - 34px)*.62),var(--rw,100cqw)*.25,340px)!important}html[data-tab="timer"][data-tab] #time.long{font-size:min(calc((var(--rh,100cqh) - 34px)*.62),var(--rw,100cqw)*.22,300px)!important}html[data-tab="timer"][data-tab] #time.long:has(>:nth-child(8)){font-size:min(calc((var(--rh,100cqh) - 34px)*.62),var(--rw,100cqw)*.19,280px)!important}}
 html[data-tab="timer"][data-tab] #time .d{width:.5em;height:1.08em;line-height:1.08em;}
 html[data-tab="timer"][data-tab] #time .colon{width:.25em;transform:none;line-height:1.08em}
 html[data-tab="timer"][data-tab] #time .d:nth-last-child(-n+2){opacity:.42}
@@ -1578,7 +1578,7 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 /*V43-START*/
 .row .name.two{display:block;white-space:normal}.name.two .nl{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.name.two .nl>span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
 .name.two .bio{display:block;margin-top:2px;font-size:.78rem;font-weight:450;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ban-box{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:var(--bg)}.ban-box .card{width:min(420px,100%);padding:30px 26px!important;text-align:center}.ban-box h2{margin:14px 0 8px;font-size:1.4rem}.ban-box p{margin:0 0 12px;overflow-wrap:anywhere}.ban-box .btn{margin-top:8px}
+.ban-box{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:20px;background:var(--bg)}.ban-box .card{width:min(420px,100%);padding:30px 26px!important;text-align:center}.ban-box h2{margin:14px 0 8px;font-size:1.4rem}.ban-box p{margin:0 0 12px;overflow-wrap:anywhere}.ban-box .btn{margin-top:8px}.note-box{background:color-mix(in srgb,var(--bg) 78%,transparent);overflow:auto}.note-box .ban-ic{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--ink)}.note-box ul{list-style:none;margin:0 0 14px;padding:4px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);text-align:left;font-size:.92rem;max-height:40vh;overflow:auto}.note-box li{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.note-box li:last-child{border-bottom:0}.note-box .note a{color:inherit;text-decoration:underline}
 .ban-ic{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:50%;background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}.ban-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /*V43-END*/
 </style>
@@ -2108,10 +2108,10 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.4"></script>
-<script src="app.js?v=5.2.4"></script>
-<script src="visit.js?v=5.2.4" defer></script>
-<script src="practicals.js?v=5.2.4"></script>
+<script src="firebase-config.js?v=5.2.5"></script>
+<script src="app.js?v=5.2.5"></script>
+<script src="visit.js?v=5.2.5" defer></script>
+<script src="practicals.js?v=5.2.5"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

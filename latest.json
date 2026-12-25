@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.4",
-    "versionCode":  50204,
-    "file":  "apk/Lumen-5.2.4.apk",
-    "size":  3576587,
-    "sha256":  "9cb778e5ba0fde6268af84af6512ea17bf9bfa6b8b19947398fbd7f5a2d1c5cd",
+    "versionName":  "5.2.5",
+    "versionCode":  50205,
+    "file":  "apk/Lumen-5.2.5.apk",
+    "size":  3584303,
+    "sha256":  "cb84ee51967e339b1562a4094d3fd8cb3b0327947adbf81847a3f9379f9446c8",
     "date":  "2026-12-25",
-    "notes":  "A full laboratory now surrounds every practical, with labelled bottles, sinks, microscopes and windows, and your streak tree grows outside one of them. Lenses bend light for real from every angle, Chemistry 43 is rebuilt, burning paper has a proper flame, and the Focus tab matches the other tabs."
+    "notes":  "Messages from Lumen can now come with a picture. Full screen keeps the timer the same comfortable size on big displays, everyone has a starting bio in the rankings, and Lumen tells you when the team changes something on your account."
 }
