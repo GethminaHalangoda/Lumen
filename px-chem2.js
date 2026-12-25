@@ -69,9 +69,72 @@
       return g;
     }
 
+    /**
+     * Liquid that really fills its vessel. prof = inside radius against height [[r, y], ...].
+     * slice(y0, y1): a level layer; tilt(vol, a): the vessel leans by a, the surface stays level; angle(vol): the lean at which vol just reaches the lip.
+     */
+    function fluid(mat, prof) {
+      const N = 40, ROW = 20, lo = prof[0][1], H = prof[prof.length - 1][1], RL = prof[prof.length - 1][0], R = Math.max(...prof.map(p => p[0]));
+      const rOf = y => { if (y <= lo) return prof[0][0]; for (let i = 1; i < prof.length; i++) if (y <= prof[i][1]) { const a = prof[i - 1], b = prof[i]; return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1] || 1); } return RL; };
+      const cum = [0], CN = 200; for (let i = 1; i <= CN; i++) { const q = rOf(lo + (H - lo) * (i - .5) / CN); cum.push(cum[i - 1] + Math.PI * q * q * (H - lo) / CN); }
+      const volAt = y => { const s = Math.min(CN, Math.max(0, (y - lo) / (H - lo) * CN)), i = Math.min(CN - 1, Math.floor(s)); return cum[i] + (cum[i + 1] - cum[i]) * (s - i); };
+      const hAt = v => { let a = lo, b = H; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (volAt(m) < v) a = m; else b = m; } return (a + b) / 2; };
+      const mesh = new T.Mesh(new T.BufferGeometry(), mat); mesh.frustumCulled = false; mesh.renderOrder = 3; mesh.visible = false;
+      const cs = [], sn = []; for (let j = 0; j < N; j++) { cs.push(Math.cos(j / N * Math.PI * 2)); sn.push(Math.sin(j / N * Math.PI * 2)); }
+      const make = (rings, gaps) => { const g = new T.BufferGeometry(), ix = []; g.setAttribute("position", new T.BufferAttribute(new Float32Array(rings * N * 3), 3)); for (let i = 0; i < rings - 1; i++) if (!gaps.includes(i)) for (let j = 0; j < N; j++) { const a = i * N + j, b = i * N + (j + 1) % N; ix.push(a, a + N, b, b, a + N, b + N); } g.setIndex(ix); return g; };
+      const done = g => { g.attributes.position.needsUpdate = true; g.computeVertexNormals(); g.attributes.normal.needsUpdate = true; if (mesh.geometry !== g) mesh.geometry = g; mesh.visible = true; st.invalidate(); };
+      let gs = null, gt = null;
+      // the top of the liquid as a height above every point of the floor: the level plane, or the wall where the glass closes in above it
+      const wall = q => { let y = lo; for (let i = 0; i < prof.length; i++) if (prof[i][0] >= q - 1e-6) y = prof[i][1]; else if (i && prof[i - 1][0] > q) y = prof[i - 1][1] + (prof[i][1] - prof[i - 1][1]) * (prof[i - 1][0] - q) / (prof[i - 1][0] - prof[i][0]); return y; };
+      const rad = []; for (let i = 0; i <= 14; i++) rad.push(R * i / 14); if (RL < R * .8) rad.push(RL, RL * 1.002); rad.sort((a, b) => a - b);
+      const wl = rad.map(wall), area = rad.map((q, i) => { const a = i ? (rad[i - 1] + q) / 2 : 0, b = i < rad.length - 1 ? (rad[i + 1] + q) / 2 : R; return Math.PI * (b * b - a * a) / N; });
+      const volOf = (d, tn) => { let v = 0; for (let i = 0; i < rad.length; i++) for (let j = 0; j < N; j++) v += Math.max(0, Math.min(d - rad[i] * cs[j] * tn, wl[i]) - lo) * area[i]; return v; };
+      const f = {
+        mesh, hAt, volAt, H,
+        off() { mesh.visible = false; st.invalidate(); },
+        slice(y0, y1) {
+          if (y1 - y0 < .02) return f.off();
+          gs = gs || make(ROW + 5, [1, ROW + 2]); const p = gs.attributes.position.array; let n = 0;
+          const ring = (q, y) => { for (let j = 0; j < N; j++) { p[n++] = q * cs[j]; p[n++] = y; p[n++] = -q * sn[j]; } };
+          ring(.001, y0); ring(rOf(y0), y0); for (let i = 0; i <= ROW; i++) { const y = y0 + (y1 - y0) * i / ROW; ring(rOf(y), y); } ring(rOf(y1), y1); ring(.001, y1); done(gs);
+        },
+        tilt(vol, a) {
+          if (vol < .05) return f.off();
+          const tn = Math.tan(a); let x = lo - R * Math.abs(tn) - 1, y = H + R * Math.abs(tn) + 1; for (let i = 0; i < 22; i++) { const m = (x + y) / 2; if (volOf(m, tn) < vol) x = m; else y = m; }
+          const d = (x + y) / 2, M = rad.length; gt = gt || make(M + 2, [M - 1]); const p = gt.attributes.position.array; let n = 0;
+          for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { p[n++] = rad[i] * cs[j]; p[n++] = Math.max(lo, Math.min(d - rad[i] * cs[j] * tn, wl[i])); p[n++] = -rad[i] * sn[j]; }
+          for (let j = 0; j < N; j++) { p[n++] = R * cs[j]; p[n++] = p[((M - 1) * N + j) * 3 + 1]; p[n++] = -R * sn[j]; } for (let j = 0; j < N; j++) { p[n++] = R * cs[j]; p[n++] = lo; p[n++] = -R * sn[j]; } done(gt);
+        },
+        angle(vol) { let a = 0, b = 1.56; for (let i = 0; i < 16; i++) { const m = (a + b) / 2, tn = Math.tan(m); if (volOf(H - RL * tn, tn) > vol) a = m; else b = m; } return (a + b) / 2; }
+      };
+      return f;
+    }
+
+    /** Pour from a vessel whose liquid is a fluid(): it leans just enough for the liquid to reach the lip. userData.tl = { f, per (volume units per cm3), start(), end() } */
+    async function pourLevel(cyl, vessel, vol, color, onFlow, sp) {
+      const tl = cyl.userData.tl, F = tl.f, U = vol * tl.per, home = cyl.position.clone(), LIP = cyl.userData.lip, m = vessel.mouth(), sg = LIP.x > 0 ? -1 : 1;
+      const lipAt = new T.Vector3(m.x + .3 * sg, m.y + .9, m.z), full = F.angle(U), first = Math.min(.25, full * .7), lab = cyl.userData.label;
+      const pose = a => { const c = Math.cos(a), s = Math.sin(a); return new T.Vector3(lipAt.x - (LIP.x * c - LIP.y * s), lipAt.y - (LIP.x * s + LIP.y * c), lipAt.z); };
+      const lean = (a, u) => { cyl.rotation.z = a * sg; F.tilt(u, a * sg); }, p0 = pose(first * sg); p0.y += 5;       // comes in from above, so the glasses never touch
+      if (lab) lab.visible(false); tl.start && tl.start();
+      await st.tween(800 * sp, k => { lean(first * k, U); cyl.position.lerpVectors(home, p0, k); cyl.position.y += Math.sin(k * Math.PI) * 3; });
+      await st.tween(600 * sp, k => { const a = first + (full - first) * k; lean(a, U); cyl.position.copy(pose(a * sg)); cyl.position.y += 5 * (1 - k); });
+      const stream = new T.Mesh(new T.CylinderGeometry(.13, .09, 1, 10), liquidMat(color, .7)); stream.renderOrder = 4; scene.add(stream);
+      const v0 = vessel.vol; let a = full;
+      await st.tween((900 + vol * 20) * sp, k => {
+        const u = U * (1 - k); if (u > .05) a = F.angle(u); lean(a, u); cyl.position.copy(pose(a * sg)); vessel.set(v0 + vol * k); if (onFlow) onFlow(k);
+        const top = lipAt.y, end = vessel.level ? vessel.level() : m.y - 6; stream.position.set(lipAt.x - .15 * sg, (top + end) / 2, lipAt.z); stream.scale.y = Math.max(.05, top - end);
+      }, k => k);
+      kit.dispose(stream); F.off(); const last = a;
+      await st.tween(500 * sp, k => { const q = last + (first - last) * k; cyl.rotation.z = q * sg; cyl.position.copy(pose(q * sg)); cyl.position.y += 5 * k; });
+      await st.tween(700 * sp, k => { cyl.position.lerpVectors(p0, home, k); cyl.position.y += Math.sin(k * Math.PI) * 3; cyl.rotation.z = first * sg * (1 - k); });
+      cyl.rotation.z = 0; cyl.position.copy(home); tl.end && tl.end(); if (lab) lab.visible(true);
+    }
+
     /** Pour vol from a cylinder (or a beaker group) into a vessel; onFlow(k) runs while it pours. */
     async function pour(cyl, vessel, vol, color, onFlow, fast) {
       const sp = fast ? .6 : 1;
+      if (cyl.userData.tl) return pourLevel(cyl, vessel, vol, color, onFlow, sp);
       cyl.userData.set && cyl.userData.set(vol);
       const home = cyl.position.clone();
       const LIP = cyl.userData.lip || new T.Vector3(-1.45, 18.5, 0);
@@ -90,7 +153,7 @@
         cyl.userData.set && cyl.userData.set(vol * (1 - k));
         vessel.set(v0 + vol * k);
         if (onFlow) onFlow(k);
-        const topY = lipAt.y - .1, end = .07 + vessel.vol / (Math.PI * vessel.r * vessel.r);
+        const topY = lipAt.y - .1, end = vessel.level ? vessel.level() : .07 + vessel.vol / (Math.PI * vessel.r * vessel.r);
         stream.position.set(lipAt.x - .1 * side, (topY + end) / 2, lipAt.z); stream.scale.y = Math.max(.05, topY - end);
       }, k => k);
       kit.dispose(stream);
@@ -99,7 +162,7 @@
       cyl.rotation.z = 0; cyl.position.copy(home);
       if (cyl.userData.label) cyl.userData.label.visible(true);
     }
-    return { T, st, kit, scene, glassMat, liquidMat, beaker, cylinder, pour };
+    return { T, st, kit, scene, glassMat, liquidMat, beaker, cylinder, pour, fluid };
   }
 
   PX.chemBench = Bench;                                      // shared with px-chem3.js

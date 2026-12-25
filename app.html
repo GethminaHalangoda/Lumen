@@ -1302,7 +1302,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.3">
+<link rel="stylesheet" href="practicals.css?v=5.2.4">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1419,10 +1419,10 @@ html[data-tab="timer"][data-tab] .controls .btn{white-space:nowrap}
 /* digits roll inside their own box */
 html[data-tab="timer"][data-tab] #time .d{clip-path:inset(0 -.06em)}html[data-tab="timer"][data-tab] #time .d>i{will-change:transform;backface-visibility:hidden}html[data-tab="timer"][data-tab] #time .d>i.old{line-height:inherit}
 /* Android app: no frosted glass on this page (cheaper to draw, and the colours stay clean) */
-html.native[data-tab="timer"][data-tab] :is(#seg,#mTargetCard,.mnav,.mnav-lens,.seg .indicator,.streak-chip,#authBtn,.controls .btn,#cdBadge,.chip){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
+html.native[data-tab="timer"][data-tab] :is(#seg,#mTargetCard,.seg .indicator,.streak-chip,#authBtn,.controls .btn,#cdBadge,.chip){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border-color:transparent!important}
 html.native[data-tab="timer"][data-tab] #seg{background:var(--gs)!important}html.native[data-tab="timer"][data-tab] #seg .indicator{background:color-mix(in srgb,var(--gi) 92%,transparent)!important}
 html.native[data-tab="timer"][data-tab] #seg button{color:var(--gm)!important}html.native[data-tab="timer"][data-tab] #seg button[aria-pressed="true"]{color:var(--gb)!important}html.native[data-tab="timer"][data-tab]:not([data-theme="dark"]) #seg button[aria-pressed="true"]{color:#fff!important}
-html.native[data-tab="timer"][data-tab] .mnav{border-color:var(--gl)!important}html.native[data-tab="timer"][data-tab] .mnav-lens{background:var(--gs)!important}
+html.native[data-tab="timer"][data-tab] .mnav{border-color:var(--line)!important}
 html.native[data-tab="timer"][data-tab] :is(#status,#cdBadge){color:var(--gm)!important}html.native[data-tab="timer"][data-tab] .sb-scrim{display:none}
 html.native[data-tab="timer"][data-tab] #panel-timer .controls #startBtn{background:var(--go)!important;color:var(--got)!important;box-shadow:none!important}
 html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bottom:calc(92px + var(--sab,0px))!important}
@@ -2108,10 +2108,10 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.3"></script>
-<script src="app.js?v=5.2.3"></script>
-<script src="visit.js?v=5.2.3" defer></script>
-<script src="practicals.js?v=5.2.3"></script>
+<script src="firebase-config.js?v=5.2.4"></script>
+<script src="app.js?v=5.2.4"></script>
+<script src="visit.js?v=5.2.4" defer></script>
+<script src="practicals.js?v=5.2.4"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.3",
-    "versionCode":  50203,
-    "file":  "apk/Lumen-5.2.3.apk",
-    "size":  3549439,
-    "sha256":  "6175ba41144622a0d6bd4fa7e9c0ec318766d8060dc5aa1984604aab1740d306",
-    "date":  "2026-12-24",
-    "notes":  "The practicals now happen in a real laboratory, with a chalkboard, sharper 3D apparatus, real flames and new pictures, and they run much more smoothly on phones. Dark mode has its own dark lab. Fixes Physics 5 with small weights, the timer size on PC monitors and the Settings layout on phones."
+    "versionName":  "5.2.4",
+    "versionCode":  50204,
+    "file":  "apk/Lumen-5.2.4.apk",
+    "size":  3576587,
+    "sha256":  "9cb778e5ba0fde6268af84af6512ea17bf9bfa6b8b19947398fbd7f5a2d1c5cd",
+    "date":  "2026-12-25",
+    "notes":  "A full laboratory now surrounds every practical, with labelled bottles, sinks, microscopes and windows, and your streak tree grows outside one of them. Lenses bend light for real from every angle, Chemistry 43 is rebuilt, burning paper has a proper flame, and the Focus tab matches the other tabs."
 }

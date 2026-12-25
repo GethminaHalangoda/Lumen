@@ -84,11 +84,11 @@
   /* ---------- flame: one upright card that faces the viewer ---------- */
   function flameMat(T) {
     return new T.ShaderMaterial({
-      uniforms: { t: { value: 0 }, amt: { value: 0 }, dk: { value: 0 }, op: { value: 1 }, col: { value: new T.Color(1, 0, 0) } },
+      uniforms: { gas: { value: 1 }, t: { value: 0 }, amt: { value: 0 }, dk: { value: 0 }, op: { value: 1 }, col: { value: new T.Color(1, 0, 0) } },
       vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
       fragmentShader: `precision highp float;
 #define LKO 4
-varying vec2 u;uniform float t,amt,dk,op;uniform vec3 col;
+varying vec2 u;uniform float t,amt,dk,op,gas;uniform vec3 col;
 ${NOISE}
 void main(){float x=(u.x-.5)*4.,y=u.y*1.4348;if(abs(x)>1.25){discard;}
  vec2 q=vec2(x*2.6,y*3.4-t*2.6);float w1=lkf(q),w2=lkf(q*1.9+vec2(w1*2.2,-t*1.5));
@@ -101,12 +101,12 @@ void main(){float x=(u.x-.5)*4.,y=u.y*1.4348;if(abs(x)>1.25){discard;}
  float edge=exp(-pow((di-1.)*(2.2+3.*(1.-yi)),2.))*step(yi,1.)*smoothstep(0.,.06,y),ins=smoothstep(1.,0.,di)*step(yi,1.);
  vec3 cone=vec3(.22,.72,1.)*edge*1.9+vec3(.05,.22,.6)*ins*.5;
  vec3 salt=vec3(0.);float plume=0.;
- if(amt>.01){float ys=(y-.345)/.855,up=step(0.,ys),sw=mix(.05,.30,smoothstep(0.,.42,ys))*pow(max(0.,1.-pow(max(ys,0.),2.1)),.7);
+ if(amt>.01){float o0=mix(.03,.345,gas),ys=(y-o0)/(1.2-o0),up=step(0.,ys),sw=mix(.05,.30,smoothstep(0.,.42,ys))*pow(max(0.,1.-pow(max(ys,0.),2.1)),.7);
   float Xs=x+sway*1.15+(w2-.5)*.13*smoothstep(0.,.3,ys),ds=abs(Xs)/max(sw,1e-4);plume=smoothstep(1.05,.0,ds)*up*smoothstep(0.,.05,ys);
   float wisps=.42+1.25*smoothstep(.3,.72,w2),tongues=smoothstep(.12,.62,w2+.62*(1.-ys)-.12*ds),hot=smoothstep(.55,.0,ds)*smoothstep(.55,.02,ys)*up;
   salt=col*plume*wisps*tongues*2.5+mix(col,vec3(1.,.93,.86),.55)*hot*1.9*(.8+.4*w2);}
  float halo=exp(-pow(abs(x)*1.75,2.)-pow((y-.6)*1.9,2.));
- vec3 c=blue*(1.-.72*amt*plume)+cone+salt*amt+dk*(col*halo*.13*amt+vec3(.04,.09,.3)*halo*.3);
+ vec3 c=(blue*(1.-.72*amt*plume)+cone)*mix(.05,1.,gas)+salt*amt+dk*(col*halo*.13*amt+vec3(.04,.09,.3)*halo*.3*gas);
  c*=smoothstep(0.,.035,y)*smoothstep(1.25,.9,abs(x))*smoothstep(1.43,1.15,y)*op;
  float a=mix(clamp(max(c.r,max(c.g,c.b))*1.25,0.,.92),0.,dk);gl_FragColor=vec4(c,a);
  #include <tonemapping_fragment>
@@ -158,37 +158,171 @@ void main() {
     }
     m.needsUpdate = true;
   }
-  /** Join still parts that share a material into one, so the phone draws them in one go. */
-  function join(T, G) {
-    const by = new Map(); G.children.forEach(o => { if (o.isMesh && !o.isInstancedMesh && !o.material.map) { if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(o); } });
-    by.forEach((list, mat) => {
-      if (list.length < 2) return; const P = [], N = [], I = []; let base = 0; const v = new T.Vector3(), nm = new T.Matrix3();
-      list.forEach(o => { o.updateMatrix(); nm.getNormalMatrix(o.matrix); const g = o.geometry, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); } if (g.index) for (let i = 0; i < g.index.count; i++) I.push(base + g.index.getX(i)); else for (let i = 0; i < p.count; i++) I.push(base + i); base += p.count; G.remove(o); g.dispose(); });
-      const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setIndex(I); const m = new T.Mesh(g, mat); m.userData.lkMade = 1; G.add(m);
-    });
-  }
-
-  /* ---------- the laboratory behind the bench ---------- */
+  /* ---------- the laboratory all around the table ---------- */
   const CHALK = '"Segoe Print","Chalkboard SE","Dancing Script","Comic Sans MS",cursive';
+  // reagent labels: formula, Sinhala name, hazard (c corrosive, f flammable, o oxidising, t toxic), bottle colour
+  const REAGENTS = [["HCl", "හයිඩ්‍රොක්ලෝරික් අම්ලය", "c", 0xdfe6ea], ["H₂SO₄", "සල්ෆියුරික් අම්ලය", "c", 0x7a3b12], ["HNO₃", "නයිට්‍රික් අම්ලය", "o", 0x7a3b12], ["NaOH", "සෝඩියම් හයිඩ්‍රොක්සයිඩ්", "c", 0xe8ebec], ["CuSO₄", "කොපර් සල්ෆේට්", "t", 0x2f7fd0], ["NaCl", "සෝඩියම් ක්ලෝරයිඩ්", "", 0xe8ebec], ["KMnO₄", "පොටෑසියම් පර්මැංගනේට්", "o", 0x5a1f63], ["NH₃", "ඇමෝනියා", "c", 0x8a4a18],
+    ["CH₃COOH", "ඇසිටික් අම්ලය", "c", 0xdfe6ea], ["C₂H₅OH", "එතනෝල්", "f", 0xcfe0e6], ["AgNO₃", "සිල්වර් නයිට්‍රේට්", "o", 0x6b3310], ["BaCl₂", "බේරියම් ක්ලෝරයිඩ්", "t", 0xe8ebec], ["K₂Cr₂O₇", "පොටෑසියම් ඩයික්‍රෝමේට්", "t", 0xe07a1a], ["Na₂S₂O₃", "සෝඩියම් තයෝසල්ෆේට්", "", 0xdfe6ea], ["I₂", "අයඩීන්", "t", 0x6b3310], ["C₂₀H₁₄O₄", "ෆීනොප්තලීන්", "f", 0xcfe0e6],
+    ["H₂O₂", "හයිඩ්‍රජන් පෙරොක්සයිඩ්", "o", 0x7a3b12], ["Na₂CO₃", "සෝඩියම් කාබනේට්", "", 0xe8ebec], ["KI", "පොටෑසියම් අයඩයිඩ්", "", 0x8a4a18], ["FeSO₄", "ෆෙරස් සල්ෆේට්", "", 0x7fae8a], ["CaCO₃", "කැල්සියම් කාබනේට්", "", 0xf0f0ea], ["MgSO₄", "මැග්නීසියම් සල්ෆේට්", "", 0xe8ebec], ["CH₃OH", "මෙතනෝල්", "f", 0xcfe0e6], ["H₂O", "ආසුත ජලය", "", 0xbfe0f2]];
+  // places in the one picture that holds every label, poster and sign (x, y, width, height out of 2048)
+  const AT = { periodic: [0, 512, 1228, 768], safety: [1228, 512, 410, 768], formula: [1638, 512, 410, 768], sky: [0, 1280, 768, 768], clock: [768, 1280, 256, 256], exit: [768, 1536, 256, 128], warn: [768, 1664, 256, 128], ext: [768, 1792, 128, 256], lcd: [896, 1792, 128, 64], plate: [896, 1856, 128, 64], spectrum: [1024, 1280, 1024, 448], books: [1024, 1728, 1024, 160], ph: [1024, 1888, 1024, 160] };
+  const labelAt = i => { i = ((i % 24) + 24) % 24; return [(i % 8) * 256 + 2, (i / 8 | 0) * 168 + 2, 252, 164]; };
+  const ELEMENTS = "H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+  function paintAtlas(g, dark, si) {
+    const box = (a, c) => { g.fillStyle = c; g.fillRect(a[0], a[1], a[2], a[3]); }, F = (px, w, f) => { g.font = (w || 700) + " " + px + "px " + (f || "system-ui,'Segoe UI',sans-serif"); };
+    const fit = (s, w, px, wt, f) => { do F(px--, wt, f); while (px > 8 && g.measureText(s).width > w); };
+    g.textBaseline = "middle"; g.textAlign = "center";
+    REAGENTS.forEach((r, i) => {
+      const [x, y, w, h] = labelAt(i); g.fillStyle = "#fbfaf4"; g.fillRect(x, y, w, h); g.fillStyle = r[2] ? { c: "#d9542b", f: "#cf2f2f", o: "#d9942b", t: "#7a3fa0" }[r[2]] : "#2f7a55"; g.fillRect(x, y, w, 22); g.fillRect(x, y + h - 10, w, 10);
+      g.fillStyle = "#14171f"; const tx = x + (r[2] ? w / 2 - 24 : w / 2); fit(r[0], r[2] ? 176 : 232, 62, 800); g.fillText(r[0], tx, y + 68); fit(r[1], 236, 27, 600, si); g.fillText(r[1], x + w / 2, y + 126);
+      if (r[2]) { const a = x + w - 36, b = y + 62; g.save(); g.translate(a, b); g.rotate(Math.PI / 4); g.fillStyle = "#fff"; g.strokeStyle = "#d3202a"; g.lineWidth = 5; g.fillRect(-20, -20, 40, 40); g.strokeRect(-20, -20, 40, 40); g.restore(); g.fillStyle = "#14171f"; F(30, 900); g.fillText({ c: "!", f: "▲", o: "O", t: "☠" }[r[2]], a, b + 2); }
+    });
+    { // periodic table
+      const [x, y, w, h] = AT.periodic; box(AT.periodic, "#f7f8fb"); g.fillStyle = "#1b2a4a"; g.fillRect(x, y, w, 84); g.fillStyle = "#fff"; fit("ආවර්තිතා වගුව  ·  Periodic Table", w - 80, 46, 700, si); g.fillText("ආවර්තිතා වගුව  ·  Periodic Table", x + w / 2, y + 44);
+      const cw = (w - 50) / 18, ch = 62, put = (z, c, r) => {
+        const k = z <= 2 ? (z === 1 ? "#ffd9a8" : "#d7c6f2") : c === 0 ? "#ffb3a7" : c === 1 ? "#ffd8a0" : r > 7 ? (r === 8 ? "#b9e3d0" : "#c9d8a8") : c < 12 ? "#ffe9a3" : c === 17 ? "#d7c6f2" : c === 16 ? "#a9dcf2" : "#bfe6b5", X = x + 25 + c * cw, Y = y + 100 + r * ch + (r > 7 ? 10 : 0) - ch;
+        g.fillStyle = k; g.fillRect(X + 1.5, Y + 1.5, cw - 3, ch - 3); g.fillStyle = "#14171f"; F(27, 800); g.fillText(ELEMENTS[z - 1], X + cw / 2, Y + 36); F(13, 600); g.fillText(String(z), X + 14, Y + 13); };
+      for (let z = 1; z <= 118; z++) { let c, r; if (z === 1) [c, r] = [0, 1]; else if (z === 2) [c, r] = [17, 1]; else if (z <= 10) { r = 2; c = z - 3; if (c > 1) c += 10; } else if (z <= 18) { r = 3; c = z - 11; if (c > 1) c += 10; } else if (z <= 36) { r = 4; c = z - 19; } else if (z <= 54) { r = 5; c = z - 37; } else if (z >= 57 && z <= 71) { r = 8; c = z - 57 + 2; } else if (z >= 89 && z <= 103) { r = 9; c = z - 89 + 2; } else if (z <= 86) { r = 6; c = z < 57 ? z - 55 : z - 69; } else { r = 7; c = z < 89 ? z - 87 : z - 101; } put(z, c, r); }
+    }
+    { // safety rules
+      const [x, y, w] = AT.safety; box(AT.safety, "#fffdf5"); g.fillStyle = "#c8281e"; g.fillRect(x, y, w, 96); g.fillStyle = "#fff"; fit("විද්‍යාගාර ආරක්ෂාව", w - 40, 44, 700, si); g.fillText("විද්‍යාගාර ආරක්ෂාව", x + w / 2, y + 50);
+      [["#2f6fd0", "ඇස් කණ්ණාඩි පළඳින්න"], ["#2f8a55", "අත්වැසුම් පළඳින්න"], ["#d9942b", "රසායන ද්‍රව්‍ය රස නොබලන්න"], ["#c8281e", "දැල්ල අසල පරෙස්සම් වන්න"], ["#7a3fa0", "වැඩ අවසානයේ අත් සෝදන්න"]].forEach((r, i) => {
+        const Y = y + 164 + i * 126, X = x + 62; g.fillStyle = r[0]; g.beginPath(); g.arc(X, Y, 42, 0, 7); g.fill(); g.strokeStyle = g.fillStyle = "#fff"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath();
+        if (i === 0) { g.arc(X - 15, Y, 12, 0, 7); g.moveTo(X + 27, Y); g.arc(X + 15, Y, 12, 0, 7); g.moveTo(X - 3, Y); g.lineTo(X + 3, Y); g.stroke(); } else if (i === 1) { g.fillRect(X - 14, Y - 4, 28, 26); for (let k = 0; k < 4; k++) g.fillRect(X - 14 + k * 7.4, Y - 24, 5.6, 22); g.fillRect(X + 15, Y - 2, 7, 14); } else if (i === 2) { g.moveTo(X - 18, Y - 18); g.lineTo(X + 18, Y + 18); g.moveTo(X + 18, Y - 18); g.lineTo(X - 18, Y + 18); g.stroke(); } else if (i === 3) { g.moveTo(X, Y - 28); g.quadraticCurveTo(X + 26, Y, X + 14, Y + 20); g.quadraticCurveTo(X, Y + 30, X - 14, Y + 20); g.quadraticCurveTo(X - 24, Y, X, Y - 28); g.fill(); } else { g.moveTo(X, Y - 26); g.quadraticCurveTo(X + 24, Y + 6, X, Y + 22); g.quadraticCurveTo(X - 24, Y + 6, X, Y - 26); g.fill(); }
+        g.fillStyle = "#1b2130"; g.textAlign = "left"; fit(r[1], w - 140, 30, 700, si); g.fillText(r[1], x + 118, Y); g.textAlign = "center"; });
+    }
+    { // physics formulae
+      const [x, y, w] = AT.formula; box(AT.formula, "#eef4fb"); g.fillStyle = "#1d5fa8"; g.fillRect(x, y, w, 96); g.fillStyle = "#fff"; fit("භෞතික විද්‍යාව", w - 40, 46, 700, si); g.fillText("භෞතික විද්‍යාව", x + w / 2, y + 50); g.fillStyle = "#14223a";
+      ["F = ma", "v² = u² + 2as", "V = IR", "T = 2π√(l/g)", "1/v − 1/u = 1/f", "pV = nRT", "Q = mcΔθ", "E = hf"].forEach((s, i) => { F(44, 600, "'Cambria Math','Times New Roman',serif"); g.fillText(s, x + w / 2, y + 146 + i * 78); });
+    }
+    { // the view from the windows
+      const [x, y, w, h] = AT.sky, q = g.createLinearGradient(0, y, 0, y + h); if (dark) { q.addColorStop(0, "#0d1730"); q.addColorStop(.7, "#24365e"); q.addColorStop(1, "#38507c"); } else { q.addColorStop(0, "#5fa8e8"); q.addColorStop(.65, "#c5e4f8"); q.addColorStop(1, "#eef6f4"); } g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = q; g.fillRect(x, y, w, h);
+      let sd = 11; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      if (dark) { g.fillStyle = "#fff"; for (let i = 0; i < 90; i++) { g.globalAlpha = .3 + rn() * .7; g.fillRect(x + rn() * w, y + rn() * h * .6, 2, 2); } g.globalAlpha = 1; g.fillStyle = "#f4f0d8"; g.beginPath(); g.arc(x + w * .72, y + h * .2, 40, 0, 7); g.fill(); } else for (let i = 0; i < 6; i++) { const X = x + rn() * w, Y = y + 60 + rn() * h * .35; g.fillStyle = "rgba(255,255,255,.75)"; for (let k = 0; k < 7; k++) { g.beginPath(); g.ellipse(X + (k - 3) * 28, Y + rn() * 14, 34, 18 + rn() * 14, 0, 0, 7); g.fill(); } }
+      [[.66, dark ? "#1c2c4a" : "#8fb4a8", 46], [.74, dark ? "#16243a" : "#5f9a72", 34], [.86, dark ? "#0f1a28" : "#3f8050", 18]].forEach(l => { g.fillStyle = l[1]; g.beginPath(); g.moveTo(x, y + h); for (let i = 0; i <= 24; i++) g.lineTo(x + w * i / 24, y + h * l[0] + Math.sin(i * .9 + l[0] * 20) * l[2] * .5 + Math.sin(i * .37) * l[2]); g.lineTo(x + w, y + h); g.fill(); });
+      g.lineCap = "round"; [[.14, .9, 250], [.3, .95, 190], [.9, .92, 280]].forEach(p => { const X = x + p[0] * w, Y = y + p[1] * h, H = p[2], tx = X + H * .12, ty = Y - H; g.strokeStyle = dark ? "#0b131d" : "#6b5236"; g.lineWidth = 11; g.beginPath(); g.moveTo(X, Y + 60); g.quadraticCurveTo(X, Y - H * .5, tx, ty); g.stroke(); g.strokeStyle = dark ? "#0d1a1c" : "#2f7040"; g.lineWidth = 9; for (let k = 0; k < 9; k++) { const a = Math.PI + k / 8 * Math.PI; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a) * 60, ty + Math.sin(a) * 60 - 10, tx + Math.cos(a) * 98, ty + Math.sin(a) * 50 + 40); g.stroke(); } }); g.restore();
+    }
+    { const [x, y] = AT.clock; box(AT.clock, "#f6f4ec"); g.save(); g.translate(x + 128, y + 128); g.fillStyle = "#1c1f26"; for (let k = 0; k < 60; k++) { g.save(); g.rotate(k * Math.PI / 30); g.fillRect(-1.5, -118, k % 5 ? 2 : 5, k % 5 ? 8 : 16); g.restore(); } F(30, 700); for (let k = 1; k <= 12; k++) g.fillText(String(k), Math.sin(k * Math.PI / 6) * 86, -Math.cos(k * Math.PI / 6) * 86); g.restore(); }
+    { const [x, y] = AT.exit; box(AT.exit, "#128a4a"); g.fillStyle = "#fff"; fit("පිටවීම", 220, 48, 700, si); g.fillText("පිටවීම", x + 128, y + 42); F(40, 800); g.fillText("EXIT →", x + 128, y + 96); }
+    { const [x, y] = AT.warn; box(AT.warn, "#f6c21c"); g.fillStyle = "#14171f"; g.beginPath(); g.moveTo(x + 52, y + 22); g.lineTo(x + 94, y + 102); g.lineTo(x + 10, y + 102); g.fill(); g.fillStyle = "#f6c21c"; F(52, 900); g.fillText("!", x + 52, y + 76); g.fillStyle = "#14171f"; fit("දුම් කුටීරය", 146, 32, 700, si); g.fillText("දුම් කුටීරය", x + 176, y + 44); F(23, 800); g.fillText("FUME HOOD", x + 176, y + 90); }
+    { const [x, y] = AT.ext; box(AT.ext, "#f7f4ea"); g.fillStyle = "#c8281e"; g.fillRect(x, y, 128, 60); g.fillStyle = "#fff"; F(38, 900); g.fillText("CO₂", x + 64, y + 32); g.fillStyle = "#333"; for (let i = 0; i < 6; i++) g.fillRect(x + 16, y + 84 + i * 24, 96 - (i % 3) * 18, 8); }
+    { const [x, y] = AT.lcd; box(AT.lcd, "#b9cfa8"); g.fillStyle = "#1d2a1a"; F(40, 700, "Consolas,monospace"); g.fillText("0.00 g", x + 64, y + 34); }
+    { const [x, y] = AT.plate; box(AT.plate, "#1b2a4a"); g.fillStyle = "#fff"; F(26, 800); g.fillText("LUMEN", x + 64, y + 22); F(17, 600); g.fillText("Practical Lab", x + 64, y + 47); }
+    { const [x, y, w, h] = AT.spectrum; box(AT.spectrum, "#12141c"); g.fillStyle = "#fff"; fit("විද්‍යුත් චුම්බක වර්ණාවලිය", w - 100, 46, 700, si); g.fillText("විද්‍යුත් චුම්බක වර්ණාවලිය", x + w / 2, y + 52); const q = g.createLinearGradient(x + 60, 0, x + w - 60, 0); ["#7a1fd0", "#2f3fe0", "#1fa0e8", "#22b455", "#f2e02a", "#f28a1a", "#d9241a"].forEach((c, i) => q.addColorStop(i / 6, c)); g.fillStyle = q; g.fillRect(x + 60, y + 104, w - 120, 130); g.fillStyle = "#fff"; F(30, 600); ["400", "450", "500", "550", "600", "650", "700"].forEach((s, i) => g.fillText(s, x + 80 + i * (w - 160) / 6, y + 266)); F(26, 600); g.fillText("λ / nm", x + w / 2, y + 306); g.strokeStyle = "#8fd0ff"; g.lineWidth = 5; g.beginPath(); for (let i = 0; i <= 300; i++) { const X = x + 60 + i / 300 * (w - 120), Y = y + 378 + Math.sin(Math.pow(1 - i / 300, 1.6) * 90) * 36; g[i ? "lineTo" : "moveTo"](X, Y); } g.stroke(); }
+    { const [x, y, w, h] = AT.books, cs = ["#8a2f2f", "#2f4f8a", "#2f7a55", "#c79a45", "#5a3f7a", "#d9d4c4", "#34404f", "#b5541a"], nm = ["Physics", "Chemistry", "A/L", "NIE", "Practical", "Optics", "Organic", "Lumen"]; box(AT.books, "#1a1c22"); let X = x, i = 0; while (X < x + w - 24) { const bw = 30 + (i * 37) % 26, bh = h - 6 - (i * 53) % 34; g.fillStyle = cs[(i * 5) % 8]; g.fillRect(X, y + h - bh, bw - 2, bh); g.fillStyle = "rgba(255,255,255,.75)"; g.fillRect(X, y + h - bh + 12, bw - 2, 4); g.fillRect(X, y + h - 18, bw - 2, 4); g.save(); g.translate(X + bw / 2 - 1, y + h - bh / 2); g.rotate(-Math.PI / 2); F(18, 700); g.fillStyle = (i * 5) % 8 === 5 ? "#222" : "#fff"; g.fillText(nm[i % 8], 0, 0); g.restore(); X += bw; i++; } }
+    { const [x, y, w, h] = AT.ph; box(AT.ph, "#fff"); const c = ["#d3202a", "#e2452a", "#ee6e2a", "#f59a2a", "#f7c62f", "#efe23c", "#a8cf45", "#4fae4a", "#2f9a72", "#2b8a9a", "#2f6fc0", "#34509e", "#443f92", "#53317f", "#5a2468"]; c.forEach((k, i) => { g.fillStyle = k; g.fillRect(x + 112 + i * 60, y + 14, 58, h - 28); g.fillStyle = "#fff"; F(32, 800); g.fillText(String(i), x + 141 + i * 60, y + h / 2); }); g.fillStyle = "#14171f"; F(48, 800); g.fillText("pH", x + 56, y + h / 2); }
+  }
+  /** Collects many still shapes into one mesh, each with its own colour, so a whole wall is a single draw. */
+  function batch(T) {
+    const P = [], N = [], C = [], U = [], I = [], v = new T.Vector3(), nm = new T.Matrix3(), c = new T.Color(), M = new T.Matrix4(), E = new T.Euler(), Q = new T.Quaternion(), S1 = new T.Vector3(1, 1, 1), at = new T.Vector3(); let base = 0;
+    return {
+      frame: new T.Matrix4(),
+      add(g, col, x, y, z, rx, ry, rz, cell, s) {
+        M.compose(at.set(x, y, z), Q.setFromEuler(E.set(rx || 0, ry || 0, rz || 0)), s ? S1.setScalar(s) : S1.setScalar(1)).premultiply(this.frame); nm.getNormalMatrix(M); c.set(col == null ? 0xffffff : col); const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(M); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize(); N.push(v.x, v.y, v.z); C.push(c.r, c.g, c.b); if (cell) U.push((cell[0] + u.getX(i) * cell[2]) / 2048, 1 - (cell[1] + (1 - u.getY(i)) * cell[3]) / 2048); else U.push(0, 0); }
+        if (g.index) for (let i = 0; i < g.index.count; i++) I.push(base + g.index.getX(i)); else for (let i = 0; i < p.count; i++) I.push(base + i); base += p.count; return this;
+      },
+      mesh(mat, to) { if (!base) return null; const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("color", new T.Float32BufferAttribute(C, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); const m = new T.Mesh(g, mat); m.userData.lkMade = 1; to.add(m); return m; }
+    };
+  }
+  /** A photograph of the student's streak tree: the same tree the streak page shows, taken once and kept. */
+  let treeShot = null;
+  async function treePicture(T, st) {
+    if (!window.Lumen || !Lumen.openTree) return null;
+    if (!window.LumenTree) await new Promise((res, rej) => { const s = document.createElement("script"), me = document.querySelector('script[src*="practicals.js"]'), v = me && (me.src.split("v=")[1] || ""); s.src = "streak-tree.js" + (v ? "?v=" + v : ""); s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+    if (!LumenTree.grow || LumenTree.isOpen()) return null;
+    const open = LumenTree.open; let o = null; LumenTree.open = x => { o = x; }; try { Lumen.openTree(); } finally { LumenTree.open = open; } if (!o) return null;       // ask the app for the streak and the seed, without opening the page
+    const days = Math.max(0, o.days | 0), key = [days, o.seed, o.paused, new Date().getMonth()].join(); if (treeShot && treeShot.key === key) return treeShot;
+    if (!st.onFrame) return null; const t = LumenTree.grow(o); if (!t) return null;
+    const R = st.renderer, S = new T.Scene(), size = Math.max(t.H, t.R * 2) * 1.12, cam = new T.PerspectiveCamera(16, 1, .01, 200), sun = new T.DirectionalLight(0xfff1dc, 2.6), n = new T.Vector2(); S.add(t.group, sun, new T.HemisphereLight(0xe4f0ff, 0x9a9c80, 1.7)); sun.position.set(-3, 6, 4);
+    const d = size / 2 / Math.tan(8 * Math.PI / 180) / .9; cam.position.set(0, size * .5 + d * .06, d); cam.lookAt(0, size * .45, 0);
+    R.getDrawingBufferSize(n); const px = Math.min(n.x, n.y, 768), pr = R.getPixelRatio(), k = [R.shadowMap.enabled, R.shadowMap.autoUpdate]; R.shadowMap.autoUpdate = false; R.setClearColor(0, 0); R.setViewport(0, 0, px / pr, px / pr); R.setScissor(0, 0, px / pr, px / pr); R.setScissorTest(true); R.autoClear = true; R.render(S, cam);
+    const cv = document.createElement("canvas"); cv.width = cv.height = px; cv.getContext("2d").drawImage(R.domElement, 0, n.y - px, px, px, 0, 0, px, px);
+    R.setScissorTest(false); R.setViewport(0, 0, n.x / pr, n.y / pr); R.shadowMap.autoUpdate = k[1]; t.dispose(); st.invalidate();
+    return treeShot = { key, cv, days, size: Math.min(.84, .2 + .64 * Math.sqrt(Math.min(1, days / 60))) };
+  }
   function room(T, st, def, dark, dim, mid, lite) {
-    const S = st.scene, cam = st.camera, G = new T.Group(); G.name = "lkRoom"; S.add(G);
+    const S = st.scene, cam = st.camera, G = new T.Group(); G.name = "lkRoom"; S.add(G); cam.far = 1100; cam.updateProjectionMatrix();
+    const shade = dim ? .34 : dark ? .5 : 1, glow = dim ? .1 : dark ? .24 : .34, meta = (PX.list || []).find(p => p.id === def.id) || {}, physics = /භෞතික/.test(meta.subj || "");
+    // every part of the room keeps some light of its own, so walls turned away from the lamp are not black
+    const lift = (m, extra) => { m.userData.lk = 1; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * " + glow.toFixed(3) + ";"); if (extra) extra(sh); }; const k = "lk-room" + glow + (extra ? "s" : ""); m.customProgramCacheKey = () => k; return m; };
+    const std = (c, o, extra) => { o = o || {}; const m = lite ? new T.MeshLambertMaterial({ color: c, map: o.map || null, vertexColors: !!o.vertexColors, side: o.side || T.FrontSide }) : new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .6, envMapIntensity: dark ? .3 : .5 }, o)); m.color.multiplyScalar(shade); return lift(m, extra); };
     const mk = (g, m, x, y, z, to) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.userData.lkMade = 1; (to || G).add(o); return o; };
-    const std = (c, o) => { const m = lite ? new T.MeshLambertMaterial({ color: c, map: o && o.map || null }) : new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .6, envMapIntensity: dark ? .35 : .6 }, o)); m.userData.lk = 1; if (dark) m.color.multiplyScalar(dim ? .5 : .62); return m; };
-    // find the wall, or build one behind labs that only have a table
-    let wall = null, bench = null; S.traverse(m => { const p = m.isMesh && m.geometry.parameters; if (!p || !roomy(p)) return; if (m.geometry.type === "PlaneGeometry" && Math.abs(m.rotation.x) < .1) wall = m; else bench = m; });
-    let z = wall ? wall.position.z : -40, y0 = 0;
-    if (bench) { const p = bench.geometry.parameters; y0 = p.depth ? bench.position.y + p.height / 2 : bench.position.y; if (!wall) z = bench.position.z - Math.min(p.depth || p.height, 90) / 2 + 2; }
-    const wm = std(0xffffff, { roughness: .92 }); if (!wall) { wall = mk(new T.PlaneGeometry(400, 160), wm, 0, y0 + 60, z); wm.color.set(dim ? 0x3a4152 : dark ? 0x566079 : 0xd3d6dd); backdrop(wm, true, mid, lite); wall.receiveShadow = true; }
-    else { wall.scale.x = 3; }
-    S.background = new T.Color(dim ? 0x181b24 : dark ? 0x242936 : 0xb3b7c0);
-    // how much of the wall the first view shows: the board is hung there, whatever the size of the lab
-    cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
-    const ray = (x, y) => { const v = new T.Vector3(x, y, .5).unproject(cam).sub(cam.position); if (v.z > -.02) return null; return v.multiplyScalar((z - cam.position.z) / v.z).add(cam.position); };
-    const c = ray(0, .86), L = ray(-.9, .4), R = ray(.9, .4), far = c ? c.distanceTo(cam.position) : 100, hv = Math.tan(19 * Math.PI / 180) * far;
-    const W = Math.max(16, Math.min(hv * 1.7, L && R ? Math.max(Math.abs(R.x - L.x), hv) : 1e9, 110)), H = W * .47, u = W / 60, bx = c ? c.x : 0, top = Math.max(y0 + H + 5 * u, c ? c.y : 40), by = top - H / 2;
-    G.position.set(bx, 0, z); mid.tile = mid.tile || { value: 4 }; mid.tile.value = Math.max(1.2, (by - H / 2 - y0) / 4.6 > 1 ? Math.min(3.4 * u, (by - H / 2 - y0) / 4.6) : 2.4 * u);
-    // the chalkboard
-    const meta = (PX.list || []).find(p => p.id === def.id) || {}, cv = document.createElement("canvas"); cv.width = 1536; cv.height = 722; const g = cv.getContext("2d"), px = lite ? 2 / 3 : 1; if (lite) { cv.width = 1024; cv.height = 482; }
+
+    // the lab's own table top and its flat backdrop
+    let wall = null, bench = null; S.traverse(m => { const p = m.isMesh && !m.userData.lkMade && m.geometry.parameters; if (!p || !roomy(p)) return; if (m.geometry.type === "PlaneGeometry" && Math.abs(m.rotation.x) < .1) wall = m; else bench = m; });
+    if (wall) wall.visible = false;
+    let bw = 160, bd = 70, bx0 = 0, bz0 = 0, y0 = 0;
+    if (bench) { const p = bench.geometry.parameters; bx0 = bench.position.x; bz0 = bench.position.z; if (p.depth) { bw = p.width; bd = p.depth; y0 = bench.position.y + p.height / 2; } else { y0 = bench.position.y; bd = 90; bench.visible = false; } }
+    const FL = y0 - 88, RW = bw / 2 + 270, zf = bz0 - bd / 2 - 78, zb = bz0 + bd / 2 + 365, D = zb - zf, HT = 300, cz = (zf + zb) / 2;
+    S.background = new T.Color(dim ? 0x12141b : dark ? 0x1c202b : 0xb3b7c0);
+
+    // floor, four walls and ceiling; each is seen only from inside
+    const shell = std(0xffffff, { roughness: .8 }, sh => {
+      sh.uniforms.lkR = { value: new T.Vector4(bx0, cz, RW, D / 2) }; sh.uniforms.lkB = { value: new T.Vector4(bx0, bz0, bw / 2, bd / 2) }; sh.uniforms.lkY = { value: FL };
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLw, vLn;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvLw = (modelMatrix * vec4(position, 1.)).xyz; vLn = mat3(modelMatrix) * normal;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vLw, vLn; uniform vec4 lkR, lkB; uniform float lkY;\nfloat lkq(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}").replace("#include <color_fragment>", `#include <color_fragment>
+        { float h = vLw.y - lkY; vec2 e = lkR.zw - abs(vLw.xz - lkR.xy); vec3 k; float sh;
+          if (vLn.y > .5) { vec2 q = vLw.xz / 40., f = abs(fract(q) - .5), w = fwidth(q) + .006; float gr = max(smoothstep(.5 - w.x, .5, f.x), smoothstep(.5 - w.y, .5, f.y)) * (1. - smoothstep(.1, .5, w.x));
+            k = mix(vec3(.36, .41, .47), vec3(.45, .50, .55), mod(floor(q.x) + floor(q.y), 2.)) * (.97 + .06 * lkq(floor(q))) * mix(1., .72, gr); vec2 d = max(abs(vLw.xz - lkB.xy) - lkB.zw, 0.); sh = mix(.42, 1., smoothstep(-6., 60., length(d))) * mix(.6, 1., smoothstep(0., 70., min(e.x, e.y))); }
+          else if (vLn.y < -.5) { vec2 q = vLw.xz / 60., f = abs(fract(q) - .5); k = vec3(.80, .81, .82) * mix(1., .8, smoothstep(.485, .495, max(f.x, f.y))); sh = 1.; }
+          else { float a = abs(vLn.z) > .5 ? vLw.x : vLw.z, c = abs(vLn.z) > .5 ? e.x : e.y;
+            if (h < 9.) k = vec3(.24, .27, .32); else if (h < 144.) { vec2 q = vec2(a / 20., h / 10.); q.x += .5 * mod(floor(q.y), 2.); vec2 f = abs(fract(q) - .5), w = fwidth(q) * 1.1 + .02; float gr = max(smoothstep(.5 - w.x, .5, f.x), smoothstep(.5 - w.y, .5, f.y)) * (1. - smoothstep(.3, .9, w.y)); k = vec3(.60, .67, .72) * (.97 + .06 * lkq(floor(q))) * mix(1., .78, gr); } else if (h < 148.) k = vec3(.22, .42, .50); else k = vec3(.70, .70, .67);
+            sh = mix(.62, 1., smoothstep(0., 55., c)) * mix(.66, 1., smoothstep(0., 60., h)) * mix(1., .78, smoothstep(210., 300., h)); }
+          diffuseColor.rgb *= k * sh; }`);
+    });
+    if (dark) shell.color.multiply(new T.Color(0xa9b2cc));
+    const face = (w, h, x, y, z, rx, ry) => { const m = mk(new T.PlaneGeometry(w, h), shell, x, y, z); m.rotation.set(rx, ry, 0); return m; };
+    const flr = face(RW * 2, D, bx0, FL, cz, -Math.PI / 2, 0); face(RW * 2, D, bx0, FL + HT, cz, Math.PI / 2, 0);
+    face(RW * 2, HT, bx0, FL + HT / 2, zf, 0, 0); face(RW * 2, HT, bx0, FL + HT / 2, zb, 0, Math.PI); face(D, HT, bx0 - RW, FL + HT / 2, cz, 0, Math.PI / 2); face(D, HT, bx0 + RW, FL + HT / 2, cz, 0, -Math.PI / 2);
+
+    // one picture for all labels, posters and signs
+    const ac = document.createElement("canvas"), AS = lite ? 1024 : 2048; ac.width = ac.height = AS; const ag = ac.getContext("2d"), atlas = new T.CanvasTexture(ac); atlas.colorSpace = T.SRGBColorSpace; atlas.anisotropy = lite ? 4 : 8; ag.fillStyle = "#e4e6e4"; ag.fillRect(0, 0, AS, AS);
+    const si = getComputedStyle(document.documentElement).getPropertyValue("--px-si") || "'Noto Sans Sinhala',sans-serif";
+    const solidM = std(0xffffff, { vertexColors: true, roughness: .5 }), paperM = std(0xffffff, { map: atlas, vertexColors: true, roughness: .7 }), litM = new T.MeshBasicMaterial({ map: atlas, vertexColors: true }); litM.color.setScalar(dim ? .3 : 1); litM.userData.lk = 1;
+    const glassM = new T.MeshStandardMaterial({ color: 0xeaf6ff, transparent: true, opacity: .26, roughness: .05, depthWrite: false }); glassM.color.multiplyScalar(dark ? .7 : 1); if (!lite) glass(glassM, dark); glassM.userData.lk = 1;
+
+    // shapes used again and again
+    const sg = lite ? 12 : 22, V2 = (x, y) => new T.Vector2(x, y), memo = new Map(), once = (k, f) => { let g = memo.get(k); if (!g) memo.set(k, g = f()); return g; };
+    const Bx = (w, h, d) => once("b" + [w, h, d], () => new T.BoxGeometry(w, h, d)), Cy = (a, b, h, s, open) => once("c" + [a, b, h, s, open], () => new T.CylinderGeometry(a, b, h, s || sg, 1, !!open)), Pl = (w, h) => once("p" + [w, h], () => new T.PlaneGeometry(w, h)), La = (k, pts) => once("l" + k, () => new T.LatheGeometry(pts.map(p => V2(p[0], p[1])), sg));
+    const bottleG = () => La("bt", [[0, 0], [3.6, 0], [4, .5], [4, 9], [3.4, 10.6], [1.6, 11.8], [1.45, 13.6], [1.8, 13.8]]), capG = () => Cy(1.95, 1.95, 2.4), tagG = () => once("tag", () => new T.CylinderGeometry(4.06, 4.06, 5.6, lite ? 8 : 14, 1, true, -1.05, 2.1));
+    /** one "side" of the lab: solid parts, printed parts, bright parts and glass, in a frame that stands on the floor against a wall */
+    function side(x, z, ry) {
+      const g = new T.Group(); G.add(g); const b = batch(T), t = batch(T), w = batch(T), q = batch(T), fr = new T.Matrix4().makeRotationY(ry).setPosition(x, FL, z); [b, t, w, q].forEach(o => o.frame.copy(fr));
+      const s = { g, b, t, w, q,
+        pic: (cell, W, H, x, y, z, to) => (to || t).add(Pl(W, H), null, x, y, z, 0, 0, 0, cell),
+        frame(W, H, x, y, z, c, e) { e = e || 3; [[W + 2 * e, e, 0, H / 2 + e / 2], [W + 2 * e, e, 0, -H / 2 - e / 2], [e, H, -W / 2 - e / 2, 0], [e, H, W / 2 + e / 2, 0]].forEach(k => b.add(Bx(k[0], k[1], e * .8), c, x + k[2], y + k[3], z)); },
+        bottle(i, x, y, z, k, turn) { k = k || 1; const r = REAGENTS[((i % 24) + 24) % 24]; b.add(bottleG(), r[3], x, y, z, 0, 0, 0, null, k); b.add(capG(), i % 3 ? 0x23262d : 0x1f4a9a, x, y + 14.6 * k, z, 0, 0, 0, null, k); t.add(tagG(), null, x, y + 4.9 * k, z, 0, turn || 0, 0, labelAt(i), k); },
+        /** cupboards with a dark work top; length along the wall from a to c */
+        counter(a, c, d) {
+          d = d || 55; const L = c - a, m = (a + c) / 2, n = Math.max(1, Math.round(L / 48)), dw = L / n; b.add(Bx(L, 74, d - 6), 0xcfd5da, m, 8 + 37, (d - 6) / 2); b.add(Bx(L, 8, d - 14), 0x3a4049, m, 4, (d - 14) / 2); b.add(Bx(L + 2, 3.4, d), 0x343b46, m, 83.7, d / 2); b.add(Bx(L + 2, 8, 1.6), 0x343b46, m, 89, .9);
+          for (let i = 0; i < n; i++) { const X = a + dw * (i + .5); b.add(Bx(dw - 2.4, 15, 1.4), 0xe6eaec, X, 73, d - 5.4); b.add(Bx(dw - 2.4, 52, 1.4), i % 2 ? 0x8fb0ba : 0xe6eaec, X, 37, d - 5.4); b.add(Bx(12, 1.2, 1.4), 0x7c858f, X, 73, d - 3.8); b.add(Bx(1.2, 12, 1.4), 0x7c858f, X + (i % 2 ? -1 : 1) * (dw / 2 - 7), 54, d - 3.8); }
+        },
+        beaker(x, y, z, r, h, c, lv) { q.add(La("bk" + [r, h], [[0, .2], [r, .2], [r, h], [r + .5, h + .4]]), null, x, y, z); if (c != null) b.add(Cy(r * .93, r * .93, h * lv), c, x, y + .3 + h * lv / 2, z); },
+        flask(x, y, z, k, c) { q.add(La("fk", [[0, .2], [6, .2], [6.2, .8], [2, 11.5], [2, 15.5], [2.5, 15.8]]), null, x, y, z, 0, 0, 0, null, k); if (c != null) b.add(Cy(4.3, 5.8, 4.2), c, x, y + 2.5 * k, z, 0, 0, 0, null, k); },
+        round(x, y, z, c) { b.add(once("ringst", () => new T.TorusGeometry(4, .9, 8, sg)), 0x8a5c34, x, y + .9, z, Math.PI / 2); q.add(once("rf", () => new T.SphereGeometry(6.4, sg, 14)), null, x, y + 7, z); q.add(Cy(1.7, 1.7, 9, sg, true), null, x, y + 16, z); if (c != null) b.add(once("rfl", () => new T.SphereGeometry(5.9, sg, 10, 0, 7, Math.PI * .52, Math.PI * .48)), c, x, y + 7, z); },
+        rack(x, y, z, cs) { const L = cs.length * 5 + 3; b.add(Bx(L, 1.2, 8), 0x9a6a3c, x, y + .6, z); b.add(Bx(L, 1.2, 8), 0x9a6a3c, x, y + 11, z); [-1, 1].forEach(s => b.add(Bx(1.2, 11, 8), 0x8a5c34, x + s * (L / 2 - .6), y + 5.8, z)); cs.forEach((c, i) => { const X = x + (i - (cs.length - 1) / 2) * 5; q.add(Cy(1.3, 1.3, 15, 12, true), null, X, y + 9, z); if (c != null) b.add(Cy(1.15, 1.15, 5, 12), c, X, y + 4.2, z); }); },
+        microscope(x, y, z, r) { const f = b.frame.clone(); b.frame.multiply(new T.Matrix4().makeRotationY(r || 0).setPosition(x, y, z)); b.add(Bx(15, 2.6, 19), 0x2b3038, 0, 1.3, 0); b.add(Bx(5, 25, 5), 0xe6e8ea, 0, 14, -6.5); b.add(Bx(5, 5, 14), 0xe6e8ea, 0, 26, -2); b.add(Bx(13, 1, 12), 0x23262d, 0, 12, 1.5); b.add(Cy(1.9, 1.9, 13), 0x2b3038, 0, 31, 2, -.35); b.add(Cy(2.3, 2.3, 3), 0x15171c, 0, 37.4, -.4, -.35); b.add(Cy(2.6, 2.2, 3), 0x9aa3ad, 0, 21.8, 3); [-1.3, 1.3].forEach(k => b.add(Cy(.8, .6, 5), 0xc9ced4, k, 18.2, 3 + k * .4, 0, 0, k * .16)); [-1, 1].forEach(k => b.add(Cy(2.2, 2.2, 1.6), 0x23262d, k * 3.6, 9, -6.5, 0, 0, Math.PI / 2)); b.frame.copy(f); },
+        balance(x, y, z) { b.add(Bx(22, 5, 26), 0xeceff1, x, y + 2.5, z); b.add(Cy(7.5, 7.5, .8), 0xb9c0c6, x, y + 6.2, z - 4); t.add(Pl(12, 6), null, x, y + 5.1, z + 8, -Math.PI / 2, 0, 0, AT.lcd); },
+        sink(x) { b.add(Bx(46, .7, 34), 0xaab2ba, x, 85.6, 28); b.add(Bx(39, .5, 27), 0x59626c, x, 86, 28); b.add(Cy(2, 2, .6), 0x23262d, x, 86.3, 28); b.add(Cy(1.3, 1.6, 24), 0xc9ced4, x, 97, 7); b.add(once("spout", () => new T.TorusGeometry(7, 1.1, 8, 18, Math.PI)), 0xc9ced4, x, 109, 14, 0, Math.PI / 2); b.add(Cy(1.1, 1.1, 4, 12), 0xc9ced4, x, 107, 21); [-1, 1].forEach(k => b.add(Bx(5, 1.2, 1.6), k < 0 ? 0xc8281e : 0x2f6fd0, x + k * 5, 92, 8)); },
+        stool(x, z) { b.add(Cy(16, 16, 3.4), 0x9a6a3c, x, 58, z); b.add(Cy(11, 11, 1.4), 0x3a4049, x, 55.6, z); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78; b.add(Cy(1.2, 1.2, 56, 8), 0x59626c, x + Math.cos(a) * 12, 28, z + Math.sin(a) * 12, Math.sin(a) * .1, 0, -Math.cos(a) * .1); } b.add(once("rung", () => new T.TorusGeometry(13, .8, 6, 20)), 0x59626c, x, 20, z, Math.PI / 2); },
+        /** legs, rails and drawers under a table top whose upper face is at 88 */
+        under(x, z, W, dd, top) { if (top) b.add(Bx(W, 3, dd), 0x3b434f, x, 86.5, z); const y = top ? 85 : 86; b.add(Bx(W - 6, 13, dd - 6), 0xb98a57, x, y - 6.5, z); [-1, 1].forEach(i => { [-1, 1].forEach(j => b.add(Bx(6.5, y, 6.5), 0x8a5c34, x + i * (W / 2 - 6), y / 2, z + j * (dd / 2 - 6))); b.add(Bx(4, 5, dd - 18), 0x8a5c34, x + i * (W / 2 - 6), 16, z); }); b.add(Bx(W - 18, 5, 4), 0x8a5c34, x, 16, z); const n = Math.max(2, Math.round(W / 44)), dw = (W - 22) / n; for (let i = 0; i < n; i++) { const X = x - (W - 22) / 2 + dw * (i + .5); [-1, 1].forEach(j => { b.add(Bx(dw - 3, 9.6, 1), 0xd0a470, X, y - 6.6, z + j * (dd / 2 - 2.6)); b.add(Bx(9, 1.3, 1.6), 0x59626c, X, y - 6.4, z + j * (dd / 2 - 1.6)); }); } },
+        done() { b.mesh(solidM, g); t.mesh(paperM, g); w.mesh(litM, g); const k = q.mesh(glassM, g); if (k) k.renderOrder = 1; return s; } };
+      return s;
+    }
+
+    /* the table the experiment stands on */
+    const own = side(bx0, bz0, 0); own.under(0, 0, bw, bd, false);
+    const edge = .9; [[bw + 2 * edge, 2.2, edge, 0, bd / 2 + edge / 2], [bw + 2 * edge, 2.2, edge, 0, -bd / 2 - edge / 2]].forEach(k => own.b.add(Bx(k[0], k[1], k[2]), 0x8a5c34, k[3], 86.88, k[4])); [-1, 1].forEach(i => own.b.add(Bx(edge, 2.2, bd), 0x8a5c34, i * (bw / 2 + edge / 2), 86.88, 0));
+    if (!bench || !bench.visible) own.b.add(Bx(bw, 2, bd), 0x5a4030, 0, 86.9, 0);
+    [-1, 1].forEach(i => { own.stool(i * bw * .28, bd / 2 + 24); const X = i * (bw / 2 - 9), Z = -bd / 2 + 5; own.b.add(Cy(1, 1.7, 7), 0xc79a45, X, 91.5, Z); own.b.add(Cy(.5, .75, 5.4, 12), 0xc79a45, X, 94, Z + 2.6, Math.PI / 2 - .35); own.b.add(Bx(4.4, .7, .9), 0xe0b72c, X, 95.4, Z); }); own.done();
+
+    /* the front wall: what the first view shows of it decides how large the board is */
+    cam.updateMatrixWorld(true); const ray = (x, y) => { const v = new T.Vector3(x, y, .5).unproject(cam).sub(cam.position); if (v.z > -.02) return null; return v.multiplyScalar((zf - cam.position.z) / v.z).add(cam.position); };
+    const c = ray(0, .86), L = ray(-.9, .4), R = ray(.9, .4), far = c ? c.distanceTo(cam.position) : 180, hv = Math.tan(19 * Math.PI / 180) * far;
+    const cy0 = c ? Math.max(y0 + 38, Math.min(FL + HT - 16, c.y)) : 90, W = Math.max(64, Math.min(hv * 1.7, L && R ? Math.max(Math.abs(R.x - L.x), hv) : 1e9, 230, (cy0 - y0 - 3) / .545)), H = W * .47, u = W / 60, bx = Math.max(bx0 - 60, Math.min(bx0 + 60, c ? c.x : bx0)), top = cy0, by = top - H / 2, FG = side(bx0, zf, 0), fg = new T.Group(); fg.position.set(bx, 0, zf); FG.g.add(fg);
+    const cv = document.createElement("canvas"), g = cv.getContext("2d"), px = lite ? 2 / 3 : 1; cv.width = lite ? 1024 : 1536; cv.height = lite ? 482 : 722;
     const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     const draw = () => {
       const w = 1536, h = 722; g.setTransform(px, 0, 0, px, 0, 0); const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, "#24483d"); bg.addColorStop(.5, "#1d3d34"); bg.addColorStop(1, "#234539"); g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -206,28 +340,64 @@ void main() {
       q.globalCompositeOperation = "destination-out"; for (let i = 0; i < (lite ? 4500 : 15000); i++) { q.fillStyle = "rgba(0,0,0," + (.15 + rn() * .6) + ")"; q.fillRect(rn() * w, rn() * h, 1 + rn() * 2.4, 1 + rn() * 1.6); }
       g.globalAlpha = .93; g.drawImage(k, 0, 0, w, h); g.globalAlpha = 1; tex.needsUpdate = true; st.invalidate();
     };
-    // written once, a moment after the lab has opened, so the board never holds the opening up
-    g.fillStyle = "#1d3d34"; g.fillRect(0, 0, cv.width, cv.height); setTimeout(() => { if (st.onFrame) draw(); }, lite ? 420 : 60);
-    const bm = std(0xffffff, { map: tex, roughness: .85, envMapIntensity: .15 }); if (dark) bm.color.setScalar(dim ? .55 : .86); mk(new T.PlaneGeometry(W, H), bm, 0, by, .3 * u).receiveShadow = true;
-    const fr = std(0x8a5c34, { roughness: .5 }), box = (w, h, d) => roundBox(T, w, h, d, Math.min(w, h, d) * .2), e = 1.5 * u;
-    [[W + 2 * e, e, 0, by + H / 2 + e / 2], [W + 2 * e, e, 0, by - H / 2 - e / 2], [e, H, -W / 2 - e / 2, by], [e, H, W / 2 + e / 2, by]].forEach(b => mk(box(b[0], b[1], 1.1 * u), fr, b[2], b[3], .5 * u));
-    mk(box(W * .8, .5 * u, 2.4 * u), fr, 0, by - H / 2 - e, 1.4 * u);
-    [["#f7f5ee", -12, .2], ["#f3d66a", -9, -.3], ["#f0a6b4", -6.4, .1], ["#a9cff2", 9, .25]].forEach(k => { const s = mk(new T.CylinderGeometry(.3 * u, .3 * u, 2 * u, 12), std(new T.Color(k[0])), k[1] * u, by - H / 2 - e + .55 * u, 1.8 * u); s.rotation.set(0, k[2], Math.PI / 2); });
-    mk(box(4.4 * u, .9 * u, 1.5 * u), std(0xc9a06a), 15 * u, by - H / 2 - e + 1.05 * u, 1.6 * u); mk(box(4.4 * u, .6 * u, 1.55 * u), std(0x33373f), 15 * u, by - H / 2 - e + .5 * u, 1.6 * u);
-    // shelves of reagent bottles on both sides of the board
-    const bottle = new T.LatheGeometry([[0, 0], [1.25, 0], [1.4, .15], [1.4, 3], [1.2, 3.5], [.55, 3.95], [.5, 4.7], [.62, 4.75]].map(p => new T.Vector2(p[0] * u, p[1] * u)), 22), cap = new T.CylinderGeometry(.66 * u, .66 * u, .8 * u, 16), lab = new T.CylinderGeometry(1.43 * u, 1.43 * u, 1.6 * u, 14, 1, true, -1, 2);
-    const ST = 2, NB = 6, n = ST * NB * 2, bI = new T.InstancedMesh(bottle, std(0xffffff, { roughness: .16, envMapIntensity: dark ? .7 : 1 }), n), cI = new T.InstancedMesh(cap, std(0x23262d), n), lI = new T.InstancedMesh(lab, std(0xf2efe6, { roughness: .8 }), n), M4 = new T.Matrix4(), Q = new T.Quaternion(), P = new T.Vector3(), Sc = new T.Vector3(), col = new T.Color(), tone = [0x7a3b12, 0x8a4a18, 0xbfd3d8, 0x1f4a9a, 0x7a3b12, 0x2f6b4a, 0xd9dfe2];
-    let i = 0; const sw = 22 * u; [-1, 1].forEach(s => { const x0 = s * (W / 2 + 17 * u); for (let r = 0; r < ST; r++) { const y = by - H / 2 + 1.5 * u + r * 10.5 * u; mk(box(sw, .7 * u, 4.6 * u), fr, x0, y, 2.4 * u); [-1, 1].forEach(k => mk(box(.5 * u, 2 * u, 3.4 * u), fr, x0 + k * sw * .4, y - 1.2 * u, 1.8 * u)); for (let b = 0; b < NB; b++, i++) { const sc = .82 + ((i * 37) % 10) / 28; P.set(x0 + (b - (NB - 1) / 2) * 3.5 * u, y + .35 * u, 2.6 * u); Sc.setScalar(sc); Q.setFromAxisAngle(new T.Vector3(0, 1, 0), ((i * 53) % 7 - 3) * .12); bI.setMatrixAt(i, M4.compose(P, Q, Sc)); bI.setColorAt(i, col.set(tone[(i * 5 + 2) % tone.length])); P.y += 1.75 * u * sc; lI.setMatrixAt(i, M4.compose(P, Q, Sc)); P.y += 3.3 * u * sc; cI.setMatrixAt(i, M4.compose(P, Q, Sc)); } } });
-    [bI, cI, lI].forEach(o => { o.userData.lkMade = 1; o.frustumCulled = false; G.add(o); });
+    g.fillStyle = "#1d3d34"; g.fillRect(0, 0, cv.width, cv.height);
+    // painted a moment after the lab has opened, so the pictures never hold the opening up
+    setTimeout(() => { if (st.onFrame) draw(); }, lite ? 420 : 60); setTimeout(() => { if (!st.onFrame) return; ag.save(); ag.scale(AS / 2048, AS / 2048); paintAtlas(ag, dark, si); ag.restore(); atlas.needsUpdate = true; st.invalidate(); }, lite ? 760 : 120);
+    const bm = std(0xffffff, { map: tex, roughness: .85, envMapIntensity: .15 }); if (dark) bm.color.setScalar(dim ? .5 : .74); mk(new T.PlaneGeometry(W, H), bm, 0, by, .3 * u, fg);
+    const hx = bx - bx0, hy = by - FL, e = 1.5 * u, wd = 0x8a5c34; FG.frame(W, H, hx, hy, .5 * u, wd, e); FG.b.add(Bx(W * .8, .5 * u, 2.4 * u), wd, hx, hy - H / 2 - e, 1.4 * u);
+    [[0xf7f5ee, -12, .2], [0xf3d66a, -9, -.3], [0xf0a6b4, -6.4, .1], [0xa9cff2, 9, .25]].forEach(k => FG.b.add(Cy(.3 * u, .3 * u, 2 * u, 12), k[0], hx + k[1] * u, hy - H / 2 - e + .55 * u, 1.8 * u, 0, k[2], Math.PI / 2)); FG.b.add(Bx(4.4 * u, .9 * u, 1.5 * u), 0xc9a06a, hx + 15 * u, hy - H / 2 - e + 1.05 * u, 1.6 * u); FG.b.add(Bx(4.4 * u, .6 * u, 1.55 * u), 0x33373f, hx + 15 * u, hy - H / 2 - e + .5 * u, 1.6 * u);
+    // shelves of labelled bottles on both sides of the board
+    const k0 = u * .37, sw = 23 * u; let n = 0; [-1, 1].forEach(s => { const x0 = hx + s * (W / 2 + 15.5 * u); for (let r = 0; r < 2; r++) { const y = hy - H / 2 + 1.5 * u + r * 10.5 * u; FG.b.add(Bx(sw, .7 * u, 4.8 * u), wd, x0, y, 2.4 * u); [-1, 1].forEach(k => FG.b.add(Bx(.5 * u, 2 * u, 3.4 * u), wd, x0 + k * sw * .42, y - 1.2 * u, 1.8 * u));
+      if (physics && r === 1) { const Y = y + .35 * u; for (let i = 0; i < 3; i++) { const X = x0 + (i - 1) * 7 * u; if ((i + (s > 0)) % 2) { FG.b.add(Bx(4.6 * u, 4.6 * u, 2.6 * u), 0x23262d, X, Y + 2.3 * u, 2.6 * u); FG.b.add(Bx(4 * u, 2.4 * u, .1 * u), 0xf4f2ea, X, Y + 3.1 * u, 3.95 * u); FG.b.add(Bx(.12 * u, 1.9 * u, .1 * u), 0xc8281e, X, Y + 3 * u, 4.05 * u, 0, 0, .5 - i * .4); [-1, 1].forEach(k => FG.b.add(Cy(.35 * u, .35 * u, .5 * u, 10), k < 0 ? 0xc8281e : 0x111317, X + k * 1.2 * u, Y + 1 * u, 4 * u, Math.PI / 2)); } else [1.5, 1.15, .85].forEach((q, j) => { FG.b.add(Cy(q * u, q * u, q * 1.7 * u), 0xc79a45, X + (j - 1) * 2.4 * u, Y + q * .85 * u, 2.6 * u); FG.b.add(Cy(q * .4 * u, q * .3 * u, q * .8 * u), 0xc79a45, X + (j - 1) * 2.4 * u, Y + q * 2 * u, 2.6 * u); }); } n += 3; }
+      else for (let j = 0; j < 6; j++, n++) FG.bottle(n * 5 + (s > 0 ? 3 : 0), x0 + (j - 2.5) * 3.7 * u, y + .35 * u, 2.7 * u, k0 * (.88 + ((n * 37) % 10) / 60), ((n * 53) % 7 - 3) * .05); } });
+    const gap = Math.max(bw / 2 + 62, W * .5 + 30 * u + 14); if (RW - gap > 90) { FG.counter(-RW + 2, -gap); FG.counter(gap, RW - 2); }
+    if (RW - gap > 90) { const cy = 85.4; [[-1, -gap - 24], [1, gap + 24]].forEach(k => { FG.rack(k[1], cy, 26, [0x2f9fe0, 0xe07a1a, null, 0x57b947, 0x8a1f9a]); FG.flask(k[1] + k[0] * 32, cy, 28, 1, k[0] > 0 ? 0xf07fae : 0x2f9fe0); FG.beaker(k[1] + k[0] * 52, cy, 24, 6, 15, 0xa9d6f2, .5); if (RW - gap > 190) FG.balance(k[1] + k[0] * 80, cy, 28); }); FG.sink(RW - 60); FG.sink(-RW + 60); }
+    // gas pipe and sockets on the wall behind the table, below the board and its shelves
+    { const py = Math.max(82, Math.min(hy - H / 2 - 6.5 * u, 100)); FG.b.add(Cy(.9, .9, gap * 2 - 4, 10), 0xb99a3c, 0, py, 2.6, 0, 0, Math.PI / 2); for (let i = -2; i <= 2; i++) FG.b.add(Bx(1.8, 3.4, 3.4), 0x59626c, i * gap * .42, py, 1.8);
+      [-1, 1].forEach(k => { const X = k * bw * .3; FG.b.add(Cy(1.6, 1.6, 3.2, 12), 0xb8892c, X, py, 3, 0, 0, Math.PI / 2); FG.b.add(Bx(4.4, .8, 1.2), 0xc8281e, X, py + 2.3, 3); [0, 13].forEach(q => { const x = k * (bw / 2 + 4 + q); FG.b.add(Bx(11, 8, 1.2), 0xf0f2f1, x, py - 11, .7); [-2.6, 2.6].forEach(z => [-1, 1.3].forEach(v => FG.b.add(Cy(.5, .5, .4, 8), 0x23262d, x + z, py - 11 + v, 1.3, Math.PI / 2))); }); }); }
     // a wall clock that tells the time
-    const cc = document.createElement("canvas"); cc.width = cc.height = 256; { const q = cc.getContext("2d"); q.fillStyle = "#f6f4ec"; q.fillRect(0, 0, 256, 256); q.translate(128, 128); q.fillStyle = q.strokeStyle = "#1c1f26"; for (let k = 0; k < 60; k++) { q.save(); q.rotate(k * Math.PI / 30); q.fillRect(-1.5, -118, k % 5 ? 2 : 5, k % 5 ? 8 : 16); q.restore(); } q.font = "700 30px system-ui,sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; for (let k = 1; k <= 12; k++) q.fillText(String(k), Math.sin(k * Math.PI / 6) * 86, -Math.cos(k * Math.PI / 6) * 86); }
-    const ct = new T.CanvasTexture(cc); ct.colorSpace = T.SRGBColorSpace; const ck = new T.Group(); ck.position.set(W / 2 + 17 * u, by + H / 2 + 1 * u, .4 * u); G.add(ck);
-    mk(new T.CircleGeometry(3.6 * u, 40), std(0xffffff, { map: ct }), 0, 0, .1 * u, ck); mk(new T.TorusGeometry(3.7 * u, .35 * u, 10, 48), std(0x2b2f38, { roughness: .35 }), 0, 0, .1 * u, ck);
-    const hand = (l, w) => { const h = new T.PlaneGeometry(w * u, l * u); h.translate(0, l * u * .42, 0); return mk(h, std(0x14161b), 0, 0, .2 * u, ck); }, hh = hand(2, .32), mh = hand(3, .2); mh.position.z = .24 * u;
-    // brass gas taps along the back of the bench
-    const brass = std(0xc79a45, { metalness: .85, roughness: .3, envMapIntensity: .9 }); [-26, 26].forEach(x => { mk(new T.CylinderGeometry(.45 * u, .8 * u, 3.4 * u, 18), brass, x * u, y0 + 1.7 * u, 2 * u); const n = mk(new T.CylinderGeometry(.22 * u, .32 * u, 2.6 * u, 14), brass, x * u, y0 + 3 * u, 3.1 * u); n.rotation.x = Math.PI / 2 - .35; mk(box(2 * u, .3 * u, .4 * u), std(0xe0b72c), x * u, y0 + 3.7 * u, 2 * u); });
-    join(T, G); G.children.forEach(o => { if (o.isMesh) o.receiveShadow = !lite; }); G.updateMatrixWorld(true); G.traverse(o => { if (o !== hh && o !== mh) o.matrixAutoUpdate = false; });
-    return () => { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60; mh.rotation.z = -m * Math.PI / 30; hh.rotation.z = -(d.getHours() % 12 + m / 60) * Math.PI / 6; };
+    const ck = new T.Group(); ck.position.set(W / 2 + 15.5 * u, Math.min(FL + HT - 5 * u, by + H / 2 + 2.6 * u), .4 * u); fg.add(ck); { const X = hx + ck.position.x, Y = ck.position.y - FL; FG.t.add(once("cl", () => new T.CircleGeometry(3.6 * u, 40)), null, X, Y, .5 * u, 0, 0, 0, AT.clock); FG.b.add(once("clr", () => new T.TorusGeometry(3.7 * u, .35 * u, 10, 48)), 0x2b2f38, X, Y, .5 * u); }
+    const hm = std(0x14161b), hand = (l, w) => { const h = new T.PlaneGeometry(w * u, l * u); h.translate(0, l * u * .42, 0); return mk(h, hm, 0, 0, .2 * u, ck); }, hh = hand(2, .32), mh = hand(3, .2); mh.position.z = .24 * u; FG.done();
+
+    /* the last window looks out on the student's own streak tree, at the size it has grown to */
+    let treeAt = null;
+    function treeWindow(to, x, y, z, w, h) {
+      const tc = document.createElement("canvas"); tc.width = lite ? 384 : 768; tc.height = Math.round(tc.width * h / w); const q = tc.getContext("2d"), tt = new T.CanvasTexture(tc); tt.colorSpace = T.SRGBColorSpace; tt.anisotropy = 4;
+      const m = new T.MeshBasicMaterial({ map: tt }); m.color.setScalar(dim ? .3 : 1); m.userData.lk = 1; const o = mk(new T.PlaneGeometry(w, h), m, x, y, z, to); o.rotation.y = Math.PI / 2; treeAt = new T.Vector3(x, y, z);
+      const paint = p => { const W = tc.width, Hh = tc.height, a = AT.sky, s = AS / 2048; q.drawImage(ac, a[0] * s, (a[1] + 90) * s, 500 * s, 500 * s * Hh / W, 0, 0, W, Hh); const gy = Hh * .86, g2 = q.createLinearGradient(0, gy - Hh * .03, 0, Hh); g2.addColorStop(0, dark ? "#16281c" : "#5fa352"); g2.addColorStop(1, dark ? "#0c1710" : "#3c7a38"); q.fillStyle = g2; q.beginPath(); q.moveTo(0, gy + Hh * .015); q.quadraticCurveTo(W / 2, gy - Hh * .05, W, gy + Hh * .015); q.lineTo(W, Hh); q.lineTo(0, Hh); q.fill();
+        if (p) { const k = Hh * p.size, by = gy + Hh * .012; q.fillStyle = "rgba(10,25,12,.3)"; q.beginPath(); q.ellipse(W * .5, by, k * .3, k * .035, 0, 0, 7); q.fill(); if (dark) q.filter = "brightness(.62) saturate(.85)"; q.drawImage(p.cv, W * .5 - k * .625, by - k * 1.125, k * 1.25, k * 1.25); q.filter = "none";
+          const sx = W * .83, sy = gy + Hh * .03, sh = Hh * .1; q.fillStyle = "#6b4526"; q.fillRect(sx - W * .008, sy - sh, W * .016, sh); q.fillStyle = "#a87842"; q.fillRect(sx - W * .115, sy - sh * 1.55, W * .23, sh * .85); q.fillStyle = "#fff8e6"; q.textAlign = "center"; q.textBaseline = "middle"; q.font = "700 " + Math.round(sh * .46) + "px " + si; q.fillText("දින " + p.days, sx, sy - sh * 1.11); }
+        tt.needsUpdate = true; st.invalidate(); };
+      setTimeout(() => { if (st.onFrame) paint(null); }, lite ? 900 : 180);
+      setTimeout(async () => { try { const p = await treePicture(T, st); if (st.onFrame && p) paint(p); } catch (e) { console.warn("streak tree window", e); } }, lite ? 2600 : 900);
+    }
+
+    /* left: windows, sink and glassware */
+    const LG = side(bx0 - RW, cz, Math.PI / 2); LG.counter(-D / 2 + 58, D / 2 - 60);
+    [-1, 0, 1].forEach((k, i) => { const X = k * D * .27, Ww = Math.min(D * .215, 118); if (k < 1) LG.w.add(Pl(Ww, 112), null, X, 186, .6, 0, 0, 0, [AT.sky[0] + i * 40, AT.sky[1] + 60, 600, 700]); else treeWindow(LG.g, bx0 - RW + .6, FL + 186, cz - X, Ww, 112); LG.frame(Ww, 112, X, 186, 2, 0xeef0ef, 5); if (k < 1) { LG.b.add(Bx(3, 112, 3), 0xeef0ef, X, 186, 2); LG.b.add(Bx(Ww, 3, 3), 0xeef0ef, X, 200, 2); } LG.b.add(Bx(Ww + 18, 3, 13), 0xdfe3e4, X, 126, 6); });
+    LG.sink(0); { const y = 85.4; LG.rack(-70, y, 26, [0xd3202a, 0xf07a1a, 0xf6d32d, 0x57b947, 0x1d5fa8, 0x5a3a9a]); LG.beaker(-105, y, 24, 8, 19, 0x57b98a, .4); LG.beaker(-122, y, 34, 5, 12, null, 0); LG.flask(-40, y, 24, 1.1, 0xf6d32d); LG.round(46, y, 26, 0x2f7fd0); LG.flask(66, y, 32, .8, null); LG.microscope(100, y, 28, .5); LG.microscope(135, y, 28, -.3); for (let i = 0; i < 4; i++) LG.bottle(i * 7 + 2, -150 - i * 10, y, 20, 1, 0); } LG.done();
+
+    /* right: door, fume cupboard and a glass-fronted cabinet */
+    const RG = side(bx0 + RW, cz, -Math.PI / 2), hf = D / 2; { const X = -hf + 118; // door
+      RG.b.add(Bx(98, 212, 3), 0x7fa3ad, X, 106, 1.5); RG.frame(98, 212, X, 106, 2, 0xe6eaec, 6); RG.w.add(Pl(38, 62), null, X, 156, 3.2, 0, 0, 0, [300, 1400, 180, 300]); RG.frame(38, 62, X, 156, 3.4, 0x5f8089, 2.4); RG.b.add(Bx(2.4, 14, 5), 0xc9ced4, X + 40, 104, 4); RG.b.add(Bx(98, 22, .6), 0xaab2ba, X, 14, 3.3); RG.w.add(Pl(44, 22), null, X, 236, 2.4, 0, 0, 0, AT.exit); RG.pic(AT.plate, 26, 13, X, 200, 3.4);
+      const E = X + 66; RG.b.add(Cy(8, 8, 42), 0xc8281e, E, 72, 10); RG.b.add(once("dome", () => new T.SphereGeometry(8, sg, 8, 0, 7, 0, Math.PI / 2)), 0xc8281e, E, 93, 10); RG.b.add(Cy(2.4, 2.4, 6, 10), 0x23262d, E, 103, 10); RG.b.add(Bx(12, 2, 3), 0x23262d, E + 3, 107, 10); RG.b.add(Cy(1.2, 1.2, 28, 8), 0x23262d, E + 9.4, 88, 10, 0, 0, .1); RG.t.add(once("exl", () => new T.CylinderGeometry(8.1, 8.1, 20, 12, 1, true, -.8, 1.6)), null, E, 74, 10, 0, 0, 0, AT.ext); }
+    { const X = 24, d = 78; RG.b.add(Bx(150, 84, d), 0xcfd5da, X, 42, d / 2); RG.b.add(Bx(156, 4, d + 4), 0x343b46, X, 86, d / 2); [-1, 1].forEach(k => { RG.b.add(Bx(8, 130, d), 0xe6eaec, X + k * 71, 153, d / 2); RG.b.add(Bx(68, 68, 1.4), 0xe6eaec, X + k * 36, 42, d + .6); RG.b.add(Bx(1.4, 14, 1.6), 0x7c858f, X + k * 6, 60, d + 2); }); RG.b.add(Bx(134, 130, 2), 0xaeb8c0, X, 153, 2); RG.b.add(Bx(150, 34, d), 0xe6eaec, X, 235, d / 2); RG.b.add(Bx(50, 48, 40), 0xb9c0c6, X, 276, 30); RG.q.add(Pl(134, 66), null, X, 186, d - 5); RG.b.add(Bx(134, 3, 4), 0x59626c, X, 152, d - 5); RG.pic(AT.warn, 44, 22, X - 40, 236, d + .5); RG.b.add(Bx(30, 14, .8), 0x23262d, X + 40, 236, d + .4); [0x57d08a, 0xf6c21c, 0xc8281e].forEach((c, i) => RG.b.add(Cy(1.8, 1.8, 1, 12), c, X + 32 + i * 8, 236, d + 1, Math.PI / 2)); RG.round(X - 30, 88, 36, 0x8a5a2a); for (let i = 0; i < 4; i++) RG.bottle(i + 1, X + 4 + i * 11, 88, 28, 1.05, 0); }
+    { const X = hf - 90, W1 = 110, d = 38; RG.b.add(Bx(W1, 200, 2), 0x8a939c, X, 104, 1); [-1, 1].forEach(k => RG.b.add(Bx(3, 200, d), 0xb98a57, X + k * W1 / 2, 104, d / 2)); [4, 50, 84, 118, 152, 204].forEach(y => RG.b.add(Bx(W1, 3, d), 0xb98a57, X, y, d / 2)); RG.b.add(Bx(W1 - 2, 44, 2), 0xd0a470, X, 27, d); [52, 86, 120].forEach((y, r) => { for (let i = 0; i < 9; i++) RG.bottle(r * 9 + i * 2, X - 45 + i * 11.2, y - .4, 20, 1.02, 0); }); RG.t.add(Pl(100, 15.6), null, X, 161.6, 26, 0, 0, 0, AT.books); RG.b.add(Bx(100, 15, 20), 0xe9e4d6, X, 161, 15.6); [-1, 1].forEach(k => { RG.q.add(Pl(W1 / 2 - 4, 150), null, X + k * W1 / 4, 127, d); RG.frame(W1 / 2 - 7, 146, X + k * W1 / 4, 127, d, 0xb98a57, 3); }); } RG.done();
+
+    /* behind the viewer: charts, a work bench and lab coats */
+    const BG = side(bx0, zb, Math.PI); BG.counter(-RW + 90, RW - 90); BG.pic(AT.periodic, 184, 115, 0, 196, 1.6); BG.frame(184, 115, 0, 196, 1.6, 0x34404f, 2.4); BG.pic(AT.safety, 58, 108, -138, 192, 1.6); BG.frame(58, 108, -138, 192, 1.6, 0xeef0ef, 2); BG.pic(AT.formula, 58, 108, 138, 192, 1.6); BG.frame(58, 108, 138, 192, 1.6, 0xeef0ef, 2); BG.pic(AT.spectrum, 98, 43, 228, 206, 1.6); BG.pic(AT.ph, 98, 15.4, 228, 172, 1.6);
+    { const y = 85.4, X = -RW + 46; [-1, 0, 1].forEach(k => BG.microscope(-60 + k * 34, y, 28, k * .2)); BG.balance(30, y, 28); BG.rack(70, y, 26, [0x2f9fe0, null, 0xd3202a, 0xf6d32d]); BG.flask(104, y, 26, 1, 0x57b947); BG.beaker(126, y, 26, 7, 17, 0xf0c040, .45); for (let i = 0; i < 5; i++) BG.bottle(i * 3 + 9, -120 - i * 11, y, 22, 1.05, 0); BG.b.add(Bx(76, 8, 2.4), wd, X, 178, 1.4); [-24, 0, 24].forEach((k, i) => { BG.b.add(Cy(.9, .9, 8, 8), 0xc79a45, X + k, 177, 5, Math.PI / 2); BG.b.add(La("coat", [[2.4, 0], [8.4, -8], [8.8, -40], [11.6, -84], [10.8, -84.5]]), i === 1 ? 0xdfe8ee : 0xf6f7f5, X + k, 176, 11); [-1, 1].forEach(s => BG.b.add(Cy(3, 3.4, 50, 10), i === 1 ? 0xd3dde4 : 0xe9ebe9, X + k + s * 9.4, 142, 12, 0, 0, s * .06)); }); } BG.done();
+
+    /* other tables, to the left and right of ours */
+    const TG = [-1, 1].map(s => { const X = bx0 + s * (bw / 2 + 118), g = side(X, bz0 + 40, 0); g.under(0, 0, 130, 66, true); g.stool(-32, 56); g.stool(32, 56); g.stool(0, -56); const y = 88; if (s < 0) { g.microscope(-34, y, -4, .4); g.beaker(4, y, 6, 6, 15, 0x7ac0f0, .5); g.rack(36, y, -6, [0xe07a1a, 0x57b947, null]); g.b.add(Bx(22, 2, 28), 0x2f4f8a, 6, y + 1, -18, 0, .3); } else { g.balance(-34, y, 0); g.flask(-4, y, 8, 1, 0x57b98a); g.round(20, y, -8, 0xe0a030); g.bottle(4, 42, y, 6, 1, 0); g.bottle(6, 53, y, 2, 1, 0); g.b.add(Bx(24, 2.4, 30), 0x8a2f2f, 0, y + 1.2, -18, 0, -.2); } g.done(); return { g: g.g, x: X, z: bz0 + 40 }; });
+    // lamps in the ceiling
+    const lamp = new T.MeshBasicMaterial({ color: dim ? 0x3a4256 : 0xffffff }); lamp.userData.lk = 1; const lg = batch(T); [-1, 0, 1].forEach(i => [-1, 1].forEach(j => lg.add(Pl(120, 28), 0xffffff, bx0 + i * RW * .58, FL + HT - 1, cz + j * D * .24, Math.PI / 2))); lg.mesh(lamp, G);
+
+    memo.forEach(x => x.dispose()); flr.receiveShadow = !lite; G.updateMatrixWorld(true); G.traverse(o => { if (o !== hh && o !== mh) o.matrixAutoUpdate = false; });
+    const clock = () => { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60; mh.rotation.z = -m * Math.PI / 30; hh.rotation.z = -(d.getHours() % 12 + m / 60) * Math.PI / 6; };
+    // furniture that would stand between the viewer and the work steps aside
+    clock.see = () => { const p = cam.position; FG.g.visible = p.z > zf + 62; BG.g.visible = p.z < zb - 62; LG.g.visible = p.x > bx0 - RW + 62; RG.g.visible = p.x < bx0 + RW - 84; TG.forEach(t => { t.g.visible = !(Math.abs(p.x - t.x) < 95 && Math.abs(p.z - t.z) < 95) && (p.x - bx0) / (t.x - bx0) < 1; }); };
+    return clock;
   }
   const DARK = { flame10: 1, cathode1: 1 };                    // these are watched in a dimmed room, as in a real laboratory
   const TIER = "px-look-tier";
@@ -270,6 +440,8 @@ void main() {
       }
       return null;
     }
+    /** False for a part that was turned or shifted while it was built (a lens, a pin point): a fresh copy would lose that. */
+    const sameBox = (a, b) => { if (!a.boundingBox) a.computeBoundingBox(); if (!b.boundingBox) b.computeBoundingBox(); const p = a.boundingBox, q = b.boundingBox, t = Math.max(.12 * Math.max(p.max.x - p.min.x, p.max.y - p.min.y, p.max.z - p.min.z), .03); return p.min.distanceTo(q.min) < t * 1.8 && p.max.distanceTo(q.max) < t * 1.8; };
     /** A river pebble in place of a faceted stone. */
     const pebble = r => cached("p" + f3(r), () => { const g = new T.IcosahedronGeometry(r, 3), p = g.attributes.position, v = new T.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const u = v.clone().divideScalar(r), n = Math.sin(u.x * 3.4 + 1) * Math.cos(u.y * 3.9) + .5 * Math.sin(u.z * 6 + 2) * Math.cos(u.x * 5); v.multiplyScalar(1 + n * .1); p.setXYZ(i, v.x * 1.12, v.y * .86, v.z); const l = u.clone(); g.attributes.normal.setXYZ(i, l.x, l.y, l.z); } return g; });
 
@@ -279,12 +451,12 @@ void main() {
       if (dim && !salt) return;                                // flame10 has one flame: the salt's cone drives it
       const k = salt ? 1 : p.height * 1.62 / 9.2, q = new T.Mesh(new T.PlaneGeometry(18, 16.5), flameMat(T)), H = 16.5 * k;
       q.scale.setScalar(k); q.renderOrder = 20; const warm = !salt && m.material.color.r > m.material.color.b;      // a burning strip has a yellow flame, not a gas one
-      q.userData.warm = warm; q.userData.lkMade = 1; q.visible = false; q.material.uniforms.dk.value = dark ? 1 : 0;
+      q.userData.warm = warm; if (warm) q.material.uniforms.gas.value = 0; q.userData.lkMade = 1; q.visible = false; q.material.uniforms.dk.value = dark ? 1 : 0;
       (salt ? S : m.parent).add(q); q.position.copy(salt ? new T.Vector3(0, 6.78, 0) : m.position); q.position.y += salt ? H / 2 : H / 2 - p.height / 2;
       const seen = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }, wq = new T.Quaternion(), e = new T.Euler();
       flames.push(time => {
         const on = seen(m); q.visible = on; if (!on) return false;
-        const u = q.material.uniforms; u.t.value = time; if (warm) { u.amt.value = 1; u.col.value.setRGB(1, .42, .06); } if (!salt) u.op.value = Math.min(1, m.material.opacity / .7);
+        const u = q.material.uniforms; u.t.value = time; if (warm) { u.amt.value = 1; u.col.value.setRGB(1, .42, .06); const s = m.scale.y; q.scale.setScalar(k * s); q.position.copy(m.position); q.position.y += (H - p.height) / 2 * s; }      // it stays on the burning edge if (!salt) u.op.value = Math.min(1, m.material.opacity / .7);
         if (salt) { u.amt.value = Math.min(1, m.material.opacity / .75); const c = u.col.value.copy(m.material.color), x = Math.max(c.r, c.g, c.b) || 1; c.multiplyScalar(1 / x); }
         q.getWorldPosition(small); const a = Math.atan2(st.camera.position.x - small.x, st.camera.position.z - small.z);
         q.parent.getWorldQuaternion(wq).invert(); q.quaternion.setFromEuler(e.set(0, a, 0)).premultiply(wq); return true;
@@ -391,7 +563,7 @@ void main() {
         if (g.type === "ConeGeometry" && mt.isMeshBasicMaterial && mt.transparent && (mt.blending === T.AdditiveBlending || dim)) { flameFor(m); u.lkOff = 1; continue; }
         const first = u.lkN === 1; if (first && g.parameters && !Array.isArray(mt)) enrich(m, g, g.parameters);
         if (mt.transparent && mt.side === T.DoubleSide) mt.forceSinglePass = true;                              // otherwise three.js draws it twice and rebuilds it every frame
-        const n = shape(m); u.lkO = n ? g : null; if (n) m.geometry = n; u.lkG = m.geometry; mt = m.material;
+        let n = shape(m); if (n && !sameBox(g, n)) n = null; u.lkO = n ? g : null; if (n) m.geometry = n; u.lkG = m.geometry; mt = m.material;
         if (Array.isArray(mt)) { m.castShadow = m.receiveShadow = true; continue; }
         if (dark && mt.isMeshBasicMaterial && mt.transparent && mt.map && !mt.userData.ink && Math.abs(m.rotation.x) < .1) inkLight(mt);
         if (mt.isMeshBasicMaterial || mt.isShaderMaterial) continue;
@@ -438,14 +610,14 @@ void main() {
 
     // quality steps: 0 full, 1 shadows every third frame, 2 the light version, 3 also less sharp, with shadows only when the scene settles
     let ema = 16, slow = 0, n = 0, since = 1e9, time = 0;
-    try { tier = Math.min(3, +localStorage.getItem(TIER) || (phone && (navigator.deviceMemory || 4) < 4 ? 2 : 0)); } catch (e) {}
+    try { tier = Math.min(3, +localStorage.getItem(TIER) || (phone && (navigator.deviceMemory || 8) <= 4 ? 2 : 0)); } catch (e) {}
     const useTier = () => { R.shadowMap.autoUpdate = tier < 1; R.shadowMap.needsUpdate = true; st.setDpr(tier < 2 ? 2 : tier < 3 ? 1.75 : 1.4); };
     mid.copy(st.orbit.target); mid.x += .001; let clock = null; try { clock = room(T, st, def, dark, dim, mid, tier >= 2); } catch (e) { console.error(e); } polish(); useTier();
     let idle = 0, settled = false;
     st.onFrame = (dt, moving) => {
       time += dt / 1000; since += dt; n++;
       if (since > 450) { since = 0; polish(); if (clock) clock(); }
-      fitLight();
+      fitLight(); if (clock && clock.see) clock.see();
       let burning = false; flames.forEach(f => { burning = f(time) || burning; });
       if (tier >= 1 && (tier < 3 ? n % 3 === 0 : !moving || n % 12 === 0)) R.shadowMap.needsUpdate = true;
       if (moving) { ema += (dt - ema) * .06; slow = ema > 25 ? slow + 1 : 0; if (slow > 45 && tier < 3) { tier++; slow = 0; ema = 20; useTier(); if (tier === 2) polish(); try { localStorage.setItem(TIER, tier); } catch (e) {} } }

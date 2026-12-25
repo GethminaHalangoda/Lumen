@@ -798,6 +798,7 @@
       const dt = last ? Math.min(64, now - last) : 16; last = now;
       tickers.forEach(f => { try { f(dt); } catch (e) { console.error(e); tickers.delete(f); } });
       if (st.onFrame) st.onFrame(dt, tickers.size > 0);
+      if (st.before) st.before(renderer, scene, camera);
       renderer.render(scene, camera);
       placeLabels();
       needs = false;

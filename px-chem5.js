@@ -20,10 +20,17 @@
       const prof = [[0, .05], [3.6, .05], [3.8, .4], [1.3, 7.2], [1.3, 9.6], [1.5, 9.8]].map(p => new T.Vector2(p[0] * s, p[1] * s));
       const gl = new T.Mesh(new T.LatheGeometry(prof, 40), B.glassMat(.24)); gl.renderOrder = 7; g.add(gl);
       const mat = B.liquidMat(0xf4f8ff, .5);
-      const liq = new T.Mesh(new T.CylinderGeometry(2.55 * s, 3.55 * s, 1, 40), mat); liq.renderOrder = 3; liq.visible = false; g.add(liq);
-      const f = { g, r: 3 * s, vol: 0, mat, liq,
+      const PER = .9 * s * s * s, F = B.fluid(mat, [[3.66, .12], [3.6, .5], [1.2, 7.2], [1.2, 9.7]].map(p => [p[0] * s, p[1] * s])); g.add(F.mesh);      // PER: volume units per cm3
+      const low = B.liquidMat(0x9a6b2f, .75), F2 = B.fluid(low, [[3.66, .12], [3.6, .5], [1.2, 7.2], [1.2, 9.7]].map(p => [p[0] * s, p[1] * s])); g.add(F2.mesh);
+      const f = { g, r: 3 * s, vol: 0, mat, low, F, PER,
         mouth: () => new T.Vector3(g.position.x, g.position.y + 9.8 * s, g.position.z),
-        set(v) { f.vol = Math.max(0, v); const hh = Math.min(6.5 * s, .3 + f.vol / 18 * s); liq.visible = f.vol > .2; liq.scale.y = hh; liq.position.y = .1 + hh / 2; const k = hh / (7 * s); liq.scale.x = liq.scale.z = 1 - k * .45; st.invalidate(); },
+        level: () => g.position.y + F.hAt(f.vol * PER),
+        set(v) { f.vol = Math.max(0, v); F.mesh.rotation.y = 0; F2.off(); if (f.vol > .2) F.slice(.12 * s, F.hAt(f.vol * PER)); else F.off(); },
+        /** two layers: k is the part of the volume lying at the bottom */
+        layers(k) { const h = F.hAt(f.vol * PER * k); F.mesh.rotation.y = 0; F2.slice(.12 * s, h); F.slice(Math.max(.12 * s, h), F.hAt(f.vol * PER)); },
+        /** the surface while the flask is swirled (a = lean of the surface, turn = where it leans to) */
+        swirl(a, turn) { F2.off(); F.tilt(f.vol * PER, a); F.mesh.rotation.y = turn; },
+        tilt(a) { F.mesh.rotation.y = 0; F2.off(); F.tilt(f.vol * PER, a); },
         color(c, op) { mat.color.set(c); if (op != null) mat.opacity = op; st.invalidate(); } };
       if (name) f.label = st.label(name, new T.Vector3(x, 12 * s, z), "tag");
       return f;
@@ -41,23 +48,29 @@
     /** A separating funnel with two layers; layers(top, bottom, colours). */
     function sepFunnel(x, y, z) {
       const g = new T.Group(); g.position.set(x, y, z); scene.add(g);
-      const prof = [[.15, 0], [.18, 2.2], [3.4, 9], [3.6, 12.5], [2.4, 14.6], [.9, 15.4], [.9, 16.5]].map(p => new T.Vector2(p[0], p[1]));
+      const prof = [[.42, -1.2], [.42, 0], [.45, 2.2], [3.4, 9], [3.6, 12.5], [2.4, 14.6], [.9, 15.4], [.9, 16.5]].map(p => new T.Vector2(p[0], p[1]));
       const gl = new T.Mesh(new T.LatheGeometry(prof, 40), B.glassMat(.3)); gl.renderOrder = 7; g.add(gl);
-      const tap = new T.Mesh(new T.BoxGeometry(1.8, .4, .4), new T.MeshStandardMaterial({ color: 0x1e40af })); tap.position.y = 1.2; g.add(tap);
+      const blue = new T.MeshStandardMaterial({ color: 0x1e40af, roughness: .4 }), tap = new T.Mesh(new T.CylinderGeometry(.62, .62, 1, 20), blue); tap.position.y = 1.2; g.add(tap);
+      const key = new T.Mesh(new T.CylinderGeometry(.2, .2, 2.2, 14), blue); key.rotation.z = Math.PI / 2; key.position.set(1, 1.2, 0); g.add(key); const grip = new T.Mesh(new T.BoxGeometry(.3, 1.7, .6), blue); grip.position.set(2.1, 1.2, 0); g.add(grip);
       const mA = B.liquidMat(0xf2cf6b, .55), mB = B.liquidMat(0xa9d8ff, .55);
-      const bot = new T.Mesh(new T.CylinderGeometry(3.2, 1.2, 1, 32), mB); bot.renderOrder = 3; g.add(bot);
-      const top = new T.Mesh(new T.CylinderGeometry(3.45, 3.25, 1, 32), mA); top.renderOrder = 3; g.add(top);
-      const ring = new T.Mesh(new T.TorusGeometry(3.6, .25, 8, 28), metal); ring.rotation.x = Math.PI / 2; ring.position.set(x, y + 10.5, z); scene.add(ring);
-      const rod = new T.Mesh(new T.CylinderGeometry(.45, .45, y + 16, 12), metal); rod.position.set(x - 6, (y + 16) / 2, z - 2); scene.add(rod);
-      const sb = new T.Mesh(new T.BoxGeometry(10, .8, 8), dark); sb.position.set(x - 3, .4, z - 2); scene.add(sb);
+      const inner = [[.34, 1.5], [.36, 2.2], [3.28, 9], [3.48, 12.5], [2.3, 14.5], [.8, 15.4]], bot = B.fluid(mB, inner), top = B.fluid(mA, inner); g.add(bot.mesh, top.mesh);
+      const ring = new T.Mesh(new T.TorusGeometry(3.6, .25, 8, 28), metal); ring.rotation.x = Math.PI / 2; ring.position.set(x, y + 8.9, z); scene.add(ring);
+      const rod = new T.Mesh(new T.CylinderGeometry(.45, .45, y + 16, 12), metal); rod.position.set(x - 6, (y + 16) / 2, z); scene.add(rod);
+      const arm = new T.Mesh(new T.CylinderGeometry(.24, .24, 2.6, 12), metal); arm.rotation.z = Math.PI / 2; arm.position.set(x - 4.8, y + 8.9, z); scene.add(arm);
+      const boss = new T.Mesh(new T.BoxGeometry(1.5, 1.5, 1.5), dark); boss.position.set(x - 6, y + 8.9, z); scene.add(boss);
+      const sb = new T.Mesh(new T.BoxGeometry(10, .8, 8), dark); sb.position.set(x - 3, .4, z); scene.add(sb);
       return {
         g, mA, mB,
+        /** heights of the two layers above the tap */
         set(hTop, hBot, cTop, cBot) {
-          bot.visible = hBot > .05; top.visible = hTop > .05;
-          bot.scale.y = Math.max(.01, hBot); bot.position.y = 2.2 + hBot / 2;
-          top.scale.y = Math.max(.01, hTop); top.position.y = 2.2 + hBot + hTop / 2;
+          const y0 = 1.5, y1 = 2.2 + hBot, on = hBot > .05;
+          if (on) bot.slice(y0, y1); else bot.off();
+          if (hTop > .05) top.slice(on ? y1 : y0, y1 + hTop); else top.off();
           if (cTop != null) mA.color.set(cTop); if (cBot != null) mB.color.set(cBot); st.invalidate();
-        }
+        },
+        /** the same by volume: upper and lower layer */
+        vol(vTop, vBot) { const h = bot.hAt(vBot), h2 = bot.hAt(vBot + vTop); if (vBot > .1) bot.slice(1.5, h); else bot.off(); if (vTop > .1) top.slice(vBot > .1 ? h : 1.5, h2); else top.off(); },
+        levelOf: v => y + bot.hAt(v)
       };
     }
     return { cflask, burner, sepFunnel, metal, dark };
@@ -149,11 +162,11 @@
         S.busy = true; render(); const from = fl.g.position.clone();
         await st.tween(700, k => fl.g.position.lerpVectors(from, new T.Vector3(-2, 0, 2), k));
         await B.pour(salt, fl, 45, 0xf4f8ff, k => fl.color(lerpHex(0xf3ead2, 0xe9f1f7, k, T), .5), true);
-        curds.visible = true; S.salted = true; S.busy = false; S.step = 4; render();
+        curds.position.y = fl.level() - 5; curds.scale.set(.75, 1, .75); curds.visible = true; S.salted = true; S.busy = false; S.step = 4; render();
       });
       on(pane, "#pxFilter", async () => {
         S.busy = true; render(); funnel.visible = true;
-        await st.tween(1600, k => { fl.g.position.set(-2 - 22 * Math.min(1, k * 1.6), 9 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), 2 + 8 * Math.min(1, k * 1.6)); fl.g.rotation.z = -Math.max(0, k - .5) * 2.4; });
+        await st.tween(1600, k => { fl.g.position.set(-2 - 22 * Math.min(1, k * 1.6), 9 * Math.sin(Math.min(1, k * 1.6) * Math.PI / 2), 2 + 8 * Math.min(1, k * 1.6)); fl.g.rotation.z = -Math.max(0, k - .5) * 2.4; fl.tilt(fl.g.rotation.z); });
         curds.visible = false; cake.visible = true; fl.set(0);
         S.mass = theo * (.76 + rnd(0, .1)) * (S.foam > .6 ? .9 : 1);
         await st.tween(600, k => { fl.g.rotation.z = -1.2 * (1 - k); });
@@ -249,9 +262,9 @@
       const pw = pane.querySelector("#pxPow"); if (pw) pw.oninput = () => { S.power = +pw.value; st.tick(() => S.step === 2); };
       const extract = async layer => {
         if (layer === "top") { ctx.hint("✗ ඩයික්ලෝරොමෙතේන් ජලයට වඩා ඝනයි — කාබනික (තෙල් සහිත) ස්ථරය පහළ ස්ථරයයි.", 3200); return; }
-        S.busy = true; render(); sep.g.visible = true; sep.set(3.2, 1.6, 0xf3efe2, 0xe8d9b0);
+        S.busy = true; render(); sep.g.visible = true; sep.set(4.2, 4.4, 0xf3efe2, 0xe8d9b0);
         await st.tween(900, k => { sep.g.rotation.z = Math.sin(k * Math.PI * 6) * .3 * (1 - k); });
-        await st.tween(800, k => { sep.set(3.2, 1.6 * (1 - k)); });
+        await st.tween(800, k => { sep.set(4.2 + 2.2 * k, 4.4 * (1 - k)); });
         S.ext++; S.busy = false; if (S.ext >= 3) { S.step = 4; sep.g.visible = false; } render();
       };
       on(pane, "#pxTop", () => extract("top"));
@@ -273,22 +286,66 @@
 
   function build43(ctx) {
     const B = PX.chemBench(ctx), T = B.T, st = B.st, ui = PX.ui, X = extras(B);
-    const S = { step: 1, gog: false, dissolved: 0, otemp: 28, heat: false, mixing: 0, ans: null, burned: false, busy: false, speed: 5 };
-    const fl = X.cflask(-6, 2, "NaOH + මෙතනෝල්");
-    const meth = B.cylinder(-20, 2, 0xeef6ff, "මෙතනෝල්"); meth.userData.set(25);
-    const pellets = new T.Group(); B.scene.add(pellets);
-    for (let i = 0; i < 6; i++) { const p = new T.Mesh(new T.SphereGeometry(.3, 8, 6), new T.MeshStandardMaterial({ color: 0xffffff, roughness: .4 })); p.scale.y = .5; p.position.set(-14 + i * .7, .2, 10); pellets.add(p); }
-    const hb = X.burner(14, 0), oil = B.beaker(14, 0, 4.4, 8, "එළවළු තෙල් 100 cm³"); oil.g.position.y = hb.top; oil.set(55); oil.color(0xf2c94c, .7);
-    const sep = X.sepFunnel(30, 10, 0); sep.g.visible = false;
-    const strips = [0, 1].map(i => { const g = new T.Group(); g.position.set(-28 + i * 7, 0, 12); B.scene.add(g); const p = new T.Mesh(new T.BoxGeometry(1.4, 9, .1), new T.MeshStandardMaterial({ color: 0xf5f1e6, roughness: 1 })); p.position.y = 6; g.add(p); const f = new T.Mesh(new T.ConeGeometry(.9, 3, 12, 1, true), new T.MeshBasicMaterial({ color: i ? 0xffa53a : 0xffd27a, transparent: true, opacity: .85, depthWrite: false, blending: T.AdditiveBlending })); f.position.y = 12; f.visible = false; g.add(f); g.userData = { p, f }; st.label(i ? "එළවළු තෙල්" : "ජෛව ඩීසල්", new T.Vector3(-28 + i * 7, 15.5, 12), "tag"); return g; });
-    const smoke = new T.Mesh(new T.SphereGeometry(1.4, 12, 10), new T.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: 0, depthWrite: false })); smoke.position.set(-21, 16, 12); B.scene.add(smoke);
-    const o = st.orbit, VIEWS = { bench: { theta: 0, phi: 1.2, dist: st.camera.aspect < .9 ? 86 : 68, target: new T.Vector3(0, 10, 3) } };
+    const S = { step: 1, gog: false, otemp: 28, heat: false, mixing: 0, ans: null, burned: false, busy: false, speed: 5 };
+    const fl = X.cflask(-5, 2, "NaOH + මෙතනෝල්"), FX = -5, FZ = 2, OIL = 190 / 100;       // OIL: beaker volume units per cm3
+    const meth = B.cylinder(-14, 0, 0xbcd9f5, "මෙතනෝල්"); meth.userData.set(25);
+    const mFl = B.fluid(B.liquidMat(0xbcd9f5, .55), [[1.24, .75], [1.24, 18.4]]); meth.add(mFl.mesh);
+    meth.userData.lip = new T.Vector3(1.5, 18.5, 0); meth.userData.tl = { f: mFl, per: Math.PI * 1.24 * 1.24 * .324, start: () => meth.userData.set(0) };
+    // NaOH pellets, weighed out on a watch glass
+    const dish = new T.Group(); dish.position.set(-11, .12, 11); B.scene.add(dish);
+    const wg = new T.Mesh(new T.LatheGeometry([[0, .02], [1, .06], [2, .28], [2.8, .7], [2.9, .78]].map(p => new T.Vector2(p[0], p[1])), 40), B.glassMat(.5)); wg.renderOrder = 6; dish.add(wg);
+    const naLab = st.label("NaOH 0.5 g", new T.Vector3(-11, 2.6, 11), "tag");
+    const pMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .35 }), pellets = [];
+    for (let i = 0; i < 9; i++) { const p = new T.Mesh(new T.SphereGeometry(.3, 14, 10), pMat), q = i * 2.4, w = i ? .45 + .11 * i : 0; p.scale.y = .62; p.position.set(Math.cos(q) * w, .24 + w * w * .09, Math.sin(q) * w); dish.add(p); pellets.push(p); }
+    // warm oil on the tripod, with a thermometer standing in it
+    const hb = X.burner(8, 0), oil = B.beaker(8, 0, 4.4, 8, "එළවළු තෙල් 100 cm³"); oil.g.position.y = hb.top; oil.label && oil.label.pos && (oil.label.pos.y = hb.top + 10.4); oil.set(100 * OIL); oil.color(0xf2c94c, .7); oil.g.children[0].rotation.y = Math.PI;       // the spout looks at the flask
+    const oFl = B.fluid(oil.mat, [[4.34, .07], [4.34, 8]]); oil.g.add(oFl.mesh);
+    oil.g.userData.lip = new T.Vector3(-4.6, 8.2, 0); oil.g.userData.label = oil.label; oil.g.userData.tl = { f: oFl, per: OIL, start: () => oil.set(0) };
+    const thm = new T.Group(); thm.position.set(9.6, hb.top + .5, .8); thm.rotation.z = -.2; B.scene.add(thm);
+    const tG = new T.Mesh(new T.CylinderGeometry(.24, .24, 12.5, 14), B.glassMat(.6)); tG.position.y = 6.5; tG.renderOrder = 7; thm.add(tG);
+    const red = new T.MeshStandardMaterial({ color: 0xd11a1a, roughness: .35 }), tB = new T.Mesh(new T.SphereGeometry(.32, 16, 12), red); tB.position.y = .3; thm.add(tB);
+    const tC = new T.Mesh(new T.CylinderGeometry(.1, .1, 1, 10), red); thm.add(tC);
+    const setT = v => { const h = 1 + v / 110 * 11; tC.scale.y = h; tC.position.y = .3 + h / 2; }; setT(S.otemp);
+    // separating funnel on its stand, with a small beaker under the stem
+    const SX = 21, SY = 8.5, sep = X.sepFunnel(SX, SY, 1), dregs = B.beaker(SX, 1, 2.6, 5.4); dregs.g.position.y = .8; dregs.set(0); dregs.color(0x9a6b2f, .8); sep.mB.color.set(0x9a6b2f); sep.mB.opacity = .75;
+    const sepLab = st.label("වෙන් කිරීමේ පුනීලය", new T.Vector3(SX, SY + 18.6, 1), "tag"), glyLab = st.label("ග්ලිසරෝල්", new T.Vector3(SX + 1, 8, 3), "tag"); glyLab.visible(false);
+    const sepIn = { vol: 0, r: 3, mouth: () => new T.Vector3(SX, SY + 16.5, 1), level: () => sep.levelOf(sepIn.vol * fl.PER), set(v) { sepIn.vol = v; sep.vol(v * fl.PER, 0); } };
+    fl.g.userData.lip = new T.Vector3(1.5, 9.8, 0); fl.g.userData.tl = { f: fl.F, per: fl.PER }; fl.g.userData.label = fl.label;
+    // burning test: two half-soaked paper strips in clips on a heatproof mat
+    const BX = -9, BZ = 12, rig = new T.Group(); rig.position.set(BX, 0, BZ); rig.visible = false; B.scene.add(rig);
+    const mat = new T.Mesh(new T.BoxGeometry(17, .4, 7), new T.MeshStandardMaterial({ color: 0x59616e, roughness: .95 })); mat.position.y = .2; rig.add(mat);
+    const strips = [0, 1].map(i => {
+      const g = new T.Group(); g.position.set(-4 + i * 8, .4, 0); g.rotation.y = .25; rig.add(g);
+      const box = (w, h, d, c, y, o) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial(Object.assign({ color: c, roughness: .9 }, o))); m.position.y = y; g.add(m); return m; };
+      box(3, .5, 2.2, 0x2f3742, .25, { roughness: .5 }); box(2.2, 1.3, .34, 0x9aa3ad, 1.05, { metalness: .7, roughness: .35 }).position.z = .24; box(2.2, 1.3, .34, 0x9aa3ad, 1.05, { metalness: .7, roughness: .35 }).position.z = -.24;
+      const dry = box(1.7, 1, .08, 0xfaf6ea, 1), wet = box(1.7, 1, .08, i ? 0xe3bf57 : 0xeadca0, 1, { roughness: .35 }), char = box(1.74, .34, .1, 0x17130f, 1), ember = box(1.76, .09, .11, 0xff7a1a, 1, { emissive: 0xff5a10, emissiveIntensity: 1.6 });
+      const f = new T.Mesh(new T.ConeGeometry(1, 3.6, 12, 1, true), new T.MeshBasicMaterial({ color: i ? 0xffa53a : 0xffd27a, transparent: true, opacity: .85, depthWrite: false, blending: T.AdditiveBlending })); f.visible = false; g.add(f);
+      const LO = .6, MID = 5, s = { g, f, h: 9.4, fire: 0, set(h, fire) {
+        s.h = h; const d = Math.min(MID, h) - LO, w = h - MID; dry.scale.y = Math.max(.05, d); dry.position.y = LO + d / 2; wet.visible = w > .03; wet.scale.y = Math.max(.03, w); wet.position.y = MID + w / 2;
+        char.visible = h < 9.35; char.position.y = h - .1; ember.visible = fire > 0; ember.position.y = h - .3; f.visible = fire > 0; f.position.y = h + 1.55 * fire; f.scale.setScalar(Math.max(.05, fire)); st.invalidate(); } };
+      s.set(9.4, 0); s.lab = st.label(i ? "එළවළු තෙල්" : "ජෛව ඩීසල්", new T.Vector3(BX - 4 + i * 8, 15.4, BZ), "tag"); s.lab.visible(false); return s;
+    });
+    const puffT = B.kit.canvasTex(64, 64, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, 2, w / 2, w / 2, w / 2); q.addColorStop(0, "rgba(60,60,64,.85)"); q.addColorStop(1, "rgba(60,60,64,0)"); g.fillStyle = q; g.fillRect(0, 0, w, w); });
+    const puffs = [...Array(8)].map(() => { const p = new T.Sprite(new T.SpriteMaterial({ map: puffT, transparent: true, opacity: 0, depthWrite: false })); p.visible = false; rig.add(p); return p; });
+    const tall = st.camera.aspect < .9, V = (x, y, z) => new T.Vector3(x, y, z), o = st.orbit, VIEWS = {
+      bench: { theta: 0, phi: 1.22, dist: tall ? 82 : 62, target: V(4, 12.5, 2) }, flask: { theta: .05, phi: 1.2, dist: tall ? 44 : 34, target: V(-3, 9, 2) },
+      sep: { theta: .12, phi: 1.3, dist: tall ? 58 : 48, target: V(SX - 3, 17, 1) }, burn: { theta: 0, phi: 1.3, dist: tall ? 42 : 34, target: V(BX, 8, BZ) } };
     o.minDist = 12; o.maxDist = 160; o.panLimit = 40; Object.assign(o, VIEWS.bench); o.target.copy(VIEWS.bench.target); o.apply();
-    st.panCenter = new T.Vector3(0, 10, 3);
+    st.panCenter = V(4, 12, 2);
+    const NAMES = [["bench", "සියල්ල"], ["flask", "ප්ලාස්කුව"], ["sep", "පුනීලය"]], look = k => { ctx.setViewBtn(k); return st.fly(VIEWS[k]); };
+    ctx.views(NAMES, "bench", k => st.fly(VIEWS[k]));
+    let ph = 0;
+    const settle = () => { fl.g.position.set(FX, 0, FZ); };
     st.tick(dt => {
       const s = dt / 1000 * S.speed;
-      if (S.heat) { S.otemp += ((28 + 70) - S.otemp) * Math.min(1, s * .01); const r = ctx.pane.querySelector("#pxOT"); if (r) r.textContent = S.otemp.toFixed(0) + " °C"; if (S.otemp > 55) ctx.hint("⚠ තෙල් ඉතා උණුසුම් වේ. මෙතනෝල් 65 °C දී නටන නිසා 40 °C පමණ දී දාහකය ඉවත් කරන්න.", 1500); }
-      if (S.mixing > 0 && S.mixing < 1) { S.mixing = Math.min(1, S.mixing + s / 240); fl.color(lerpHex(0xf2c94c, 0xe9c36a, S.mixing, T), .7); const m = ctx.pane.querySelector("#pxMixBar"); if (m) m.style.width = (S.mixing * 100) + "%"; if (S.mixing >= 1) { render(); } }
+      if (S.heat) { S.otemp += ((28 + 70) - S.otemp) * Math.min(1, s * .01); setT(S.otemp); const r = ctx.pane.querySelector("#pxOT"); if (r) r.textContent = S.otemp.toFixed(0) + " °C"; if (S.otemp > 55) ctx.hint("⚠ තෙල් ඉතා උණුසුම් වේ. මෙතනෝල් 65 °C දී නටන නිසා 40 °C පමණ දී දාහකය ඉවත් කරන්න.", 1500); }
+      if (S.mixing > 0 && S.mixing < 1) {
+        S.mixing = Math.min(1, S.mixing + s / 240); fl.color(lerpHex(0xf2c94c, 0xe9c36a, S.mixing, T), .7); const m = ctx.pane.querySelector("#pxMixBar"); if (m) m.style.width = (S.mixing * 100) + "%";
+        const calm = Math.min(1, (1 - S.mixing) / .15); ph += dt / 1000 * 9;                       // swirl, then stand still while the two layers appear
+        fl.g.position.set(FX + Math.cos(ph) * .55 * calm, 0, FZ + Math.sin(ph) * .55 * calm);
+        if (calm >= 1) fl.swirl(.3, -ph); else fl.layers(.2 * (1 - calm));
+        if (S.mixing >= 1) { settle(); fl.layers(.2); render(); }
+      }
       return S.heat || (S.mixing > 0 && S.mixing < 1);
     });
     function render() {
@@ -315,32 +372,57 @@
       pane.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { S.speed = +b.dataset.sp; pane.querySelectorAll("[data-sp]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
       on(pane, "#pxDis", async () => {
         if (!S.gog) { ctx.hint("NaOH හා මෙතනෝල් හැසිරවීමට පෙර ආරක්ෂක ඇස් කණ්ණාඩි පළඳින්න", 2800); return; }
-        S.busy = true; render();
-        await st.tween(800, k => pellets.children.forEach(p => { p.position.lerp(new T.Vector3(-6, 9, 2), k * .2); }));
-        await B.pour(meth, fl, 25, 0xeef6ff, null, true); pellets.visible = false;
-        await st.tween(1200, k => { fl.g.rotation.y = Math.sin(k * Math.PI * 6) * .3; });
-        S.busy = false; S.step = 2; render();
+        S.busy = true; render(); look("flask"); naLab.visible(false);
+        const d0 = dish.position.clone(), over = V(FX - 2.9, 11.2, FZ);
+        await st.tween(900, k => { dish.position.lerpVectors(d0, over, k); dish.position.y += Math.sin(k * Math.PI) * 2; });
+        await st.tween(400, k => { dish.rotation.z = -.55 * k; });
+        const from = pellets.map(p => { fl.g.attach(p); return p.position.clone(); });
+        await st.tween(1500, k => pellets.forEach((p, i) => {                                         // one after another through the neck, down to the bottom
+          const u = Math.min(1, Math.max(0, k * 1.9 - i * .11)), a = Math.min(1, u / .35), b = Math.max(0, (u - .35) / .65), q = i * 2.4, w = .5 + .19 * i;
+          p.position.set((from[i].x + (0 - from[i].x) * a) + Math.cos(q) * w * b * b, u < .35 ? from[i].y + (9.9 - from[i].y) * a : 9.9 - 9.55 * b * b, (from[i].z * (1 - a)) + Math.sin(q) * w * b * b);
+        }), k => k);
+        await st.tween(700, k => { dish.rotation.z = -.55 * (1 - k); dish.position.lerpVectors(over, d0, k); dish.position.y += Math.sin(k * Math.PI) * 2; });
+        fl.color(0xbcd9f5, .5); await B.pour(meth, fl, 25, 0xbcd9f5, null, true);
+        await st.tween(2600, k => { const c = Math.sin(k * Math.PI), q = k * Math.PI * 12; fl.g.position.set(FX + Math.cos(q) * .5 * c, 0, FZ + Math.sin(q) * .5 * c); fl.swirl(.26 * c + .001, -q); pellets.forEach((p, i) => { const z = Math.max(.001, 1 - k * (1.05 + i * .04)); p.scale.set(z, z * .62, z); }); }, k => k);
+        pellets.forEach(p => p.visible = false); settle(); fl.set(25);
+        S.busy = false; S.step = 2; look("bench"); render();
       });
       on(pane, "#pxHeat", () => { S.heat = !S.heat; hb.on(S.heat); if (S.heat) st.tick(() => S.heat); render(); });
       on(pane, "#pxNext", async () => {
         if (S.otemp < 35) { ctx.hint("තෙල් 40 °C පමණ දක්වා රත් කරන්න — උණුසුම් තෙල් වේගයෙන් ප්‍රතික්‍රියා කරයි.", 2600); return; }
         S.heat = false; hb.on(false); S.busy = true; render();
-        oil.g.userData.lip = new T.Vector3(-4.6, 8.2, 0); oil.g.userData.tilt = [.25, 1.25, 1.7]; oil.g.userData.label = oil.label;
-        await B.pour(oil.g, fl, 100, 0xf2c94c, k => { oil.set(55 * (1 - k)); fl.color(lerpHex(0xeef6ff, 0xf2c94c, k, T), .7); }, true);
-        S.busy = false; S.step = 3; render();
+        const t0 = thm.position.clone(); await st.tween(500, k => { thm.position.set(t0.x + 6 * k, t0.y + 9 * k, t0.z); }); thm.visible = false;
+        await B.pour(oil.g, fl, 100, 0xf2c94c, k => fl.color(lerpHex(0xbcd9f5, 0xf2c94c, Math.min(1, k * 2), T), .55 + .15 * k), true);
+        S.busy = false; S.step = 3; look("flask"); render();
       });
       on(pane, "#pxStir", () => { S.mixing = .001; st.tick(() => S.mixing < 1); render(); });
       on(pane, "#pxSep", async () => {
-        S.busy = true; render(); sep.g.visible = true; sep.set(0, 0);
-        await st.tween(1400, k => { fl.set(125 * (1 - k)); sep.set(3.6 * k, 1.4 * k, 0xf1d36a, 0x9a6b2f); });
-        fl.g.visible = false; S.busy = false; S.step = 4; render();
+        S.busy = true; render(); look("sep");
+        await st.tween(500, k => { fl.g.position.x = FX + Math.sin(k * Math.PI * 6) * .4 * (1 - k); fl.swirl(.2 * (1 - k) + .001, k * 9); });       // shake it together again, then pour
+        settle(); sep.mA.color.set(0xe0b45a); sep.mA.opacity = .8;
+        await B.pour(fl.g, sepIn, 125, 0xe0b45a, null, true); fl.set(0); if (fl.label) fl.label.visible(false);
+        const U = 125 * fl.PER;
+        await st.tween(3200, k => { sep.vol(U * (1 - .2 * k), U * .2 * k); sep.mA.color.copy(lerpHex(0xe0b45a, 0xf4d566, k, T)); sep.mA.opacity = .8 - .25 * k; });       // glycerol sinks
+        S.busy = false; S.step = 4; render();
       });
       pane.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { S.ans = b.dataset.a; render(); });
-      on(pane, "#pxTake", async () => { await st.tween(1000, k => sep.set(3.6, 1.4 * (1 - k))); S.step = 5; render(); });
+      on(pane, "#pxTake", async () => {
+        if (S.busy) return; S.busy = true; const U = 125 * fl.PER, st1 = new T.Mesh(new T.CylinderGeometry(.09, .09, 1, 10), B.liquidMat(0x9a6b2f, .9)); B.scene.add(st1);       // the lower layer runs out through the tap, the upper one stays
+        await st.tween(2400, k => { sep.vol(U * .8, U * .2 * (1 - k)); dregs.set(U * .2 * k); const y0 = SY - 1.1, y1 = .9 + dregs.vol / (Math.PI * 2.54 * 2.54); st1.position.set(SX, (y0 + y1) / 2, 1); st1.scale.y = y0 - y1; }, k => k);
+        B.kit.dispose(st1); glyLab.visible(true); await st.tween(900, () => {});
+        rig.visible = true; dish.visible = meth.visible = fl.g.visible = false; meth.userData.label.visible(false); strips.forEach(s => s.lab.visible(true));
+        ctx.views(NAMES.concat([["burn", "දහනය"]]), "burn", k => st.fly(VIEWS[k])); look("burn");
+        S.busy = false; S.step = 5; render();
+      });
       on(pane, "#pxBurn", async () => {
-        strips.forEach(s => s.userData.f.visible = true);
-        await st.tween(2600, k => { const a = strips[0].userData, b = strips[1].userData; a.p.scale.y = Math.max(.05, 1 - k * 1.1); a.p.position.y = 1.5 + 9 * a.p.scale.y / 2; a.f.position.y = 1.5 + 9 * a.p.scale.y + 1; b.p.scale.y = 1 - k * .3; b.p.position.y = 1.5 + 9 * b.p.scale.y / 2; b.f.position.y = 1.5 + 9 * b.p.scale.y + 1; b.f.scale.setScalar(.6 + Math.sin(k * 30) * .1); smoke.material.opacity = k * .45; smoke.position.y = 16 + k * 6; });
-        strips[0].userData.f.visible = false; S.burned = true; render();
+        const btn = pane.querySelector("#pxBurn"); btn.disabled = true; look("burn");
+        await st.tween(5200, k => {
+          const fast = Math.min(1, k / .62), slow = Math.max(0, (k - .14) / .86), j = Math.sin(k * 90) * .05;
+          strips[0].set(9.4 - 7.6 * fast, fast < 1 ? Math.min(1, k * 14) * (1.05 + j) : 0);
+          strips[1].set(9.4 - 2.7 * slow, slow > 0 ? Math.min(1, slow * 5) * (.66 + j) : 0);
+          puffs.forEach((p, i) => { const u = (k * 3.2 + i / puffs.length) % 1, on = slow > .05; p.visible = on; p.position.set(4 + Math.sin(i * 2.1 + u * 3) * (.3 + u), strips[1].h + 3 + u * 7, 0); p.scale.setScalar(1.2 + u * 3); p.material.opacity = on ? Math.min(1, slow * 4) * Math.sin(u * Math.PI) * .75 : 0; });
+        }, k => k);
+        strips[1].set(strips[1].h, 0); puffs.forEach(p => p.visible = false); S.burned = true; render();
       });
       on(pane, "#pxAgain", () => ctx.hint("නැවත කිරීමට පරීක්ෂණය වසා නැවත විවෘත කරන්න", 2400));
     }

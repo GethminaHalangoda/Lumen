@@ -19,12 +19,12 @@
   /* ============================================================
      The optical bench
      ============================================================ */
-  function Bench(ctx, kind) {
+  function Bench(ctx, kind, focal) {
     const T = ctx.THREE, st = ctx.stage, kit = PX.kit(T), scene = st.scene;
     const wood = kit.canvasTex(512, 256, (g, w, h) => { g.fillStyle = "#c9a477"; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.strokeStyle = "rgba(110,70,35," + (.04 + Math.random() * .06) + ")"; g.lineWidth = 1 + Math.random() * 3; g.beginPath(); const y = Math.random() * h; g.moveTo(0, y); g.bezierCurveTo(w * .3, y + 6, w * .7, y - 6, w, y + 3); g.stroke(); } });
     wood.wrapS = wood.wrapT = T.RepeatWrapping; wood.repeat.set(3, 1);
-    const table = new T.Mesh(new T.BoxGeometry(220, 2, 60), new T.MeshStandardMaterial({ map: wood, roughness: .7 }));
-    table.position.set(25, -1, 0); scene.add(table);
+    const table = new T.Mesh(new T.BoxGeometry(240, 2, 60), new T.MeshStandardMaterial({ map: wood, roughness: .7 }));
+    table.position.set(12, -1, 0); scene.add(table);
     // chalk line along the axis
     const chalk = new T.Mesh(new T.PlaneGeometry(200, .25), new T.MeshBasicMaterial({ color: 0xf4f4f0, transparent: true, opacity: .85 }));
     chalk.rotation.x = -Math.PI / 2; chalk.position.set(25, .02, 0); scene.add(chalk);
@@ -37,7 +37,6 @@
 
     const metal = new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .85, roughness: .3 });
     const dark = new T.MeshStandardMaterial({ color: 0x2b3038, metalness: .5, roughness: .5 });
-    const glass = new T.MeshPhysicalMaterial({ color: 0xe8f6ff, transparent: true, opacity: .32, roughness: .03, ior: 1.5, envMapIntensity: 1.8, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
 
     /** A stand: a heavy base and a rod up to height h. */
     function stand(x, h, col) {
@@ -49,11 +48,11 @@
     }
     /** An optical pin with its point at the axis: up (tip pointing up, below the axis) or down (hanging from above). */
     const shaftGeo = new T.CylinderGeometry(.045, .045, 5.5, 8); shaftGeo.translate(0, -2.75 - .35, 0);
-    const tipGeo = new T.ConeGeometry(.045, .35, 8); tipGeo.translate(0, -.175, 0); tipGeo.rotateX(Math.PI);
+    const tipGeo = new T.ConeGeometry(.045, .35, 8); tipGeo.translate(0, -.175, 0);
     const beadGeo = new T.SphereGeometry(.24, 14, 10);
     function pinMesh(color, mat) {
       const g = new T.Group();                                  // origin at the point; the pin extends downward
-      const m = mat || metal;
+      const m = mat || new T.MeshStandardMaterial({ color, metalness: .35, roughness: .35 });
       const sh = new T.Mesh(shaftGeo, m); g.add(sh);
       const tp = new T.Mesh(tipGeo, m); g.add(tp);
       const bd = new T.Mesh(beadGeo, new T.MeshStandardMaterial({ color, roughness: .3 })); bd.position.y = -6.1; g.add(bd);
@@ -63,7 +62,7 @@
       const g = new T.Group();
       const base = new T.Mesh(new T.CylinderGeometry(1.6, 1.9, .7, 20), dark); base.position.y = .35; g.add(base);
       const rodH = hanging ? H + 8 : H - 6.8;
-      const rod = new T.Mesh(new T.CylinderGeometry(.18, .18, rodH, 10), metal); rod.position.y = rodH / 2; g.add(rod);
+      const rod = new T.Mesh(new T.CylinderGeometry(.18, .18, rodH, 10), metal); rod.position.y = rodH / 2; g.add(rod); if (hanging) rod.position.z = base.position.z = -1.7;      // the rod stands behind the pin, clear of the line of sight
       const cork = new T.Mesh(new T.CylinderGeometry(.5, .5, .9, 12), new T.MeshStandardMaterial({ color: 0xb7834f, roughness: .8 }));
       const pin = pinMesh(color);
       if (hanging) { const arm = new T.Mesh(new T.BoxGeometry(.3, .3, 1.8), metal); arm.position.set(0, H + 7.6, -.8); g.add(arm); cork.position.set(0, H + 6.9, 0); pin.rotation.x = Math.PI; pin.position.set(0, H, 0); }
@@ -90,10 +89,47 @@
     for (let i = 0; i <= 18; i++) { const r = i / 18 * R; prof.push(new T.Vector2(r, t(r))); }
     for (let i = 18; i >= 0; i--) { const r = i / 18 * R; prof.push(new T.Vector2(r, -t(r))); }
     const lg = new T.LatheGeometry(prof, 48); lg.rotateZ(Math.PI / 2);
-    const lensMesh = new T.Mesh(lg, glass);
-    lensMesh.renderOrder = 5; lensMesh.position.set(0, H, 0); scene.add(lensMesh);
+    /* The lens is real: whatever is behind it is drawn through it. An ideal lens moves every point (x, y) to (x, y) / (1 + s x / f)
+       (s: the side of the eye), so one extra matrix in front of the camera gives the exact picture for any eye position:
+       upright and enlarged close up, upside down further away, smaller through a concave lens. */
+    const view = { tex: null, n: 0 }, LU = { tx: { value: null }, bx: { value: new T.Vector4(0, 0, 1, 1) }, rs: { value: new T.Vector2(1, 1) }, ok: { value: 0 } };
+    const lensMat = new T.ShaderMaterial({ uniforms: LU,
+      vertexShader: "varying vec3 n, v; varying float rr; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); n = normalMatrix * normal; v = -p.xyz; rr = length(position.yz); gl_Position = projectionMatrix * p; }",
+      fragmentShader: `uniform sampler2D tx; uniform vec4 bx; uniform vec2 rs; uniform float ok; varying vec3 n, v; varying float rr;
+        void main(){ vec3 N = normalize(n), V = normalize(v); if (dot(N, V) < 0.) N = -N; float c = max(dot(N, V), 0.), f = .04 + .96 * pow(1. - c, 5.);
+          vec2 q = ((gl_FragCoord.xy / rs * 2. - 1.) - bx.xy) / bx.zw * .5 + .5; vec3 col = mix(vec3(.72, .82, .88), texture2D(tx, clamp(q, .002, .998)).rgb, ok) * vec3(.965, .99, .995);
+          vec3 r = reflect(-V, N); float sky = mix(.35, .95, smoothstep(-.3, .8, r.y)); col = mix(col, vec3(sky * .92, sky * .97, sky), f * .75);
+          col += smoothstep(.988, .998, dot(r, normalize(vec3(-.45, .75, .5)))) * .55; col = mix(col, vec3(.45, .66, .66), smoothstep(${(3.4 * .93).toFixed(3)}, ${(3.4).toFixed(3)}, rr) * .55);
+          gl_FragColor = vec4(col, 1.); }` });
+    const lensMesh = new T.Mesh(lg, lensMat);
+    lensMesh.position.set(0, H, 0); scene.add(lensMesh);
     const rim = new T.Mesh(new T.TorusGeometry(3.45, .16, 8, 40), dark); rim.rotation.y = Math.PI / 2; rim.position.set(0, H, 0); scene.add(rim);
     const clamp = new T.Mesh(new T.BoxGeometry(.5, 1.2, .6), dark); clamp.position.set(0, H - 3.6, 0); scene.add(clamp);
+    const pc = new T.PerspectiveCamera(); pc.matrixAutoUpdate = false; const M = new T.Matrix4(), A = new T.Matrix4(), Z = new T.Matrix4(), Vi = new T.Matrix4(), p4 = new T.Vector4(), siz = new T.Vector2(), at0 = new T.Vector2(0, 0), LC = new T.Vector3(0, H, 0);
+    function through(R, scene, cam) {
+      cam.updateMatrixWorld(); const E = cam.position.x - LC.x; LU.ok.value = 0; R.getDrawingBufferSize(siz); LU.rs.value.copy(siz); if (Math.abs(E) < 1.2 || !lensMesh.visible) return;
+      Vi.copy(cam.matrixWorld).invert(); A.multiplyMatrices(cam.projectionMatrix, Vi);
+      // the part of the screen the lens covers
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (let i = 0; i < 24; i++) { const a = i / 12 * Math.PI; p4.set(LC.x + (i < 12 ? -.9 : .9), LC.y + Math.cos(a) * 3.6, LC.z + Math.sin(a) * 3.6, 1).applyMatrix4(A); if (p4.w < .2) return; x0 = Math.min(x0, p4.x / p4.w); x1 = Math.max(x1, p4.x / p4.w); y0 = Math.min(y0, p4.y / p4.w); y1 = Math.max(y1, p4.y / p4.w); }
+      if (x1 < -1 || x0 > 1 || y1 < -1 || y0 > 1) return; x0 = Math.max(x0, -1); x1 = Math.min(x1, 1); y0 = Math.max(y0, -1); y1 = Math.min(y1, 1);
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, hx = (x1 - x0) / 2 + .002, hy = (y1 - y0) / 2 + .002, lite = st.lookTier && st.lookTier() >= 2;
+      const n = Math.min(lite ? 256 : 640, siz.x, siz.y) & ~1; if (n !== view.n) { if (view.tex) view.tex.dispose(); view.n = n; view.tex = new T.FramebufferTexture(n, n); view.tex.minFilter = view.tex.magFilter = T.LinearFilter; LU.tx.value = view.tex; }
+      const s = Math.sign(E), k = s / focal, k2 = .02;
+      M.set(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, k, 0, 0, 1).multiply(Z.makeTranslation(-LC.x, -LC.y, -LC.z)).premultiply(Z.makeTranslation(LC.x, LC.y, LC.z)); A.multiply(M);
+      const keep = [R.autoClear, R.shadowMap.autoUpdate, R.shadowMap.needsUpdate, lensMesh.visible, rim.visible]; R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = false; lensMesh.visible = rim.visible = false; hide.forEach(o => { o.userData.was = o.visible; o.visible = false; });
+      const bg = scene.background, pr = R.getPixelRatio(); R.setViewport(0, 0, n / pr, n / pr); R.setScissor(0, 0, n / pr, n / pr); R.setScissorTest(true);
+      pc.matrixWorld.copy(cam.matrixWorld); pc.matrix.copy(cam.matrixWorld); pc.position.copy(cam.position); pc.quaternion.copy(cam.quaternion);
+      // two parts: what lies beyond the point conjugate to the eye is seen upside down, what lies nearer is not
+      for (const sg of [-1, 1]) {
+        const e = A.elements, w = [e[3], e[7], e[11], e[15]].map(v => v * sg), X = [e[0], e[4], e[8], e[12]].map((v, i) => (v * sg - cx * w[i]) / hx), Y = [e[1], e[5], e[9], e[13]].map((v, i) => (v * sg - cy * w[i]) / hy);
+        const u = [-s * k2, 0, 0, s * LC.x * k2], d = sg < 0 ? w.map((v, i) => v - u[i]) : w.map((v, i) => u[i] - v);       // depth grows with distance behind the lens; nothing in front of the lens is drawn
+        pc.projectionMatrix.set(X[0], X[1], X[2], X[3], Y[0], Y[1], Y[2], Y[3], d[0], d[1], d[2], d[3], w[0], w[1], w[2], w[3]).multiply(cam.matrixWorld); pc.projectionMatrixInverse.copy(pc.projectionMatrix).invert();
+        R.autoClear = sg < 0; if (sg > 0) { scene.background = null; R.clearDepth(); } R.render(scene, pc); scene.background = bg;
+      }
+      R.copyFramebufferToTexture(at0, view.tex); LU.bx.value.set(cx, cy, hx, hy); LU.ok.value = 1;
+      R.setScissorTest(false); R.setViewport(0, 0, siz.x / pr, siz.y / pr); [R.autoClear, R.shadowMap.autoUpdate, R.shadowMap.needsUpdate, lensMesh.visible, rim.visible] = keep; hide.forEach(o => { o.visible = o.userData.was; });
+    }
+    const hide = []; st.before = through;
     // background screen behind the object
     const screen = new T.Mesh(new T.BoxGeometry(.4, 18, 22), new T.MeshStandardMaterial({ color: 0xf6f6f2, roughness: .9 }));
     screen.position.set(-80, 9, 0); scene.add(screen);
@@ -128,10 +164,10 @@
   PX.register({ id: "lens211", guide: guide211, build: build211 });
 
   function build211(ctx) {
-    const B = Bench(ctx, "convex"), T = B.T, st = B.st, ui = PX.ui, f = lensData().fv;
+    const f = lensData().fv, B = Bench(ctx, "convex", f), T = B.T, st = B.st, ui = PX.ui;
     const S = { u: 30, p: 60, eyeX: 0, screenD: 6, est: null, rec: [] };
     const O = B.pinOnStand(-S.u, 0xe11d48, false), P = B.pinOnStand(S.p, 0x2563eb, false);
-    const img = B.ghostPin(0xe11d48, true);
+    const img = B.ghostPin(0xe11d48, true); img.visible = false;       // the picture of O is now formed by the lens itself; this only marks its place
     const lblO = st.label("O", new T.Vector3(), "tag"), lblP = st.label("P", new T.Vector3(), "tag"), lblI = st.label("I", new T.Vector3(), "tag");
     const vOf = u => u * f / (u - f);                              // image distance (real) for an object at u > f
     const eye = EyeView(ctx, () => { const v = vOf(S.u), xe = Math.max(v, S.p) + 34; return { pos: new T.Vector3(xe, H + .15, S.eyeX), look: new T.Vector3(Math.min(v, S.p), H, 0), zoom: .13 }; });
@@ -145,8 +181,7 @@
       const v = vOf(S.u), m = v / S.u;
       O.position.x = -S.u; P.position.x = S.p;
       img.position.set(v, H, 0); img.scale.set(Math.min(3, m), Math.min(3, m), Math.min(3, m));
-      img.visible = S.u > f + .5;
-      lblO.set(new T.Vector3(-S.u, H + 2.2, 0)); lblO.visible(!eye.on); lblP.set(new T.Vector3(S.p, H - 8.5, 0)); lblI.set(new T.Vector3(v, H + Math.min(3, m) * 6.6 + 1.2, 0)); lblI.visible(eye.on && img.visible);
+      lblO.set(new T.Vector3(-S.u, H + 2.2, 0)); lblO.visible(!eye.on); lblP.set(new T.Vector3(S.p, H - 8.5, 0)); lblI.set(new T.Vector3(v, H + Math.min(3, m) * 6.6 + 1.2, 0)); lblI.visible(eye.on && S.u > f + .5);
       eye.update(); st.invalidate();
       const r = ctx.pane.querySelector("#pxUV"); if (r) r.innerHTML = readout();
     }
@@ -230,12 +265,12 @@
   PX.register({ id: "lens212", guide: guide212, build: build212 });
 
   function build212(ctx) {
-    const B = Bench(ctx, "concave"), T = B.T, st = B.st, ui = PX.ui, f = lensData().fc;
+    const f = lensData().fc, B = Bench(ctx, "concave", -f), T = B.T, st = B.st, ui = PX.ui;
     const Y = 10;                                                  // lens to mirror (constant)
     const S = { u: 30, x: 20, eyeX: 0, mirror: false };
     const O = B.pinOnStand(-S.u, 0xe11d48, true), P = B.pinOnStand(Y + S.x, 0x2563eb, false);
     P.visible = false;
-    const img = B.ghostPin(0xe11d48, true);                         // upright, diminished, hanging (like O)
+    const img = B.ghostPin(0xe11d48, true); img.visible = false;    // formed by the lens itself
     const imgP = B.ghostPin(0x2563eb, false);                      // the image of P in the mirror
     // mirror strip below the axis, facing the eye, covering the lower half of the lens
     const mirror = new T.Group();

@@ -762,6 +762,7 @@
 
   /* birds, butterflies, lantern, swing, fairy lights and other unlocks */
   function buildExtras(days, H, R) {
+    if (S.only) return;
     disposeGroup(S.fx);
     const V = T.Vector3, r = rngOf(S.seed ^ 0x51ed), fx = S.fx;
     S.anim = [];
@@ -1085,6 +1086,15 @@
     }, 360);
   }
   const isOpen = () => !!S;
+  /** Only the tree itself, for another 3D scene (the view from the lab window). */
+  function grow(o) {
+    if (S || !window.THREE) return null; T = window.THREE;
+    try {
+      S = { only: 1, coarse: true, days: o.days | 0, shown: Math.max(0, o.days | 0), paused: !!o.paused, seed: hashStr(String(o.seed || "lumen")), season: seasonNow(), U: { time: { value: 0 }, wind: { value: 0 } }, tree: new T.Group(), fx: new T.Group() };
+      S.tex = { dot: dotTexture(false), soft: dotTexture(true), bark: barkTexture() }; S.geo = { leaf: leafGeometry(), flower: flowerGeometry(), petal: petalGeometry() }; S.plan = planTree(S.seed); buildTree(S.shown);
+      const s = S; return { group: s.tree, H: s.frame.H, R: s.frame.R, dispose() { s.tree.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.material) m.material.dispose(); }); s.tex.dot.dispose(); s.tex.soft.dispose(); s.tex.bark.map.dispose(); s.tex.bark.bump.dispose(); Object.values(s.geo).forEach(g => g.dispose()); } };
+    } finally { S = null; }
+  }
 
   /* ---------- watering: once a day, after studying ---------- */
   const WKEY = "lumen-tree-watered";
@@ -1373,5 +1383,5 @@
     return api;
   }
 
-  window.LumenTree = { open, close, isOpen, video, _state: () => S };
+  window.LumenTree = { grow, open, close, isOpen, video, _state: () => S };
 })();
