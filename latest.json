@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.7",
-    "versionCode":  50207,
-    "file":  "apk/Lumen-5.2.7.apk",
-    "size":  4111044,
-    "sha256":  "dfe1df6d1e302747029bcd03e9c0ab3d4f4981a937bbbb0295960b444d440c35",
+    "versionName":  "5.2.8",
+    "versionCode":  50208,
+    "file":  "apk/Lumen-5.2.8.apk",
+    "size":  4111184,
+    "sha256":  "b90be38690c7579ee74836d19278b6eba8e15f32406ed0b787d1caa8e4ccf097",
     "date":  "2026-12-25",
-    "notes":  "The Lumen film now fits your whole screen and has proper controls: pause, skip 10 seconds, drag to any moment, and sound."
+    "notes":  "The Lumen film now starts faster and uses about 70 percent less data on phones."
 }

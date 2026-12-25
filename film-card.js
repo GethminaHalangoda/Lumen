@@ -3,7 +3,9 @@
 (function () {
   "use strict";
   // Some mobile networks cut Chrome's connection to lumenhq.online, so the same file on GitHub's own address is the second try
-  var FILMS = [(window.MorrowNative ? "https://lumenhq.online/" : "") + "film/lumen-film.mp4?v=5.2.2", "https://raw.githubusercontent.com/GethminaHalangoda/Lumen/main/film/lumen-film.mp4"], src = 0, card = document.getElementById("filmCard"), box = null, vid = null, back = null, page = "";
+  // Phones get a lighter copy (720p, about a third of the data); tablets and computers the full one
+  var HERE = window.MorrowNative ? "https://lumenhq.online/" : "", GITHUB = "https://raw.githubusercontent.com/GethminaHalangoda/Lumen/main/", FULL = "film/lumen-film.mp4", LIGHT = "film/lumen-film-light.mp4";
+  var FILMS = Math.min(screen.width, screen.height) < 600 ? [HERE + LIGHT + "?v=5.2.8", GITHUB + LIGHT, HERE + FULL + "?v=5.2.2"] : [HERE + FULL + "?v=5.2.2", GITHUB + FULL], src = 0, card = document.getElementById("filmCard"), box = null, vid = null, back = null, page = "";
   window.LumenFilm = { open: open, close: close, isOpen: function () { return !!box; } };
   var app = window.MorrowNative && window.MorrowNative.film ? window.MorrowNative : null;     // in the app, the phone turns the film sideways and hides its bars
 

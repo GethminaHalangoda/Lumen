@@ -151,7 +151,7 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
   </header>
 
   <div class="player" id="player" tabindex="-1">
-    <video id="v" src="film/lumen-film.mp4?v=5.2.2" poster="film/poster.jpg?v=5.2.1" preload="metadata" playsinline webkit-playsinline></video>
+    <video id="v" poster="film/poster.jpg?v=5.2.1" preload="metadata" playsinline webkit-playsinline></video>
     <div class="shade" aria-hidden="true"></div>
     <button type="button" class="big" id="big" aria-label="Play the Lumen film"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
     <div class="dur" id="durLbl" aria-hidden="true">3:20 · sound on</div>
@@ -192,6 +192,10 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
   "use strict";
   const $ = id => document.getElementById(id);
   const P = $("player"), v = $("v"), seek = $("seek"), fill = $("fill"), buf = $("buf"), knob = $("knob"), tip = $("tip"), time = $("time");
+  // phones get a lighter copy of the film; tablets and computers the full one
+  const FULL = "film/lumen-film.mp4?v=5.2.2", light = Math.min(screen.width, screen.height) < 600;
+  if (light) v.addEventListener("error", () => { const t = v.currentTime, on = P.classList.contains("started"); v.src = FULL; if (t) v.currentTime = t; if (on) play(); }, { once: true });
+  v.src = light ? "film/lumen-film-light.mp4?v=5.2.8" : FULL;
   const CHAPTERS = [[0, "Opening"], [14.4, "Focus timer"], [33.6, "Notifications"], [43.2, "Tasks and homework"], [57.6, "Daily quiz"], [69.6, "Practicals"], [98.4, "Progress"], [108, "Rankings"], [124.8, "Streak tree"], [158.4, "Light and dark"], [168, "Website"]];
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const DUR = () => isFinite(v.duration) && v.duration > 0 ? v.duration : 200;
