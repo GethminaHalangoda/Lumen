@@ -83,11 +83,12 @@
       '<div class="own-fl" id="ownF" role="group" aria-label="Filter users">' + [["all", "All"], ["today", "Here today"], ["new", "New this week"], ["al", "A/L"], ["ol", "O/L"], ["ver", "Verified"], ["mod", "Moderators"], ["ban", "Banned"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("") + "</div>" +
       '<ul class="own-list" id="ownU"></ul><button type="button" class="btn ghost" id="ownMore" hidden style="margin-top:12px">Show more</button></div>';
     const zq = '<div class="card own-card"><div class="own-h"><h2>Quizzes this week</h2><span id="ownQN"></span></div><ul class="own-list own-scroll" id="ownZ"></ul></div>';
-    K.box.innerHTML = mod ? '<div class="card own-card" style="margin-bottom:12px"><div class="own-h" style="margin:0 0 6px"><h2>You are a moderator</h2>' + K.badge({ mod: true }) + '</div><p style="margin:0;color:var(--muted);line-height:1.5">Remove quizzes that break the rules, and ban students who misuse Lumen. The owner sees who banned whom.</p></div>' + users + zq :
+    const rev = '<div class="card own-card" id="ownV" style="margin-bottom:12px"></div>';      // filled in by lumen-quiz.js
+    K.box.innerHTML = mod ? '<div class="card own-card" style="margin-bottom:12px"><div class="own-h" style="margin:0 0 6px"><h2>You are a moderator</h2>' + K.badge({ mod: true }) + '</div><p style="margin:0;color:var(--muted);line-height:1.5">Set the level of each quiz, clean up pictures, remove quizzes that break the rules, and ban students who misuse Lumen. The owner sees who banned whom.</p></div>' + rev + zq.replace('own-card"', 'own-card" style="margin-bottom:12px"') + users :
       '<div id="ownWarn"></div><div class="own-tiles" id="ownTiles"></div>' +
       '<div class="own-two"><div class="card own-card"><div class="own-h"><h2>Visits</h2><span>Last 14 days</span></div><p class="own-read" id="ownRead"></p><div class="own-bars" id="ownBars"></div><div class="own-x" id="ownX"></div></div>' +
       '<div class="card own-card"><div class="own-h"><h2>Studying now</h2><span class="own-live" id="ownNowN"></span></div><ul class="own-list own-scroll" id="ownNow"></ul></div></div>' +
-      '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Reports</h2><span id="ownPN"></span></div><ul class="own-list" id="ownP"></ul></div>' +
+      '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Reports</h2><span id="ownPN"></span></div><ul class="own-list" id="ownP"></ul></div>' + rev +
       users +
       '<div class="card own-card" id="ownC" style="margin-bottom:12px"></div><div class="card own-card" id="ownR" style="margin-bottom:12px"></div>' +
       '<div class="own-two" style="margin-bottom:0"><div class="card own-card"><div class="own-h"><h2>Latest activity</h2></div><ul class="own-list own-scroll" id="ownA"></ul></div>' + zq + "</div>";
@@ -105,12 +106,8 @@
     $("#ownR").addEventListener("click", onReset); ["input", "change"].forEach(n => $("#ownR").addEventListener(n, () => paintReset()));
     $("#ownC").addEventListener("click", onCards);
     }
-    $("#ownZ").addEventListener("click", async e => {
-      const b = e.target.closest("[data-del]"); if (!b) return;
-      if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirm"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Delete"; } }, 3500); return; }
-      b.disabled = true;
-      try { await K.db.collection("quizzes").doc(b.dataset.del).delete(); K.H.toast("Quiz deleted"); } catch (err) { K.H.toast(K.errMsg("Could not delete the quiz", err)); b.disabled = false; }
-    });
+    $("#ownZ").addEventListener("click", e => { const b = e.target.closest("[data-mz]"), z = b && quizzes.find(x => x.id === b.dataset.mz); if (z && window.LumenQuiz) LumenQuiz.moderate(z); });
+    if (window.LumenQuiz) LumenQuiz.review($("#ownV"));
   }
 
   /* ---------- who is studying: the Pulse room plus the "studying" mark on profiles ---------- */
@@ -454,7 +451,7 @@
   }
   function drawQuizzes() {
     K.$("#ownQN").textContent = quizzes.length ? plural(quizzes.length, "quiz", "quizzes") : "";
-    K.$("#ownZ").innerHTML = quizzes.length ? quizzes.map(z => '<li><div class="own-w"><b><span title="' + K.esc(z.q) + '">' + K.esc(z.q) + "</span></b><small>" + K.esc(z.name || "Someone") + " · " + K.esc(z.subject) + " · " + (z.n ? Math.round((z.c || 0) / z.n * 100) + "% right of " + num(z.n) : "no answers yet") + '</small></div>' + (mod && z.uid !== K.user.uid && (K.isOwner({ id: z.uid }) || ((users || []).find(x => x.id === z.uid) || {}).mod === true) ? "" : '<button type="button" class="btn ghost small" data-del="' + K.esc(z.id) + '">Delete</button>') + "</li>").join("") : '<li class="empty">No quizzes in the last 7 days.</li>';
+    K.$("#ownZ").innerHTML = quizzes.length ? quizzes.map(z => '<li><div class="own-w"><b><span title="' + K.esc(z.q) + '">' + K.esc(z.q) + "</span></b><small>" + K.esc(z.name || "Someone") + " · " + K.esc(z.subject) + " · " + (z.n ? Math.round((z.c || 0) / z.n * 100) + "% right of " + num(z.n) : "no answers yet") + '</small></div>' + '<button type="button" class="btn ghost small" data-mz="' + K.esc(z.id) + '">Moderate</button>' + "</li>").join("") : '<li class="empty">No quizzes in the last 7 days.</li>';
   }
   function drawAll() { if (!K || K.box.hidden) return; drawTiles(); drawNow(); if (!ed) drawUsers(); if (!rp) drawReports(); drawActivity(); drawReset(); }   // a live update must not redraw a form that is being filled in
 

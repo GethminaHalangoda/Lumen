@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.13",
-    "versionCode":  50213,
-    "file":  "apk/Lumen-5.2.13.apk",
-    "size":  4924362,
-    "sha256":  "592f918021f8ee74864e0f4d2037110b6d60d97b9453688a0330eed5364dc83e",
+    "versionName":  "5.3.0",
+    "versionCode":  50300,
+    "file":  "apk/Lumen-5.3.0.apk",
+    "size":  4952851,
+    "sha256":  "c1cc00eeb97d79b09d7ad310e8e06f0f6e8418dba0de6d0ab9bb1af0fec84caa",
     "date":  "2026-12-26",
-    "notes":  "Your own picture and subject colours stay in place while Lumen loads, and number badges are the right size."
+    "notes":  "Pictures in quizzes, benzene drawn as a hexagon, quiz levels from Bronze to Diamond worth up to 10 points, and moderators can now review and correct quizzes."
 }

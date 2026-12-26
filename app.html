@@ -1307,7 +1307,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.13">
+<link rel="stylesheet" href="practicals.css?v=5.3.0">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -2043,12 +2043,16 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
       <div class="card qz-mine" id="qzMine"></div>
       <form class="card qz-form" id="qzForm" hidden autocomplete="off">
         <div class="qz-form-h"><h2>Today's quiz</h2><button type="button" class="qz-x" id="qzCancel" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="qz-why" id="qzWhy" hidden></div>
         <label class="qz-l">Subject<select class="field" id="qzSubject"></select></label>
         <div class="opts qz-type" id="qzType" role="group" aria-label="Quiz type"><button type="button" data-t="mc" aria-pressed="true">Multiple choice</button><button type="button" data-t="tf" aria-pressed="false">True or false</button></div>
         <label class="qz-l">Question<textarea class="field" id="qzQ" rows="3" maxlength="240" placeholder="Ask something you learned today"></textarea></label>
+        <div class="qz-qpic" id="qzQPic"></div>
         <div class="qz-opts" id="qzOpts" role="radiogroup" aria-label="Answers"></div>
+        <div class="qz-bad" id="qzBad" role="status" hidden></div>
+        <div class="qz-bz" id="qzBz" hidden></div>
         <div class="qz-prev" id="qzPrev" hidden><small>How it will look</small><p class="qz-q" id="qzPrevQ"></p><div class="qz-prev-o" id="qzPrevO"></div></div>
-        <p class="note qz-hint">Tap the circle next to the right answer. You can post one quiz a day.<br>Science is formatted for you: type H2O, Fe3+, SO4^2-, 22.2 dm3, mol dm-3, 2.0 x 10^-3, -> or &lt;=&gt;.</p>
+        <p class="note qz-hint">Tap the circle next to the right answer. You can post one quiz a day.<br>Science is formatted for you: type H2O, Fe3+, SO4^2-, 22.2 dm3, mol dm-3, 2.0 x 10^-3, -> or &lt;=&gt;. For benzene, type C6H6 and choose the hexagon.</p>
         <button type="submit" class="btn" id="qzPost" data-fx="ripple">Post quiz</button>
       </form>
       <div class="subjects rk-chips qz-chips" id="qzChips" role="group" aria-label="Filter quizzes"></div>
@@ -2141,14 +2145,15 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.13"></script>
-<script src="lumen-pick.js?v=5.2.13"></script>
-<script src="app.js?v=5.2.13"></script>
-<script src="visit.js?v=5.2.13" defer></script>
-<script src="lumen-send.js?v=5.2.13"></script>
-<script src="rank-cards.js?v=5.2.13"></script>
-<script src="film-card.js?v=5.2.13"></script>
-<script src="practicals.js?v=5.2.13"></script>
+<script src="firebase-config.js?v=5.3.0"></script>
+<script src="lumen-pick.js?v=5.3.0"></script>
+<script src="app.js?v=5.3.0"></script>
+<script src="visit.js?v=5.3.0" defer></script>
+<script src="lumen-send.js?v=5.3.0"></script>
+<script src="rank-cards.js?v=5.3.0"></script>
+<script src="lumen-quiz.js?v=5.3.0"></script>
+<script src="film-card.js?v=5.3.0"></script>
+<script src="practicals.js?v=5.3.0"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

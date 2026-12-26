@@ -2685,7 +2685,7 @@
      quizzes/{uid}_{day}: { uid, name, photoURL, ver, subject, type: "mc"|"tf", q, opts, key, day, ts, n, c }
      "key" is a hash of the quiz id and the right option, so the answer is not stored in plain text.
      n / c count answers and right answers. What each person answered lives in their own users doc (quizAns). */
-  const QZ = { list: null, unsub: null, err: "", filter: "mine", type: "mc", pick: -1, busy: false, local: {}, right: {} };
+  const QZ = { list: null, unsub: null, err: "", filter: "mine", type: "mc", pick: -1, busy: false, local: {}, right: {}, img: {}, bz: new Set(), fix: null, was: false };
   const qzCol = () => db.collection("quizzes");
   const qzToday = () => user ? user.uid + "_" + dstr() : "";
   async function qzHash(id, i) {
@@ -2693,12 +2693,14 @@
     return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
   }
   async function qzRightOf(q) {
-    if (QZ.right[q.id] !== undefined) return QZ.right[q.id];
+    if (QZ.right[q.key] !== undefined) return QZ.right[q.key];
     let r = -1;
     for (let i = 0; i < (q.opts || []).length; i++) if (await qzHash(q.id, i) === q.key) { r = i; break; }
-    return (QZ.right[q.id] = r);
+    return (QZ.right[q.key] = r);
   }
-  const qzAns = id => QZ.local[id] || (me && me.quizAns && me.quizAns[id]) || null;
+  // My answer to a quiz: { p: option, ok, v: points earned, r: which version }. A corrected quiz (rev) can be answered again.
+  const qzRaw = id => QZ.local[id] || (me && me.quizAns && me.quizAns[id]) || null, qzWon = a => !a ? 0 : typeof a.v === "number" ? a.v : a.ok ? 1 : 0;
+  const qzAns = id => { const a = qzRaw(id), q = a && (QZ.list || []).find(x => x.id === id); return a && (Number(a.r) || 0) === ((q && Number(q.rev)) || 0) ? a : null; };
   const qzAgo = q => { const n = Math.round((new Date(dstr() + "T00:00:00") - new Date(q.day + "T00:00:00")) / 864e5); return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n + " days ago"; };
   function startQuizFeed() {
     if (!user || QZ.unsub) return;
@@ -2716,16 +2718,21 @@
       box.innerHTML = '<div class="qz-hero"><span class="qz-ic">?</span><div><h2>Daily quiz</h2><p>Post one quiz a day for a subject you study, and answer everyone else\'s. Every right answer is +1 point.</p></div></div><button type="button" class="btn qz-signin" data-fx="ripple">Sign in with Google</button>';
       return;
     }
-    const mine = (QZ.list || []).find(q => q.id === qzToday());
-    const tday = daysOf(me)[dstr()] || {}, won = tday.qzOk || 0, tried = tday.qz || 0;
+    const mine = (QZ.list || []).find(q => q.id === qzToday()), desk = window.LumenQuiz ? LumenQuiz.mine() : [], now = desk.find(d => d.id === qzToday());
+    const tday = daysOf(me)[dstr()] || {}, won = (tday.qzOk || 0) + (tday.qzX || 0), tried = tday.qz || 0;     // qzX: points above 1 for each right answer
+    const back = desk.filter(d => d.state === "removed" && d.fix && d.day >= ago(6)).map(d => '<div class="qz-back"><div><b>Removed by a moderator</b><p>' + sci(d.quiz.q, bzOn(d.quiz, "q")) + "</p><small>" + esc(d.reason) + '</small></div><button type="button" class="btn small" data-fix="' + esc(d.id) + '">Correct it</button></div>').join("");
     const stat = '<div class="qz-stat"><b>' + won + '</b><span>point' + (won === 1 ? "" : "s") + ' from quizzes today' + (tried ? " · " + tried + " answered" : "") + '</span></div>';
     if (mine) {
       const pct = mine.n ? Math.round((mine.c || 0) / mine.n * 100) : 0;
-      box.innerHTML = '<div class="qz-mine-h"><span class="qz-done">Posted</span><small>' + esc(mine.subject) + '</small></div><p class="qz-mine-q">' + esc(mine.q) + '</p>' +
+      box.innerHTML = back + '<div class="qz-mine-h"><span class="qz-done">Posted</span><small>' + esc(mine.subject) + '</small></div>' + qzLevel(mine) + '<p class="qz-mine-q">' + sci(mine.q, bzOn(mine, "q")) + '</p>' + qzPic(mine, "q", "small") +
         '<div class="qz-mine-s"><span><b>' + (mine.n || 0) + '</b> answered</span><span><b>' + pct + '%</b> got it right</span></div>' + stat +
         '<p class="note qz-next">You can post a new quiz tomorrow.</p>';
+    } else if (now && now.state === "waiting") {
+      box.innerHTML = back + '<div class="qz-mine-h"><span class="qz-done wait">With the moderators</span><small>' + esc(now.quiz.subject) + '</small></div><p class="qz-mine-q">' + sci(now.quiz.q, bzOn(now.quiz, "q")) + '</p><p class="note">A moderator is making the picture clear. Lumen tells you when your quiz is live.</p>' + stat + '<button type="button" class="btn ghost small qz-undo" data-undo="' + esc(now.id) + '">Take it back</button>';
+    } else if (now && now.state === "removed") {
+      box.innerHTML = back + (now.fix ? "" : '<div class="qz-back"><div><b>Your quiz was removed by a moderator</b><p>' + sci(now.quiz.q, bzOn(now.quiz, "q")) + "</p><small>" + esc(now.reason) + "</small></div></div>") + stat + '<p class="note qz-next">You can post a new quiz tomorrow.</p>';
     } else {
-      box.innerHTML = '<div class="qz-hero"><span class="qz-ic">+</span><div><h2>Today\'s quiz</h2><p>Ask something you learned today. One quiz a day, for one of your subjects.</p></div></div>' + stat +
+      box.innerHTML = back + '<div class="qz-hero"><span class="qz-ic">+</span><div><h2>Today\'s quiz</h2><p>Ask something you learned today. One quiz a day, for one of your subjects.</p></div></div>' + stat +
         '<button type="button" class="btn qz-new" data-fx="ripple">Create quiz</button>';
     }
   }
@@ -2747,8 +2754,22 @@
     if (sign && /\]\d+$/.test(body)) { const d = body.match(/\d+$/)[0]; return coef + body.slice(0, -d.length).replace(/([A-Za-z)\]])(\d+)/g, (_, a, n) => a + sub(n)) + sup(d + sign); }   // [FeSCN]2+, [Cu(NH3)4]2+
     return coef + body.replace(/([A-Za-z)\]])(\d+)/g, (_, a, d) => a + sub(d)) + (sign ? sup(sign) : "");
   }
-  function sciWord(word) {
+  // Benzene as a ring, only where the writer asked for it: C6H6, C6H5OH, C6H5NO2, CH3C6H5... The marks become drawings at the very end.
+  const RINGS = {
+    "\uE001": '<svg class="bz" viewBox="0 0 28 28" role="img" aria-label="benzene"><path d="M14 2.500l9.960 5.750v11.500L14 25.500 4.040 19.750V8.250zM14 5.900l7 4.050M21 18.050l-7 4.050M7 9.950v8.100"/></svg>',
+    "\uE002": '<svg class="bz" viewBox="1 0 37 28" role="img" aria-label="benzene ring with"><path d="M25.500 14l-5.750 9.960H8.250L2.500 14l5.750-9.960h11.500zM25.500 14H37M18.050 7l4.050 7M18.050 21h-8.100M5.900 14l4.050-7"/></svg>',
+    "\uE003": '<svg class="bz" viewBox="-10 0 37 28" role="img" aria-label="on a benzene ring"><path d="M25.500 14l-5.750 9.960H8.250L2.500 14l5.750-9.960h11.500zM2.500 14H-9M18.050 7l4.050 7M18.050 21h-8.100M5.900 14l4.050-7"/></svg>'
+  };
+  function bzWord(core) {
+    const part = t => /^(?:[A-Z][a-z]?\d*|\(|\)\d*|=|-)+[+\-−]?$/.test(t) && (t.match(/[A-Z][a-z]?/g) || []).every(s => ELEM.has(s)) && !/C6H[56]/.test(t) ? sciFormula(t) || t.replace(/([A-Za-z)])(\d+)/g, (_, a, d) => a + sub(d)) : null;
+    let m = /^(\d*)C6H6$/.exec(core); if (m) return m[1] + "\uE001";
+    m = /^(\d*)C6H5-?(.+)$/.exec(core); if (m) { const p = /[A-Z]/.test(m[2]) ? part(m[2]) : null; return p == null ? null : m[1] + "\uE002" + p; }
+    m = /^(\d*)([A-Z(].*?)-?C6H5$/.exec(core); if (m) { const p = part(m[2]); return p == null ? null : m[1] + p + "\uE003"; }
+    return null;
+  }
+  function sciWord(word, bz) {
     const m = /^(.*?)((?:\((?:s|l|g|aq)\))?[.,;:!?]*)$/.exec(word), core = m[1], tail = m[2];   // keeps state symbols: Ca(OH)2(s)
+    if (bz) { const r = bzWord(core); if (r != null) return r + tail; }
     let f = sciFormula(core);
     if (f == null && /[.·]/.test(core) && /[A-Z]/.test(core)) {      // hydrates: CuSO4.5H2O
       const parts = core.split(/[.·]/), out = parts.map(p => sciFormula(p) || (/^[A-Z]/.test(p) && p.split(/[A-Z]/).length > 1 && [...p.matchAll(/[A-Z][a-z]?/g)].every(s => ELEM.has(s[0])) && /^\d*[A-Za-z()]+$/.test(p) ? p : null));
@@ -2756,8 +2777,8 @@
     }
     return f == null ? word : f + tail;
   }
-  function sci(raw) {
-    let s = String(raw == null ? "" : raw);
+  function sci(raw, bz) {
+    let s = String(raw == null ? "" : raw).replace(/[\uE001-\uE003]/g, "");
     s = s.replace(/<=>|<->/g, "⇌").replace(/->/g, "→").replace(/>=/g, "≥").replace(/<=/g, "≤").replace(/\+\/-|\+-(?=\s*\d)/g, "±").replace(/!=/g, "≠")
       .replace(/(\d)\s*[xX*]\s*(?=10\s*\^)/g, "$1 × ").replace(/(\d)\s+[xX*]\s+(?=\d)/g, "$1 × ")
       .replace(/(\d)\s*(?:deg\s*C|°\s*C|oC)\b/g, "$1 °C").replace(/(\d)\s*deg\b/g, "$1°");
@@ -2771,27 +2792,36 @@
       if (part.startsWith("<")) return part;
       const insideSup = i > 0 && /^<su[bp]>$/.test(all[i - 1]);
       if (insideSup) return part;
-      return part.split(/(\s+)/).map(w => /\s/.test(w) || !w ? w : sciWord(w)).join("")
+      return part.split(/(\s+)/).map(w => /\s/.test(w) || !w ? w : sciWord(w, bz)).join("")
         .replace(/(^|[\s(=,])([a-zθλρωμαβ])(\d{1,2})(?=$|[\s),=;:.?!])/g, (_, a, l, d) => a + l + sub(d));
-    }).join("");
+    }).join("").replace(/[\uE001-\uE003]/g, c => RINGS[c]);
   }
   H.sci = sci;
+  const hasBz = t => /class="bz"/.test(sci(t, true)), bzOn = (q, k) => Array.isArray(q.bz) && q.bz.includes(String(k));   // q.bz lists where the ring is drawn: "q" and "0" to "3"
+
+  /* ---------- levels: set by a moderator or the owner; the points can be changed from 1 to 10 ---------- */
+  const QLV = [null, ["Bronze", "Remember the basics", "#C08A5E", 1], ["Silver", "Use what you know", "#A9B1BC", 3], ["Gold", "Choose the right method", "#DDB64E", 6], ["Platinum", "Bring ideas together", "#7FC4BD", 8], ["Diamond", "Solve something new", "#7FB2F0", 10]];
+  const qzPts = q => { const n = Math.round(Number(q && q.pts)); return n >= 1 && n <= 10 ? n : 1; }, qzPoints = n => n + (n === 1 ? " point" : " points");
+  const qzLevel = q => { const l = QLV[q && q.lv]; return l ? '<div class="qz-lv"><span class="qz-tag" style="--lv:' + l[2] + '">' + l[0] + "</span><span>" + l[1] + "</span><b>" + qzPoints(qzPts(q)) + "</b></div>" : qzPts(q) > 1 ? '<div class="qz-lv"><b>' + qzPoints(qzPts(q)) + "</b></div>" : ""; };
+  const qzPic = (q, k, cls) => Array.isArray(q.img) && q.img.includes(String(k)) ? '<span class="qz-pic ' + (cls || "") + '" data-pic="' + esc(q.id) + '" data-k="' + k + '" data-rev="' + (Number(q.rev) || 0) + '"></span>' : "";
 
   function qzCard(q) {
-    const a = qzAns(q.id), right = QZ.right[q.id], answered = !!a;
+    const a = qzAns(q.id), right = QZ.right[q.key], answered = !!a, name = i => sci(q.opts[i], bzOn(q, i)) || "ABCD"[i], pics = Array.isArray(q.img) && q.img.some(k => k !== "q");
     const head = '<div class="qz-c-h"><span class="avatar">' + av(q) + '</span><div class="qz-c-who"><b>' + esc(q.name || "Someone") + (isOwner({ uid: q.uid }) ? CROWN : isMod(q) ? MODB : q.ver ? BADGE : "") + '</b><small>' + qzAgo(q) + '</small></div><span class="qz-subj">' + esc(q.subject) + '</span></div>';
     const opts = (q.opts || []).map((o, i) => {
       let cls = "qz-opt";
       if (answered && right !== undefined) { if (i === right) cls += " right"; else if (i === a.p) cls += " wrong"; }
       if (answered && i === a.p) cls += " picked";
-      return '<button type="button" class="' + cls + '" data-q="' + esc(q.id) + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="qz-l">' + (q.type === "tf" ? "" : "ABCD"[i]) + '</span><span class="qz-t">' + sci(o) + '</span></button>';
+      return '<button type="button" class="' + cls + '" data-q="' + esc(q.id) + '" data-i="' + i + '"' + (answered ? " disabled" : "") + '><span class="qz-l">' + (q.type === "tf" ? "" : "ABCD"[i]) + '</span><span class="qz-t">' + qzPic(q, i) + sci(o, bzOn(q, i)) + '</span></button>';
     }).join("");
-    const foot = answered ? '<p class="qz-res ' + (a.ok ? "ok" : "no") + '">' + (a.ok ? "Right answer · +1 point" : "Not this time" + (right >= 0 && right !== undefined ? ". The answer was " + sci(q.opts[right]) + "." : ".")) + "</p>" : "";
-    return '<article class="card qz-card' + (answered ? " done" : "") + (q.type === "tf" ? " tf" : "") + '" data-id="' + esc(q.id) + '">' + head + '<p class="qz-q">' + sci(q.q) + '</p><div class="qz-opts-a">' + opts + "</div>" + foot + "</article>";
+    const mod = H.quizMods() ? '<button type="button" class="btn ghost small qz-mod" data-mod="' + esc(q.id) + '">Moderate</button>' : "";
+    const foot = (answered ? '<p class="qz-res ' + (a.ok ? "ok" : "no") + '">' + (a.ok ? "Right answer · +" + qzPoints(qzWon(a)) : "Not this time" + (right >= 0 && right !== undefined ? ". The answer was " + name(right) + "." : ".")) + "</p>" : "") + mod;
+    return '<article class="card qz-card' + (answered ? " done" : "") + (q.type === "tf" ? " tf" : "") + (pics ? " pics" : "") + '" data-id="' + esc(q.id) + '">' + head + qzLevel(q) + '<p class="qz-q">' + sci(q.q, bzOn(q, "q")) + "</p>" + qzPic(q, "q", "big") + '<div class="qz-opts-a">' + opts + "</div>" + foot + "</article>";
   }
   function renderQuiz() {
     if (!$("#panel-quiz")) return;
-    qzMineCard();
+    qzMineCard(); qzTopUp();
+    if (window.LumenQuiz) requestAnimationFrame(LumenQuiz.pics);
     const mine = new Set(H.getSubjects().map(s => key(s.name)));
     const others = (QZ.list || []).filter(q => (!user || q.uid !== user.uid) && levelOf(q) === levelOf(me));
     // the quiz tab badge: unanswered quizzes for your subjects
@@ -2810,7 +2840,23 @@
     $("#qzList").innerHTML = list.map(qzCard).join("");
     empty.hidden = !!list.length;
     empty.textContent = QZ.err || (QZ.filter === "mine" && others.length ? "No new quizzes for your subjects yet. Try All." : "No quizzes yet this week. Be the first: post today's quiz.");
-    list.filter(q => qzAns(q.id) && QZ.right[q.id] === undefined).forEach(q => qzRightOf(q).then(() => { if (!$("#panel-quiz").hidden) renderQuiz(); }));
+    list.filter(q => qzAns(q.id) && QZ.right[q.key] === undefined).forEach(q => qzRightOf(q).then(() => { if (!$("#panel-quiz").hidden) renderQuiz(); }));
+  }
+  /* A quiz I already got right is worth more now: the difference is added once. Read and written in one step on the server, so two devices can't both add it. */
+  let topAt = 0;
+  async function qzTopUp() {
+    if (!me || !ref || !QZ.list || QZ.busy || me.banned === true || Date.now() < topAt) return;
+    const more = (all, q) => { const a = all && all[q.id]; return a && a.ok && (Number(a.r) || 0) === (Number(q.rev) || 0) ? Math.max(0, qzPts(q) - qzWon(a)) : 0; };
+    const due = QZ.list.filter(q => more(me.quizAns, q) > 0); if (!due.length) return;
+    topAt = Date.now() + 60000; const myRef = ref; let sum = 0;
+    try {
+      await db.runTransaction(async tx => {
+        const d = (await tx.get(myRef)).data() || {}, F = firebase.firestore.FieldValue, quizAns = {}; sum = 0;
+        due.forEach(q => { const n = more(d.quizAns, q); if (n > 0) { quizAns[q.id] = { v: qzPts(q) }; sum += n; } });
+        if (sum) tx.set(myRef, { quizAns, totalPoints: F.increment(sum), days: { [dstr()]: Object.assign({ pts: F.increment(sum), qzX: F.increment(sum) }, ptsTimed(sum)) } }, { merge: true });
+      });
+      if (sum && ref === myRef) H.toast("+" + qzPoints(sum) + ": a quiz you got right is worth more now");
+    } catch (e) { console.warn("Quiz points", e); }          // offline: tried again later
   }
   async function qzAnswer(btn) {
     if (QZ.busy || !user || !ref) return;
@@ -2818,17 +2864,18 @@
     if (!q || qzAns(q.id) || q.uid === user.uid) return;
     QZ.busy = true;
     try {
-      const right = await qzRightOf(q), ok = p === right;
-      QZ.local[q.id] = { p, ok: ok ? 1 : 0 };
-      const F = firebase.firestore.FieldValue, day = dstr(), inc = ok ? 1 : 0;
-      const quizAns = { [q.id]: { p, ok: inc } };
+      const right = await qzRightOf(q), ok = p === right, had = qzWon(qzRaw(q.id)), hit = ok ? 1 : 0, inc = ok ? Math.max(0, qzPts(q) - had) : 0;   // had: earned from it before it was corrected
+      const mineA = { p, ok: hit, v: had + inc, r: Number(q.rev) || 0 };
+      QZ.local[q.id] = mineA;
+      const F = firebase.firestore.FieldValue, day = dstr();
+      const quizAns = { [q.id]: mineA };
       Object.keys((me && me.quizAns) || {}).forEach(id => { const d = id.slice(-10); if (d < ago(14)) quizAns[id] = F.delete(); });   // keep the profile small
       const batch = db.batch();
-      batch.set(ref, { quizAns, totalPoints: F.increment(inc), days: { [day]: Object.assign({ pts: F.increment(inc), qz: F.increment(1), qzOk: F.increment(inc) }, ptsTimed(inc)) } }, { merge: true });
-      batch.update(qzCol().doc(q.id), { n: F.increment(1), c: F.increment(inc) });
+      batch.set(ref, { quizAns, totalPoints: F.increment(inc), days: { [day]: Object.assign({ pts: F.increment(inc), qz: F.increment(1), qzOk: F.increment(hit), qzX: F.increment(inc - hit) }, ptsTimed(inc)) } }, { merge: true });
+      batch.update(qzCol().doc(q.id), { n: F.increment(1), c: F.increment(hit) });
       renderQuiz();
       const r = btn.getBoundingClientRect();
-      if (ok) { H.burst(r.left + r.width / 2, r.top + r.height / 2, 18, 1.2); H.toast("Right answer · +1 point"); } else H.toast("Not this time");
+      if (ok) { H.burst(r.left + r.width / 2, r.top + r.height / 2, 18, 1.2); H.toast(inc ? "Right answer · +" + qzPoints(inc) : "Right answer"); } else H.toast("Not this time");
       if (navigator.vibrate) navigator.vibrate(ok ? 18 : [12, 60, 12]);
       await batch.commit();
     } catch (e) { delete QZ.local[q.id]; renderQuiz(); H.toast(errMsg("Could not save your answer", e)); }
@@ -2842,29 +2889,81 @@
     if (QZ.pick >= n) QZ.pick = -1;
     box.innerHTML = Array.from({ length: n }, (_, i) =>
       '<div class="qz-row' + (QZ.pick === i ? " on" : "") + '"><button type="button" class="qz-mark" role="radio" aria-checked="' + (QZ.pick === i) + '" aria-label="Mark as the right answer" data-i="' + i + '"></button>' +
-      (tf ? '<span class="qz-tf">' + (i ? "False" : "True") + "</span>" : '<input class="field qz-in" type="text" maxlength="80" placeholder="Answer ' + "ABCD"[i] + '" value="' + esc(old[i] || "") + '">') + "</div>").join("");
+      (tf ? '<span class="qz-tf">' + (i ? "False" : "True") + "</span>" : '<input class="field qz-in" type="text" maxlength="80" placeholder="Answer ' + "ABCD"[i] + '" value="' + esc(old[i] || "") + '">' + qzAdd(i)) + "</div>").join("");
   }
-  function qzOpenForm() {
+  /* Pictures in the form: QZ.img[k] = { src: small copy that is shown to everyone, big: larger copy for the moderators, ok: light background, send: goes to the moderators }, k = "q" or 0 to 3 */
+  const PICI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="4.500" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.700"/><path d="M4.500 17.500l4.500-4 3 2.500 3.500-4 4.500 4.500"/></svg>', XI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const qzPicsOk = () => !!user && (isVer(me) || isMod(me)), qzWho = k => k === "q" ? "the question" : "answer " + "ABCD"[k];
+  function qzAdd(k) {
+    if (!qzPicsOk()) return "";
+    const m = QZ.img[k];
+    return m ? '<span class="qz-th' + (m.ok ? "" : " bad") + '"><img src="' + esc(m.src) + '" alt="Picture for ' + qzWho(k) + '"><button type="button" data-unpic="' + k + '" aria-label="Remove the picture for ' + qzWho(k) + '">' + XI + "</button></span>"
+      : '<button type="button" class="qz-addp" data-addpic="' + k + '" aria-label="Add a picture for ' + qzWho(k) + '">' + PICI + (k === "q" ? "<span>Add a picture</span>" : "") + "</button>";
+  }
+  function qzDrawPics() {
+    $("#qzQPic").innerHTML = qzAdd("q"); qzDrawOpts();
+    const bad = Object.keys(QZ.img).filter(k => !QZ.img[k].ok && (k === "q" || QZ.type !== "tf")), wait = bad.filter(k => !QZ.img[k].send), box = $("#qzBad");
+    box.hidden = !bad.length;
+    if (wait.length) box.innerHTML = "<b>The picture for " + qzWho(wait[0]) + " needs a white or light background</b><p>You can choose another one, or send your quiz to the moderators. They clean up the picture and post the quiz for you.</p><div class=\"qz-bad-r\"><button type=\"button\" class=\"btn small\" data-addpic=\"" + wait[0] + "\">Choose another</button><button type=\"button\" class=\"btn ghost small\" data-sendpic=\"1\">Send to moderators</button></div>";
+    else if (bad.length) box.innerHTML = "<b>This quiz goes to the moderators first</b><p>They clean up the picture and post it. Lumen tells you when it is live.</p>";
+    $("#qzPost").textContent = bad.length && !wait.length ? "Send to moderators" : QZ.fix ? "Post the corrected quiz" : "Post quiz";
+  }
+  const qzFile = document.createElement("input"); qzFile.type = "file"; qzFile.accept = "image/*"; qzFile.hidden = true; document.body.appendChild(qzFile);
+  qzFile.addEventListener("change", async () => {
+    const f = qzFile.files[0], k = qzFile.dataset.k; qzFile.value = ""; if (!f || !window.LumenQuiz) return;
+    try { QZ.img[k] = await LumenQuiz.read(f, k === "q"); qzDrawPics(); qzPreview(); if (!QZ.img[k].ok) $("#qzBad").scrollIntoView({ block: "center", behavior: "smooth" }); }
+    catch (e) { H.toast("That picture could not be read. Try a JPG or PNG."); }
+  });
+  /** An empty form, or the student's removed quiz to correct (d: its entry on the moderators' desk). */
+  async function qzOpenForm(d) {
     if (!user) return login();
-    const sel = $("#qzSubject"), act = H.activeSubject();
-    sel.innerHTML = H.getSubjects().map(s => '<option' + (act && act.name === s.name ? " selected" : "") + ">" + esc(s.name) + "</option>").join("");
-    QZ.pick = -1; qzDrawOpts(); qzPreview(); $("#qzForm").hidden = false; $("#qzMine").hidden = true; $("#qzQ").focus();
+    const sel = $("#qzSubject"), act = H.activeSubject(), z = d && d.quiz, names = H.getSubjects().map(s => s.name); if (z && !names.includes(z.subject)) names.unshift(z.subject);
+    const on = z ? z.subject : act && act.name;
+    sel.innerHTML = names.map(n => "<option" + (on === n ? " selected" : "") + ">" + esc(n) + "</option>").join("");
+    QZ.fix = d || null; QZ.img = {}; QZ.bz = new Set(z && z.bz || []); QZ.pick = -1; QZ.type = z ? z.type : QZ.type;
+    $$("#qzType [data-t]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.t === QZ.type)));
+    $(".qz-form-h h2", $("#qzForm")).textContent = z ? "Correct your quiz" : "Today's quiz";
+    $("#qzWhy").hidden = !z; if (z) $("#qzWhy").innerHTML = "<b>Why it was removed</b><p>" + esc(d.reason) + "</p>";
+    if (z) $("#qzQ").value = z.q; else if (QZ.was) $("#qzQ").value = "";
+    QZ.was = !!z; $("#qzOpts").innerHTML = ""; qzDrawPics();
+    if (z && z.type === "mc") $$("#qzOpts .qz-in").forEach((x, i) => { x.value = z.opts[i] || ""; });
+    qzPreview(); $("#qzForm").hidden = false; $("#qzMine").hidden = true; $("#qzQ").focus();
+    if (!z) return;
+    QZ.pick = await qzRightOf(Object.assign({}, z, { id: d.id })); if (QZ.fix !== d) return; qzDrawOpts();
+    if ((z.img || []).length && window.LumenQuiz && qzPicsOk()) {
+      const p = await LumenQuiz.load(d.id, z.rev).catch(() => null); if (QZ.fix !== d) return;
+      if (!p) return H.toast("Your pictures could not load. Check your connection, then open the quiz again.");
+      for (const k of z.img) if (p[k]) QZ.img[k] = await LumenQuiz.reuse(p[k], k === "q"); if (QZ.fix === d) { qzDrawPics(); qzPreview(); }
+    }
   }
-  function qzCloseForm() { $("#qzForm").hidden = true; $("#qzMine").hidden = false; }
+  function qzCloseForm() { $("#qzForm").hidden = true; $("#qzMine").hidden = false; QZ.img = {}; QZ.fix = null; }
   $("#qzType").addEventListener("click", e => {
     const b = e.target.closest("[data-t]"); if (!b) return;
-    QZ.type = b.dataset.t; $$("#qzType [data-t]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); qzDrawOpts();
+    QZ.type = b.dataset.t; $$("#qzType [data-t]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); qzDrawPics();
+  });
+  $("#qzForm").addEventListener("click", e => {
+    const b = e.target.closest("[data-addpic],[data-unpic],[data-sendpic],[data-bz]"); if (!b) return;
+    if (b.dataset.addpic) { qzFile.dataset.k = b.dataset.addpic; qzFile.click(); }
+    else if (b.dataset.unpic) { delete QZ.img[b.dataset.unpic]; qzDrawPics(); qzPreview(); }
+    else if (b.dataset.sendpic) { Object.keys(QZ.img).forEach(k => { if (!QZ.img[k].ok) QZ.img[k].send = true; }); qzDrawPics(); }
+    else { const k = b.dataset.bz; if (b.dataset.on === "1") QZ.bz.add(k); else QZ.bz.delete(k); qzPreview(); }
   });
   $("#qzOpts").addEventListener("click", e => { const m = e.target.closest(".qz-mark"); if (!m) return; QZ.pick = +m.dataset.i; qzDrawOpts(); });
   $("#qzCancel").addEventListener("click", qzCloseForm);
   // live preview of the formatting, shown only when it changes something
   function qzPreview() {
     const q = $("#qzQ").value, opts = QZ.type === "tf" ? [] : $$("#qzOpts .qz-in").map(i => i.value);
+    // C6H6 and its relatives: the writer says for each text whether it is the ring or the formula
+    const rings = [["q", q]].concat(opts.map((o, i) => [String(i), o])).filter(x => hasBz(x[1])), sw = rings.map(x => x[0] + (QZ.bz.has(x[0]) ? 1 : 0)).join();
+    if ($("#qzBz").dataset.k !== sw) {
+      $("#qzBz").dataset.k = sw; $("#qzBz").hidden = !rings.length;
+      $("#qzBz").innerHTML = rings.map(([k]) => { const on = QZ.bz.has(k), w = qzWho(k); return '<div class="qz-bz-r"><span>Benzene in ' + w + '</span><div class="opts" role="group" aria-label="Benzene in ' + w + '"><button type="button" data-bz="' + k + '" data-on="0" aria-pressed="' + !on + '"><span>C<sub>6</sub>H<sub>6</sub></span></button><button type="button" data-bz="' + k + '" data-on="1" aria-pressed="' + on + '" aria-label="Hexagon">' + RINGS["\uE001"] + "</button></div></div>"; }).join("");
+    }
     const changed = [q].concat(opts).some(t => t.trim() && sci(t) !== esc(t));
     $("#qzPrev").hidden = !changed;
     if (!changed) return;
-    $("#qzPrevQ").innerHTML = sci(q);
-    $("#qzPrevO").innerHTML = opts.map((o, i) => o.trim() ? "<span>" + "ABCD"[i] + ". " + sci(o) + "</span>" : "").join("");
+    $("#qzPrevQ").innerHTML = sci(q, QZ.bz.has("q"));
+    $("#qzPrevO").innerHTML = opts.map((o, i) => o.trim() ? "<span>" + "ABCD"[i] + ". " + sci(o, QZ.bz.has(String(i))) + "</span>" : "").join("");
   }
   $("#qzForm").addEventListener("input", qzPreview);
   $("#qzType").addEventListener("click", () => setTimeout(qzPreview, 0));
@@ -2874,24 +2973,44 @@
     const q = $("#qzQ").value.trim(), tf = QZ.type === "tf";
     const opts = tf ? ["True", "False"] : $$("#qzOpts .qz-in").map(i => i.value.trim());
     if (q.length < 8) return H.toast("Write a question of at least a few words.");
-    if (!tf && opts.some(o => !o)) return H.toast("Fill in all four answers.");
-    if (new Set(opts.map(o => o.toLowerCase())).size !== opts.length) return H.toast("Each answer must be different.");
+    const pics = ["q", "0", "1", "2", "3"].filter(k => QZ.img[k] && (k === "q" || !tf)), said = opts.filter((o, i) => !(pics.includes(String(i)) && !o));
+    if (!tf && opts.some((o, i) => !o && !pics.includes(String(i)))) return H.toast(qzPicsOk() ? "Give all four answers some text or a picture." : "Fill in all four answers.");
+    if (new Set(said.map(o => o.toLowerCase())).size !== said.length) return H.toast("Each answer must be different.");
     if (QZ.pick < 0) return H.toast("Tap the circle next to the right answer.");
-    QZ.busy = true; const btn = $("#qzPost"); btn.disabled = true; btn.textContent = "Posting...";
+    if (!me) return H.toast("Your account is still loading. Try that again in a moment.");
+    if (pics.some(k => !QZ.img[k].ok && !QZ.img[k].send)) { $("#qzBad").scrollIntoView({ block: "center", behavior: "smooth" }); return H.toast("One picture needs a light background."); }
+    const review = pics.some(k => !QZ.img[k].ok), fix = QZ.fix;
+    QZ.busy = true; const btn = $("#qzPost"); btn.disabled = true; btn.textContent = review ? "Sending..." : "Posting...";
     try {
-      const id = qzToday(), day = dstr();
-      await qzCol().doc(id).set({ ...(levelOf(me) === "ol" ? { level: "ol" } : {}), ...(isMod(me) ? { mod: true } : {}), uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: (me && me.photoURL) || user.photoURL || "", ver: isVer(me),
-        subject: $("#qzSubject").value.slice(0, 24), type: QZ.type, q: q.slice(0, 240), opts: opts.map(o => o.slice(0, 80)), key: await qzHash(id, QZ.pick), day, ts: Date.now(), n: 0, c: 0 });
-      $("#qzQ").value = ""; QZ.pick = -1; qzCloseForm();
-      const r = btn.getBoundingClientRect(); H.burst(r.left + r.width / 2, r.top, 16, 1);
-      H.toast("Quiz posted. Come back to see how people do.");
+      const id = fix ? fix.id : qzToday(), day = fix ? fix.quiz.day : dstr(), bz = [...QZ.bz].filter(k => hasBz(k === "q" ? q : opts[k])).sort(), name = me.name || user.displayName || "Student";
+      const quiz = { ...(levelOf(me) === "ol" ? { level: "ol" } : {}), ...(isMod(me) ? { mod: true } : {}), ...(bz.length ? { bz } : {}), ...(pics.length ? { img: pics } : {}), ...(fix ? { rev: (Number(fix.quiz.rev) || 0) + 1 } : {}), uid: user.uid, name, photoURL: me.photoURL || "", ver: isVer(me),
+        subject: $("#qzSubject").value.slice(0, 24), type: QZ.type, q: q.slice(0, 240), opts: opts.map(o => o.slice(0, 80)), key: await qzHash(id, QZ.pick), day, ts: Date.now(), n: 0, c: 0 };
+      const batch = db.batch(), desk = db.collection("quizDesk").doc(id), art = db.collection("quizImages").doc(id);
+      if (pics.length) { const p = { uid: user.uid, ts: Date.now() }; pics.forEach(k => { p[k === "q" ? "q" : "a" + k] = review ? QZ.img[k].big : QZ.img[k].src; }); batch.set(art, p); } else if (fix && (fix.quiz.img || []).length) batch.delete(art);
+      if (review) batch.set(desk, { uid: user.uid, name, state: "waiting", quiz, ts: Date.now() });
+      else { batch.set(qzCol().doc(id), quiz); if (fix) batch.delete(desk); }
+      await batch.commit();
+      $("#qzQ").value = ""; QZ.pick = -1; QZ.bz = new Set(); qzCloseForm(); renderQuiz();
+      const r = btn.getBoundingClientRect(); if (!review) H.burst(r.left + r.width / 2, r.top, 16, 1);
+      H.toast(review ? "Sent to the moderators. Lumen tells you when your quiz is live." : fix ? "Your corrected quiz is live." : "Quiz posted. Come back to see how people do.");
     } catch (err) {
-      H.toast(err && err.code === "permission-denied" ? "You've already posted today's quiz (or the quiz rules aren't set up yet)." : errMsg("Could not post the quiz", err), 8000);
-    } finally { QZ.busy = false; btn.disabled = false; btn.textContent = "Post quiz"; }
+      H.toast(err && err.code === "permission-denied" ? (pics.length || fix ? "The database refused it. The new quiz rules may not be published yet." : "You've already posted today's quiz (or the quiz rules aren't set up yet).") : errMsg("Could not post the quiz", err), 8000);
+    } finally { QZ.busy = false; btn.disabled = false; btn.textContent = "Post quiz"; if (!$("#qzForm").hidden) qzDrawPics(); }
   });
+  // what lumen-quiz.js needs: pictures, the moderators' tools and the popups
+  H.quizMods = () => isAdmin() || modHere();
+  H.quiz = { get user() { return user; }, get me() { return me; }, get db() { return db; }, get own() { return isAdmin(); }, top: q => isOwner({ uid: q.uid }) || isMod(q), esc, av, badge, sci, bzOn, errMsg, ago, levels: QLV, points: qzPts, level: qzLevel, right: qzRightOf, render: renderQuiz, form: qzOpenForm, wait: n => { revN = n; if (user) adminSync(); }, FV: () => firebase.firestore.FieldValue };
+  let revN = 0;                                              // quizzes waiting for a moderator
   $("#panel-quiz").addEventListener("click", e => {
     if (e.target.closest(".qz-new")) return qzOpenForm();
     if (e.target.closest(".qz-signin")) return login();
+    const z = e.target.closest("[data-zoom]"), md = e.target.closest("[data-mod]"), fx = e.target.closest("[data-fix]"), un = e.target.closest("[data-undo]");
+    if (window.LumenQuiz) {
+      if (z) { e.preventDefault(); return LumenQuiz.zoom(z); }
+      if (md) { const q = (QZ.list || []).find(x => x.id === md.dataset.mod); if (q) LumenQuiz.moderate(q); return; }
+      if (fx) { const d = LumenQuiz.mine().find(x => x.id === fx.dataset.fix); if (d) qzOpenForm(d); return; }
+      if (un) return LumenQuiz.takeBack(un.dataset.undo);
+    }
     const o = e.target.closest(".qz-opt"); if (o && !o.disabled) return qzAnswer(o);
     const c = e.target.closest("#qzChips [data-k]"); if (c) { QZ.filter = c.dataset.k; renderQuiz(); }
   });
@@ -3236,7 +3355,7 @@
   /* ---------- Admin: give or remove the verified badge ---------- */
   const isAdmin = () => !!user && user.email === ADMIN;
   const modHere = () => !!user && isMod(me) && me.banned !== true;     // a moderator gets a smaller Admin page: users to ban and quizzes to remove
-  let admLoading = null, admTries = 0, repSub = null;
+  let admLoading = null, admTries = 0, repSub = null, repN = 0;
   function adminSync() {   // the Admin tab, its row under More and its card in Settings exist only for the owner
     const own = isAdmin(), on = own || modHere();
     $("#adminCard p").textContent = own ? "Only you can see this. Visits, who is studying now, badges, moderators, ranking cards and bans." : "You are a moderator. Remove quizzes and ban students who misuse Lumen.";
@@ -3244,7 +3363,9 @@
     ["#adminCard", "#tab-admin", "#moreAdmin"].forEach(s => { const c = $(s); if (c && c.hidden === on) c.hidden = !on; });
     if (!on && !$("#panel-admin").hidden) H.showTab("timer");
     // how many reports wait for an answer, shown on the Admin tab and its row under More
-    const mark = n => ["#tab-admin", "#moreAdmin .mr-t"].forEach(s => { const p = $(s); if (!p) return; let b = $(".rep-n", p); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement("span"); b.className = "rep-n"; const sm = $("small", p); if (sm) p.insertBefore(b, sm); else p.appendChild(b); } b.textContent = n > 99 ? "99+" : n; b.setAttribute("aria-label", n + " reports waiting"); });
+    if (window.LumenQuiz) LumenQuiz.sync(on);
+    const mark = r => { repN = r; const n = on ? repN + revN : 0; ["#tab-admin", "#moreAdmin .mr-t"].forEach(s => { const p = $(s); if (!p) return; let b = $(".rep-n", p); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement("span"); b.className = "rep-n"; const sm = $("small", p); if (sm) p.insertBefore(b, sm); else p.appendChild(b); } b.textContent = n > 99 ? "99+" : n; b.setAttribute("aria-label", n + " waiting for you"); }); };
+    mark(own ? repN : 0);
     if (own && db && !repSub) repSub = db.collection("reports").where("state", "==", "open").limit(100).onSnapshot(s => mark(s.docs.length), () => mark(0));
     if (!own && repSub) { repSub(); repSub = null; mark(0); }
   }
