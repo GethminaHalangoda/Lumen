@@ -109,7 +109,7 @@
     const rd = () => { const r = ctx.pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); st.invalidate(); };
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       on(pane, "#pxOn", () => { S.on = !S.on; if (S.on && S.p > .05) ctx.hint("ආරම්භයේ දී VR සම්පූර්ණයෙන් වාමාවර්තව කරකවා තිබිය යුතු ය", 2600); render(); });
       const ps = pane.querySelector("#pxP"); if (ps) ps.oninput = () => { S.p = +ps.value; rd(); };
       const nudge = dp => { S.p = Math.max(0, Math.min(1, Math.round((S.p + dp) * 1000) / 1000)); if (ps) ps.value = S.p; rd(); };
@@ -199,7 +199,7 @@
     const rd = () => { const r = ctx.pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); st.invalidate(); };
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       on(pane, "#pxOn", () => { S.on = !S.on; render(); });
       [["pxP1", "p1"], ["pxP2", "p2"]].forEach(([id, k]) => {
         const s = pane.querySelector("#" + id); if (s) s.oninput = () => { S[k] = +s.value; rd(); };
@@ -293,7 +293,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { tabs.rows = {}; tabs.guess = {}; PX.store.set("px-gate37", tabs); ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { tabs.rows = {}; tabs.guess = {}; PX.store.set("px-gate37", tabs); ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-ic]").forEach(b => b.onclick = async () => {
         const i = +b.dataset.ic; if (i === S.sel) return;
         if (S.on) { ctx.hint("IC මාරු කිරීමට පෙර සැපයුම විසන්ධි කරන්න", 2400); return; }

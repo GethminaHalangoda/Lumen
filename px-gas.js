@@ -115,7 +115,7 @@
     }
     function wire() {
       const pane = ctx.pane, on = (id, fn) => { const b = pane.querySelector(id); if (b) b.onclick = fn; };
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       const s = pane.querySelector("#pxTh"); if (s) s.oninput = () => { S.th = +s.value; update(); };
       on("#pxRec", () => {
         const rows = ctx.results.all(), h = Math.round(hNow() * 10) / 10;
@@ -236,7 +236,7 @@
     }
     function wire() {
       const pane = ctx.pane, on = (id, fn) => { const b = pane.querySelector(id); if (b) b.onclick = fn; };
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { S.speed = +b.dataset.sp; render(); });
       on("#pxBurn", () => { S.burner = !S.burner; if (!S.burner) ctx.hint("ජලය කලතා, පාඨාංකය නියත වන තුරු රැඳී සිටින්න", 2600); render(); });
       on("#pxStir", () => { S.stir = 3; });

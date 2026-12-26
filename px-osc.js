@@ -13,7 +13,7 @@
   const camSet = (st, VIEWS, first) => { const o = st.orbit; o.minDist = 8; o.maxDist = 220; o.panLimit = 40; Object.assign(o, VIEWS[first]); o.target.copy(VIEWS[first].target); o.apply(); st.panCenter = VIEWS[first].target.clone(); };
   const clock = t => { const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
   const clearBtn = rows => rows.length ? '<button type="button" id="pxClear">මකන්න</button>' : "";
-  const wireClear = (ctx, render) => on(ctx.pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+  const wireClear = (ctx, render) => on(ctx.pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
   const wireSpeed = (pane, S) => pane.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { S.speed = +b.dataset.sp; pane.querySelectorAll("[data-sp]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
   const chips = (key, list, cur, fmt) => '<div class="px-chips">' + list.map(v => '<button type="button" class="px-chip" data-' + key + '="' + v + '" aria-pressed="' + (v === cur) + '">' + fmt(v) + "</button>").join("") + "</div>";
 
@@ -366,7 +366,7 @@
     }
     function wire() {
       const pane = ctx.pane; L.wireBase(pane, render);
-      on(pane, "#pxClear", () => { if (confirm("පාඨාංක මකන්නද?")) { delete rec.l1; delete rec.l2; save(); ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("පාඨාංක මකන්නද?")) { delete rec.l1; delete rec.l2; save(); ctx.results.clear(); render(); } });
       on(pane, "#pxRec", () => {
         if (!S.fork) { ctx.hint("පළමුව සරසුල කම්පනය කර නළයට ඉහළින් අල්ලන්න", 2400); return; }
         if (!L.loudOK()) { ctx.hint("තීව්‍ර ශබ්දය (අනුනාදය) තවම නැත. නළය සෙමින් ඔසවන්න.", 2600); return; }

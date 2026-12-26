@@ -155,7 +155,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සටහන් මකන්නද?")) { for (const k in rec) delete rec[k]; save(); ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සටහන් මකන්නද?")) { for (const k in rec) delete rec[k]; save(); ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-e]").forEach(b => b.onclick = () => { S.e = +b.dataset.e; S.sw = false; S.screw = false; S.crossUp = false; S.cu = 0; S.mag = 0; S.seen = {}; S.wx = -8; S.wrong = 0; if (S.e >= 2) S.pol = true; vis(); st.fly(VIEWS.tube); render(); });
       on(pane, "#pxSw", () => { S.sw = !S.sw; if (!S.sw) S.screw = false; vis(); note(); render(); });
       on(pane, "#pxScrew", () => { S.screw = true; vis(); note(); render(); if (!glowing()) ctx.hint("පුපුර ඇත, නමුත් කොළ දීප්තියක් නැත. ප්‍රභවයේ + හා − අග්‍ර මාරු කර බලන්න.", 3200); });
@@ -254,7 +254,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු ප්‍රතිඵල මකන්නද?")) { for (const k in rec) delete rec[k]; save(); ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු ප්‍රතිඵල මකන්නද?")) { for (const k in rec) delete rec[k]; save(); ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { S.i = +b.dataset.m; S.wrong = 0; S.ans = {}; S.shown = !!rec[S.i]; model(MOL[S.i], S.shown); name.text(MOL[S.i][0]); render(); });
       on(pane, "#pxSpin", () => { S.spin = !S.spin; render(); });
       const val = id => { const e = pane.querySelector(id); return e && e.value !== "" ? +e.value : null; };

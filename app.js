@@ -446,9 +446,6 @@
   if (!subjects.some(s => s.id === activeId)) activeId = subjects[0].id;
 
   const subjectBox = $("#subjects");
-  const subjectForm = $("#subjectForm");
-  const nameInput = $("#subjectName");
-  const swatchBox = $("#swatches");
   const activeSubject = () => subjects.find(s => s.id === activeId) || subjects[0];
   const subjectList = () => subjects.map(s => ({ id: s.id, name: s.name, color: s.color }));
   const saveSubjects = () => { store.set("focus-subjects", subjectList()); H.onSubjects(subjectList()); };
@@ -535,81 +532,15 @@
     else if (e.target.closest(".chip-main")) selectSubject(id);
   });
 
-  // Add-subject form
-  let pickColor = PALETTE[0][1];
-  let customChosen = false;
-  const customInput = document.createElement("input");
-  customInput.type = "color";
-  customInput.value = "#0ea5e9";
-  customInput.setAttribute("aria-label", "Custom color");
-  const customSwatch = document.createElement("label");
-  customSwatch.className = "swatch custom";
-  customSwatch.appendChild(customInput);
-
-  function markSwatches() {
-    $$("button.swatch", swatchBox).forEach(b => b.setAttribute("aria-pressed", String(!customChosen && b.dataset.hex === pickColor)));
-    customSwatch.classList.toggle("chosen", customChosen);
-    customSwatch.setAttribute("aria-pressed", String(customChosen));
-    if (customChosen) customSwatch.style.setProperty("--c", pickColor);
-  }
-
-  function renderSwatches() {
-    swatchBox.textContent = "";
-    PALETTE.forEach(([label, hex]) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "swatch";
-      b.dataset.hex = hex;
-      b.style.setProperty("--c", hex);
-      b.setAttribute("aria-label", label);
-      swatchBox.appendChild(b);
+  // Subjects are added with the picker people saw when they joined; each one gets a colour that is still free
+  H.addSubjects = list => {
+    list.forEach(({ id, name }) => {
+      if (subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) return;
+      const free = PALETTE.find(p => !subjects.some(s => s.color === p[1])) || PALETTE[subjects.length % PALETTE.length];
+      subjects.push({ id: subjects.some(s => s.id === id) ? "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) : id, name, color: free[1], locked: false });
     });
-    swatchBox.appendChild(customSwatch);
-    markSwatches();
-  }
-
-  swatchBox.addEventListener("click", e => {
-    const b = e.target.closest("button.swatch");
-    if (!b) return;
-    pickColor = b.dataset.hex;
-    customChosen = false;
-    markSwatches();
-  });
-  customInput.addEventListener("input", () => {
-    pickColor = customInput.value.toLowerCase();
-    customChosen = true;
-    markSwatches();
-  });
-
-  function toggleForm(open) {
-    subjectForm.hidden = !open;
-    const b = $("#addSubjectBtn");
-    if (b) b.setAttribute("aria-expanded", String(open));
-    if (open) {
-      const used = subjects.map(s => s.color);
-      const free = PALETTE.find(p => !used.includes(p[1]));
-      pickColor = (free || PALETTE[0])[1];
-      customChosen = false;
-      renderSwatches();
-      nameInput.focus({ preventScroll: true });
-    }
-  }
-
-  subjectForm.addEventListener("submit", e => {
-    e.preventDefault();
-    const name = nameInput.value.trim();
-    const dup = subjects.some(s => s.name.toLowerCase() === name.toLowerCase());
-    if (!name || dup) { shake(nameInput); nameInput.focus(); return; }
-    const s = { id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, color: pickColor, locked: false };
-    subjects.push(s);
-    saveSubjects();
-    nameInput.value = "";
-    toggleForm(false);
-    renderSubjects();
-    applyAccent();
-  });
-  $("#cancelSubject").addEventListener("click", () => { nameInput.value = ""; toggleForm(false); });
-  nameInput.addEventListener("keydown", e => { if (e.key === "Escape") toggleForm(false); });
+    saveSubjects(); renderSubjects(); applyAccent();
+  };
 
   /* ============================================================
      TIMER and POMODORO
@@ -936,7 +867,6 @@
   applyAccent();
   syncPrefControls();
   renderSubjects();
-  renderSwatches();
   timer.setMode("stopwatch");
   restoreTimer(savedTimer);
   renderTasks();
@@ -1024,56 +954,38 @@
   $$("#navOpts [data-nav]").forEach(b => b.addEventListener("click", () => { prefs.nav = b.dataset.nav; savePrefs(); applyNav(); }));
 
   /* ============================================================
-     SUBJECTS TAB: add, rename, recolor, remove
+     SUBJECTS TAB: add, recolor, remove (names are fixed)
      ============================================================ */
   const escH = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const subjList = $("#subjList");
-  let palOpen = null, listLock = false;
+  let listLock = false;
 
   function renderSubjectList() {
     subjList.textContent = "";
     subjects.forEach((s, i) => {
       const li = document.createElement("li");
       li.className = "card subj-row"; li.dataset.id = s.id; li.style.setProperty("--c", s.color); li.style.animationDelay = i * 40 + "ms";
-      li.innerHTML = '<button type="button" class="sw" aria-label="Change color of ' + escH(s.name) + '" aria-expanded="' + (palOpen === s.id) + '"></button>' +
-        '<input class="field" type="text" maxlength="24" aria-label="Subject name"><button type="button" class="m-only subj-edit" aria-label="Rename subject">Rename</button><button type="button" class="btn ghost small subj-send verified-only" data-fx="ripple">Send homework</button><button type="button" class="btn ghost small subj-del" data-fx="ripple">Remove</button>';
-      $("input", li).value = s.name;
-      const pal = document.createElement("div");
-      pal.className = "pal"; pal.hidden = palOpen !== s.id;
-      PALETTE.forEach(([label, hex]) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "swatch"; b.dataset.hex = hex; b.style.setProperty("--c", hex);
-        b.setAttribute("aria-label", label); b.setAttribute("aria-pressed", String(hex === s.color));
-        pal.appendChild(b);
-      });
-      const cl = document.createElement("label"), ci = document.createElement("input");
-      cl.className = "swatch custom"; ci.type = "color"; ci.value = s.color; ci.setAttribute("aria-label", "Custom color");
-      cl.appendChild(ci); pal.appendChild(cl); li.appendChild(pal); subjList.appendChild(li);
+      li.innerHTML = '<button type="button" class="sw" aria-label="Change color of ' + escH(s.name) + '"></button>' +
+        '<span class="subj-n">' + escH(s.name) + '</span><button type="button" class="m-only subj-edit" aria-label="Change color of ' + escH(s.name) + '">Color</button><button type="button" class="btn ghost small subj-send verified-only" data-fx="ripple">Send homework</button><button type="button" class="btn ghost small subj-del" data-fx="ripple">Remove</button>';
+      subjList.appendChild(li);
     });
   }
   const rowOf = e => { const li = e.target.closest(".subj-row"); return li ? subjects.find(s => s.id === li.dataset.id) : null; };
-  function setColor(s, hex, live) {
-    s.color = hex; saveSubjects();
-    listLock = !!live; renderSubjects(); listLock = false; applyAccent();
-    if (live) { const li = $('.subj-row[data-id="' + s.id + '"]', subjList); if (li) li.style.setProperty("--c", hex); }
+  function openColor(s, el) {
+    const row = el.closest(".subj-row"), id = s.id;
+    LumenPick.color(el, {
+      title: s.name + " color", value: s.color, palette: PALETTE,
+      change: hex => row.style.setProperty("--c", hex),            // only the dot follows while choosing
+      done: hex => { const x = subjects.find(y => y.id === id); if (!x) return; x.color = hex; saveSubjects(); listLock = row.isConnected; renderSubjects(); listLock = false; applyAccent(); }
+    });
   }
   subjList.addEventListener("click", e => {
     const s = rowOf(e); if (!s) return;
-    if (e.target.closest(".sw")) { palOpen = palOpen === s.id ? null : s.id; renderSubjectList(); return; }
-    const sw = e.target.closest("button.swatch"); if (sw) { setColor(s, sw.dataset.hex); return; }
+    const dot = e.target.closest(".sw, .subj-edit"); if (dot) { openColor(s, dot); return; }
     if (e.target.closest(".subj-send")) { H.openSend({ subject: s.name }); return; }
-    if (e.target.closest(".subj-edit")) { const inp = $("input[type=text]", e.target.closest(".subj-row")); inp.focus(); inp.select(); return; }
     if (e.target.closest(".subj-del")) deleteSubject(s.id);
   });
-  subjList.addEventListener("input", e => { if (e.target.type === "color") { const s = rowOf(e); if (s) setColor(s, e.target.value.toLowerCase(), true); } });
-  subjList.addEventListener("change", e => {
-    if (e.target.type !== "text") return;
-    const s = rowOf(e); if (!s) return;
-    const name = e.target.value.trim().slice(0, 24);
-    if (!name || subjects.some(x => x.id !== s.id && x.name.toLowerCase() === name.toLowerCase())) { e.target.value = s.name; shake(e.target); return toast(name ? "That subject already exists" : "A subject needs a name"); }
-    s.name = name; saveSubjects(); renderSubjects();
-  });
-  $("#addSubjectBtn").addEventListener("click", () => toggleForm(subjectForm.hidden));
+  $("#addSubjectBtn").addEventListener("click", () => H.pickSubjects());
 
   /* ============================================================
      PAPER PROGRESS: marks per paper, averages, improvement
@@ -1285,13 +1197,13 @@
     else cds.push({ id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, date, time, created: Date.now(), subject, pinned: false, main: cds.length === 0 });
     normCds(cds); cdForm.hidden = true; cdEditing = null; cdSave(); toast("Countdown saved");
   });
-  $("#panel-countdown").addEventListener("click", e => {
+  $("#panel-countdown").addEventListener("click", async e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const c = cds.find(x => x.id === b.dataset.id); if (!c) return;
     if (b.dataset.act === "edit") return openCdForm(c);
     if (b.dataset.act === "pin") c.pinned = !c.pinned;
     else if (b.dataset.act === "main") cds.forEach(x => { x.main = x === c; });
-    else if (b.dataset.act === "del") { if (!confirm("Delete this countdown?")) return; cds = cds.filter(x => x !== c); normCds(cds); }
+    else if (b.dataset.act === "del") { if (!await LumenPick.ask("Delete this countdown?")) return; cds = cds.filter(x => x.id !== c.id); normCds(cds); }
     cdSave();
   });
   $("#cdBadge").addEventListener("click", () => showTab("countdown"));
@@ -1471,7 +1383,7 @@
     hwSave(); toast("Homework added");
   });
   $("#hwChips").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) { hwFilter = b.dataset.k; renderHomework(); } });
-  $("#hwList").addEventListener("click", e => {
+  $("#hwList").addEventListener("click", async e => {
     const act = e.target.closest("[data-act]"); if (!act) return;
     const card = act.closest(".hw-card"), x = card && hws.find(h => h.id === card.dataset.id); if (!x) return;
     const row = act.closest("[data-item]"), it = row && x.items.find(i => i.id === row.dataset.item);
@@ -1480,7 +1392,7 @@
     else if (act.dataset.act === "tickText") { x.done = !x.done; hwJust = x.id; }
     else if (act.dataset.act === "rm" && it) x.items = x.items.filter(i => i !== it);
     else if (act.dataset.act === "send") { H.openSend({ id: x.id }); return; }
-    else if (act.dataset.act === "del") { if (!confirm("Delete this homework?")) return; hws = hws.filter(h => h !== x); }
+    else if (act.dataset.act === "del") { if (!await LumenPick.ask("Delete this homework?")) return; hws = hws.filter(h => h.id !== x.id); }
     else return;
     hwSave();
     if (!wasDone && hwDone(x)) {                                      // the whole lesson is finished
@@ -1753,7 +1665,7 @@
     else { id = "b" + Date.now().toString(36) + uid6(); sc.blocks.push(Object.assign({ id, date: scDate }, data)); }
     cascade(id); $("#scForm").hidden = true; scEditId = null; scSave(); toast("Block saved");
   });
-  $("#scDel").addEventListener("click", () => { if (!scEditId || !confirm("Delete this block?")) return; sc.blocks = sc.blocks.filter(b => b.id !== scEditId); $("#scForm").hidden = true; scEditId = null; scSave(); });
+  $("#scDel").addEventListener("click", async () => { if (!scEditId || !await LumenPick.ask("Delete this block?") || !scEditId) return; sc.blocks = sc.blocks.filter(b => b.id !== scEditId); $("#scForm").hidden = true; scEditId = null; scSave(); });
   $("#scStartNow").addEventListener("click", () => { const b = sc.blocks.find(x => x.id === scEditId); if (b) startBlock(b); });
   $("#scFill").addEventListener("click", () => {
     const items = sc.routine.filter(r => r.dow === dowOf(scDate) && r.kind === "study"); let n = 0;
@@ -1836,7 +1748,7 @@
     else rtDays.forEach(d => sc.routine.push(Object.assign({ id: "r" + Date.now().toString(36) + uid6() + d, dow: d }, data)));
     $("#rtForm").hidden = true; rtEditId = null; scSave(); toast("Routine saved");
   });
-  $("#rtDel").addEventListener("click", () => { if (!rtEditId || !confirm("Delete this routine item?")) return; sc.routine = sc.routine.filter(r => r.id !== rtEditId); $("#rtForm").hidden = true; rtEditId = null; scSave(); });
+  $("#rtDel").addEventListener("click", async () => { if (!rtEditId || !await LumenPick.ask("Delete this routine item?") || !rtEditId) return; sc.routine = sc.routine.filter(r => r.id !== rtEditId); $("#rtForm").hidden = true; rtEditId = null; scSave(); });
 
   /* ============================================================
      INSIGHTS: heatmap, focus windows, balance, reflections
@@ -2216,7 +2128,7 @@
   const spId = n => ({ "combined mathematics": "mathematics", physics: "physics", chemistry: "chemistry" })[n.toLowerCase()] || "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   function spDraw() {
     spGrid.innerHTML = "";
-    const names = SP_PRESETS.concat(spSel.filter(n => !SP_PRESETS.includes(n)));
+    const names = SP_PRESETS.concat(spSel.filter(n => !SP_PRESETS.includes(n))).filter(n => !spAdding || !spHas(n));
     names.forEach(n => {
       const b = document.createElement("button");
       b.type = "button"; b.className = "sp-chip"; b.textContent = n;
@@ -2225,16 +2137,35 @@
       spGrid.appendChild(b);
     });
     spGo.disabled = !spSel.length;
-    spGo.textContent = spSel.length ? "Continue (" + spSel.length + ")" : "Pick at least one";
+    spGo.textContent = !spSel.length ? "Pick at least one" : spAdding ? "Add " + spSel.length + (spSel.length === 1 ? " subject" : " subjects") : "Continue (" + spSel.length + ")";
+  }
+  /* The same picker adds subjects later on: it leaves out the ones you have, and the exam is changed in Settings instead */
+  let spAdding = false;
+  const spHas = n => H.getSubjects().some(s => s.name.toLowerCase() === n.toLowerCase()), spText = SP.querySelector(".sp-text").textContent;
+  function spMode(adding) {
+    spAdding = adding; $("#spLevel").hidden = adding;
+    $("#spTitle").textContent = adding ? "Add subjects" : "What do you study?";
+    SP.querySelector(".sp-text").textContent = adding ? "Pick the subjects you want to add." : spText;
+    $("#spSkip").textContent = adding ? "Cancel" : "Skip for now";
   }
   function openSubjPicker() {
-    if (spDone || !SP.hidden) return;
-    SP.hidden = false; spDraw();
+    if (spDone || (!SP.hidden && !spAdding)) return;
+    if (spAdding) spSel.length = 0;
+    spMode(false); SP.hidden = false; spDraw();
   }
+  H.pickSubjects = () => {
+    if (!SP.hidden) return;
+    spMode(true); spSel.length = 0; spCustom.value = ""; SP_PRESETS = document.documentElement.dataset.level === "ol" ? SP_OL : SP_AL;
+    SP.hidden = false; spDraw();
+  };
+  const spCancel = () => { SP.hidden = true; spSel.length = 0; spMode(false); SP_PRESETS = spLevel === "ol" ? SP_OL : SP_AL; };
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && spAdding && !SP.hidden) spCancel(); });
   function spAddCustom() {
     let n = spCustom.value.trim().slice(0, 24);
     if (!n) return;
-    if (spLevel === "ol" && /^mathematics$/i.test(n)) n = "Maths";
+    if (spAdding) n = H.canonName(n);
+    else if (spLevel === "ol" && /^mathematics$/i.test(n)) n = "Maths";
+    if (spAdding && spHas(n)) { spCustom.value = ""; return H.toast("You already have " + n); }
     const hit = SP_PRESETS.concat(spSel).find(x => x.toLowerCase() === n.toLowerCase());
     const name = hit || n;
     if (!spSel.includes(name)) spSel.push(name);
@@ -2250,10 +2181,11 @@
   }
   spGo.addEventListener("click", () => {
     if (!spSel.length) return;
+    if (spAdding) { const n = spSel.length; H.addSubjects(spSel.map(x => ({ id: spId(x), name: x }))); spCancel(); return H.toast(n === 1 ? "Subject added" : n + " subjects added"); }
     const pal = H.palette;
     spFinish(spSel.map((n, i) => ({ id: spId(n), name: n, color: pal[i % pal.length][1], locked: false })));
   });
-  $("#spSkip").addEventListener("click", () => spFinish(null));
+  $("#spSkip").addEventListener("click", () => spAdding ? spCancel() : spFinish(null));
 
   const flag = { get: () => { try { return localStorage.getItem("focus-welcomed"); } catch (e) { return "1"; } }, set: () => { try { localStorage.setItem("focus-welcomed", "1"); } catch (e) { /* ignore */ } } };
   $("#wSignIn").addEventListener("click", () => login().then(ok => { if (ok) hideWelcome(); }));
@@ -2913,7 +2845,7 @@
     await H.studying(false); await auth.signOut(); H.toast("Logged out"); H.showTab("timer");
   });
   $("#pDel").addEventListener("click", async () => {
-    if (!user || prompt("This permanently deletes your account and data. Type DELETE to confirm.") !== "DELETE") return;
+    if (!user || !await LumenPick.ask("Delete your account?", { note: "This permanently deletes your account and data. Type DELETE to confirm.", type: "DELETE", yes: "Delete account" }) || !user) return;
     const run = async () => {
       try {   // older versions stored sessions in a sub-collection; clean it up if it exists
         const ss = await ref.collection("sessions").get();

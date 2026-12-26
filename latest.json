@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.8",
-    "versionCode":  50208,
-    "file":  "apk/Lumen-5.2.8.apk",
-    "size":  4111184,
-    "sha256":  "b90be38690c7579ee74836d19278b6eba8e15f32406ed0b787d1caa8e4ccf097",
-    "date":  "2026-12-25",
-    "notes":  "The Lumen film now starts faster and uses about 70 percent less data on phones."
+    "versionName":  "5.2.9",
+    "versionCode":  50209,
+    "file":  "apk/Lumen-5.2.9.apk",
+    "size":  4121082,
+    "sha256":  "d838e03f2b26760f1d6b54caaf8d4a3f1ab554ebade5865ede08f63f3a3747d6",
+    "date":  "2026-12-26",
+    "notes":  "New menus, calendar, time wheels and color picker, all in the Lumen style. Add subjects with the same picker as when you joined."
 }

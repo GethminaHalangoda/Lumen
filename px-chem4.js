@@ -150,7 +150,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { sel = +b.dataset.s; stock.label.text("සංතෘප්ත Ca(OH)₂ · " + S().name); render(); });
       on(pane, "#pxPip", async () => {
         busy = true; render();
@@ -254,7 +254,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mix = +b.dataset.m; layers(false); render(); });
       on(pane, "#pxShake", async () => {
         busy = true; render(); layers(false); st.fly(VIEWS.funnel);

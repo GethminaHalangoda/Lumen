@@ -473,7 +473,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       on(pane, "#pxPrep", async () => {
         tt.fill(Math.round(rnd(0, .6) * 20) / 20); tt.setFlask(0, null);
         await st.tween(900, k => { tt.setFlask(15 * k, null); tt.empty = false; tt.visuals(); });

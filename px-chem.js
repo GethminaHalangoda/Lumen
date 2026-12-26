@@ -435,7 +435,7 @@
       pane.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { conc = +b.dataset.c; render(); });
       pane.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { speed = +b.dataset.sp; if (run) run.slowed = false; render(); });
       pane.querySelectorAll("[data-g]").forEach(b => b.onclick = () => { gmode = b.dataset.g; render(); });
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       on("#pxPourA", async () => { tubeVol = 0; const v = vols(conc); await pour(cylA, v.a, 0xbfe3ff); poured.a = true; if (v.w <= 0) step = 2; render(); });
       on("#pxPourW", async () => { const v = vols(conc); await pour(cylW, v.w, 0xdff1ff); poured.w = true; step = 2; render(); });
       on("#pxClose", closeTube);

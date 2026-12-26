@@ -193,7 +193,7 @@
     const rd = () => { const r = ctx.pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); st.invalidate(); };
     function wire2() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       on(pane, "#pxK1", () => { S.k1 = !S.k1; render(); });
       on(pane, "#pxK2", () => { S.k2 = !S.k2; if (S.k2 && Math.abs(deflect(S.l)) > .9 && step === 2) ctx.hint("දළ සන්තුලන ලක්ෂ්‍යය සොයා ගැනීමට පෙර K₂ වැසීමෙන් ගැල්වනෝමීටරයට හානි විය හැක. පළමුව K₂ විවෘතව දළ ලක්ෂ්‍යය සොයන්න.", 3600); render(); });
       on(pane, "#pxSw", () => { S.sw = S.sw === 1 ? 2 : 1; render(); });
@@ -294,7 +294,7 @@
     const rd = () => { const r = ctx.pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); st.invalidate(); };
     function wire2() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       on(pane, "#pxK1", () => { S.k1 = !S.k1; render(); });
       on(pane, "#pxK2", () => { S.k2 = !S.k2; if (!S.k2) ctx.hint(""); render(); });
       on(pane, "#pxK3", () => { S.k3 = !S.k3; if (S.k3 && Math.abs(deflect(S.l)) > .9) ctx.hint("දළ සන්තුලන ලක්ෂ්‍යය සොයා ගැනීමට පෙර ආරක්ෂක ප්‍රතිරෝධකය ඉවත් කිරීමෙන් ගැල්වනෝමීටරයට හානි විය හැක.", 3400); render(); });

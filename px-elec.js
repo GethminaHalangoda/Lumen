@@ -93,7 +93,7 @@
     }
     function wire2() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       const rs = pane.querySelector("#pxRh"); if (rs) rs.oninput = () => { S.rh = +rs.value; };
       on(pane, "#pxKey", () => { S.key = !S.key; if (!S.key) ctx.hint(""); render(); });
       on(pane, "#pxRec", () => {
@@ -193,7 +193,7 @@
     }
     function wire3() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       const js = pane.querySelector("#pxJ"), rdNow = () => { const r = pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); st.invalidate(); };
       if (js) js.oninput = () => { S.jockey = +js.value; rdNow(); };
       const nudge = dl => { S.jockey = Math.max(0, Math.min(100, Math.round((S.jockey + dl) * 10) / 10)); if (js) js.value = S.jockey; const o = js && js.closest(".px-slider")?.querySelector("output"); if (o) o.textContent = S.jockey.toFixed(1); rdNow(); };

@@ -239,7 +239,7 @@
     }
     function wire() {
       const pane = ctx.pane, on = (id, fn) => { const b = pane.querySelector(id); if (b) b.onclick = fn; }, inp = (id, fn) => { const s = pane.querySelector(id); if (s) s.oninput = () => fn(+s.value); };
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       inp("#pxScr", v => { S.screenD = v; drawScreen(); });
       on("#pxEst", () => { S.est = S.screenD; S.u = Math.round((S.est + 8) * 2) / 2; step = 2; render(); update(); ctx.scrollPane(); });
       inp("#pxU", v => { S.u = v; update(); }); inp("#pxP", v => { S.p = v; update(); }); inp("#pxEye", v => { S.eyeX = v; update(); });
@@ -341,7 +341,7 @@
     }
     function wire() {
       const pane = ctx.pane, on = (id, fn) => { const b = pane.querySelector(id); if (b) b.onclick = fn; }, inp = (id, fn) => { const s = pane.querySelector(id); if (s) s.oninput = () => fn(+s.value); };
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       inp("#pxU", v => { S.u = v; update(); }); inp("#pxX", v => { S.x = v; update(); }); inp("#pxEye", v => { S.eyeX = v; update(); });
       on("#pxEyeBtn", async () => { ctx.setViewBtn("eye"); await eye.enter(); update(); render(); });
       on("#pxGo", async () => { S.mirror = true; S.x = 4; update(); step = 2; render(); ctx.scrollPane(); if (!eye.on) { ctx.setViewBtn("eye"); await eye.enter(); render(); } });

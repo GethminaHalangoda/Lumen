@@ -108,7 +108,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); ctx.results.clear(); freshAll(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); ctx.results.clear(); freshAll(); render(); } });
       pane.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { S.test = +b.dataset.t; freshAll(); render(); });
       on(pane, "#pxFresh", () => { freshAll(); render(); });
       on(pane, "#pxDo", async () => {

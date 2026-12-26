@@ -13,7 +13,7 @@
   const camSet = (st, VIEWS, first) => { const o = st.orbit; o.minDist = 8; o.maxDist = 200; o.panLimit = 40; Object.assign(o, VIEWS[first]); o.target.copy(VIEWS[first].target); o.apply(); st.panCenter = VIEWS[first].target.clone(); };
   const tube = (R, pts, r, mat) => { const T = R.T; const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], p[2]))), 64, r, 10), mat); R.scene.add(m); return m; };
   const clearBtn = rows => rows.length ? '<button type="button" id="pxClear">මකන්න</button>' : "";
-  const wireClear = (ctx, render, extra) => on(ctx.pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); extra && extra(); render(); } });
+  const wireClear = (ctx, render, extra) => on(ctx.pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); extra && extra(); render(); } });
   /** A scale stick with cm marks (canvas texture). */
   const ruler = (R, len, w) => R.kit.canvasTex(128, 1024, (g, W, H) => { g.fillStyle = "#f3e7c6"; g.fillRect(0, 0, W, H); g.fillStyle = "#1d1d1d"; for (let i = 0; i <= len * 10; i++) { const y = H - 6 - i * (H - 12) / (len * 10), L = i % 10 === 0 ? 64 : i % 5 === 0 ? 44 : 26; g.fillRect(0, y, L, i % 10 === 0 ? 3 : 2); if (i % 10 === 0) { g.font = "bold 26px sans-serif"; g.fillText(String(i / 10), 70, y + 9); } } });
 

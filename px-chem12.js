@@ -169,7 +169,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු සටහන් මකන්නද?")) { for (const k in recG) delete recG[k]; for (const k in recB) delete recB[k]; save(); ctx.results.clear(); pick(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු සටහන් මකන්නද?")) { for (const k in recG) delete recG[k]; for (const k in recB) delete recB[k]; save(); ctx.results.clear(); pick(); render(); } });
       pane.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { S.part = +b.dataset.p; S.flyTo = -1; st.fly(S.part ? VIEWS.bal : VIEWS.shelf); render(); });
       pane.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
         if (+b.dataset.g !== S.i) { S.wrong++; b.disabled = true; ctx.hint(S.wrong >= 2 ? "මෙය " + GW[S.i][0] + " යි." : "නැවත උත්සාහ කරන්න", 2600); if (S.wrong < 2) return; }

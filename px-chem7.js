@@ -98,7 +98,7 @@
     }
     function wire2() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); render(); } });
       pane.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { S.sel = +b.dataset.s; S.asked = null; render(); });
       on(pane, "#pxCob", () => { S.cobalt = !S.cobalt; cob.visible = S.cobalt; render(); });
       on(pane, "#pxClean", async () => {
@@ -207,7 +207,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); fresh(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); fresh(); render(); } });
       pane.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { S.test = +b.dataset.t; fresh(); render(); });
       on(pane, "#pxFresh", () => { fresh(); render(); });
       on(pane, "#pxDo", async () => {
@@ -259,7 +259,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in ans) delete ans[k]; save(); reset(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in ans) delete ans[k]; save(); reset(); render(); } });
       on(pane, "#pxAgain", () => { reset(); render(); });
       on(pane, "#pxDo", async () => {
         const m = MN[S.k]; S.busy = true; render(); st.fly(lab.VIEWS.tubes);
@@ -323,7 +323,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); fresh(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු නිරීක්ෂණ මකන්නද?")) { for (const k in obs) delete obs[k]; save(); fresh(); render(); } });
       pane.querySelectorAll("[data-t]").forEach(b => b.onclick = () => { S.test = +b.dataset.t; fresh(); render(); });
       on(pane, "#pxDo", async () => {
         const x = T23[S.test], res = S.k === 0 ? x.r : x.x; S.busy = true; render(); st.fly(lab.VIEWS.tubes);

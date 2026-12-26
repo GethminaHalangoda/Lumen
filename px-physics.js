@@ -556,7 +556,7 @@
     function wire() {
       const pane = ctx.pane, on = (id, f) => { const b = pane.querySelector(id); if (b) b.onclick = f; };
       pane.querySelectorAll("[data-pr]").forEach(b => b.onclick = () => { setPrism(+b.dataset.pr); render(); });
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       if (step === 1) on("#pxGo", () => { pane.querySelector("#pxGo").disabled = true; markEdges(); });
       if (step === 2) { on("#pxAutoO", () => placeO(0.36, true)); on("#pxGo", startSighting); }
       if (step === 3) {

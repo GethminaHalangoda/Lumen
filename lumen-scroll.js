@@ -66,7 +66,7 @@
     if (drag) { if (!raf) raf = requestAnimationFrame(place); return; }
     const s = e.target === document ? root() : e.target;
     if (!(s instanceof Element) || !worth(s)) return;
-    if (s.scrollHeight - s.clientHeight < 2) return;
+    if (s.scrollHeight - s.clientHeight < 2 || s.closest(".lp-w")) return;      // not on the wheels of the time picker
     show(s);
   }, { capture: true, passive: true });
   addEventListener("resize", () => { if (el) place(); }, { passive: true });

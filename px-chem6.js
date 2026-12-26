@@ -170,7 +170,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       wireSpeed(pane, S);
       on(pane, "#pxW1", async () => {
         S.busy = true; render(); const home = bt.position.clone();
@@ -290,7 +290,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       wireSpeed(pane, S);
       on(pane, "#pxW", async () => {
         S.busy = true; render();
@@ -397,7 +397,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       wireSpeed(pane, S);
       pane.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { S.sel = +b.dataset.p; render(); });
       on(pane, "#pxA", async () => {
@@ -489,7 +489,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { S.rec = {}; save(); ctx.results.clear(); S.cur = "A"; S.phase = 0; cup.reset(d.t); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { S.rec = {}; save(); ctx.results.clear(); S.cur = "A"; S.phase = 0; cup.reset(d.t); render(); } });
       wireSpeed(pane, S);
       on(pane, "#pxStir", () => { cup.stir = 3; });
       const startLog = () => { cup.logging = true; cup.t = 0; cup.log = []; cup.stir = 3; };

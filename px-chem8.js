@@ -78,7 +78,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       flowWire(pane, tt);
       on(pane, "#pxPrep", async () => {
         S.busy = true; render(); tt.fill(Math.round(rnd(.1, 1) * 20) / 20); tt.setFlask(0, null);
@@ -169,7 +169,7 @@
     const rdVf = () => { const r = ctx.pane.querySelector("#pxVf"); if (r) r.innerHTML = '<div><small>ෆ්ලාස්කුවේ පරිමාව</small><b>' + (S.vol >= 99.5 && S.vol <= 100.05 ? "සලකුණ මත" : S.vol > 100.05 ? "සලකුණ ඉක්මවා ඇත!" : "සලකුණට පහළින්") + "</b></div>"; };
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       flowWire(pane, tt);
       on(pane, "#pxW", async () => {
         S.busy = true; render();
@@ -306,7 +306,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       flowWire(pane, tt);
       on(pane, "#pxW", async () => { S.busy = true; render(); bal.show(m.toFixed(3) + " g"); await st.tween(1200, () => {}); bal.show("0.000 g"); vf.salt = true; vf.vis(); S.step = 2; S.busy = false; st.fly(VIEWS.vflask); render(); });
       on(pane, "#pxDis", async () => {

@@ -134,7 +134,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { tab = { add: {}, rem: {} }; save(); S.phase = "add"; S.m = 0; S.maxKink = 0; vis(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { tab = { add: {}, rem: {} }; save(); S.phase = "add"; S.m = 0; S.maxKink = 0; vis(); render(); } });
       on(pane, "#pxSet", async () => { dead.visible = pan.visible = true; vis(); S.set = true; step = 2; st.fly(VIEWS.scale); render(); });
       const move = dm => {
         S.m = Math.round((S.m + dm) * 10) / 10; S.maxKink = Math.max(S.maxKink, kinkAt(S.m)); S.wobEnd = performance.now() + 1400; vis(); render();
@@ -249,7 +249,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-w]").forEach(b => b.onclick = async () => { S.wash++; render(); if (S.wash === 3) { await st.tween(500, () => {}); step = 2; render(); } });
       const ts = pane.querySelector("#pxTilt"); if (ts) ts.oninput = () => { S.tilt = +ts.value; const l = pane.querySelector("#pxLv"); if (l) l.textContent = Math.abs(S.tilt) < .1 ? "තිරස් ✓" : "ඇල වී ඇත"; vis(); };
       on(pane, "#pxLvOk", () => { if (Math.abs(S.tilt) >= .1) { ctx.hint("ස්ප්‍රීතු මට්ටමේ බුබුල මැදට පැමිණෙන තුරු නළය සකසන්න", 2600); return; } step = 3; st.fly(VIEWS.all); render(); });

@@ -457,7 +457,7 @@
     }
     function wire() {
       const pane = ctx.pane, on = (id, f) => { const b = pane.querySelector(id); if (b) b.onclick = f; }, inp = (id, f) => { const s = pane.querySelector(id); if (s) s.oninput = () => f(+s.value); };
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       inp("#pxFe", v => { S.fe = v; sp.draw(); }); inp("#pxFt", v => { S.ft = v; sp.draw(); });
       inp("#pxFc", v => { S.fc = v; sp.draw(); }); inp("#pxSlit", v => { S.slitW = v; sp.draw(); });
       inp("#pxPsi", v => { S.psi = v; sp.update(); sp.draw(); const tip = pane.querySelector(".px-step .px-tip"); if (tip) tip.textContent = bothLit() ? "✓ ආලෝකය මුහුණත් දෙක මතම වැටේ." : "ආලෝකය එක් මුහුණතක් මත පමණක් වැටේ. මේසය තවත් කරකවන්න."; const g = pane.querySelector("#pxGo"); if (g) g.disabled = !(bothLit() && Math.abs(S.psi) < 14); });
@@ -575,7 +575,7 @@
     }
     function wire() {
       const pane = ctx.pane, on = (id, f) => { const b = pane.querySelector(id); if (b) b.onclick = f; }, inp = (id, f) => { const s = pane.querySelector(id); if (s) s.oninput = () => f(+s.value); };
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       inp("#pxTel", v => { S.alpha = v; sp.update(); sp.draw(); sync(); });
       pane.querySelectorAll("[data-tf]").forEach(b => b.onclick = () => { S.alpha = norm360(S.alpha + (+b.dataset.tf) / 60); sp.update(); sp.draw(); sync(); });
       inp("#pxPsi", v => { S.psi = v; sp.update(); sp.draw(); });

@@ -115,7 +115,7 @@
       wireRead(ctx, "pxRd", (g, W, H) => cfg.draw(g, W, H, live), live, cfg.lc, add, cfg.readHint);
       const cv = pane.querySelector("#pxRdCv"); if (cv && !pane.querySelector("#pxRd")) cfg.draw(cv.getContext("2d"), cv.width, cv.height, live);
       on(pane, "#pxAuto", () => add(live));
-      on(pane, "#pxReset", () => { if (!confirm("සියලු පාඨාංක මකා මුල සිට ආරම්භ කරන්නද?")) return; S.lcOk = false; S.zOk = false; S.vals = {}; S.q = cfg.quants[0].id; PX.store.set("px-" + cfg.key, null); d = { z: cfg.zero(), base: {} }; cfg.quants.forEach(x => d.base[x.id] = x.base * (1 + rnd(-x.spread, x.spread))); PX.store.set("px-" + cfg.key, d); save(); ctx.results.clear(); render(); });
+      on(pane, "#pxReset", async () => { if (!await LumenPick.ask("සියලු පාඨාංක මකා මුල සිට ආරම්භ කරන්නද?")) return; S.lcOk = false; S.zOk = false; S.vals = {}; S.q = cfg.quants[0].id; PX.store.set("px-" + cfg.key, null); d = { z: cfg.zero(), base: {} }; cfg.quants.forEach(x => d.base[x.id] = x.base * (1 + rnd(-x.spread, x.spread))); PX.store.set("px-" + cfg.key, d); save(); ctx.results.clear(); render(); });
     }
     render();
     return { render };

@@ -446,7 +446,7 @@
     }
     function wire() {
       const pane = ctx.pane, on = (id, fn) => { const b = pane.querySelector(id); if (b) b.onclick = fn; };
-      on("#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on("#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       on("#pxPP", async () => { fly("flask"); await st.tween(700, k => { S.pp = true; fMat.color.copy(lerpHex(0xf4f8ff, colour().c, k, T)); }); S.curve.push([0, pH(0)]); visuals(); step = 2; render(); });
       pane.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.flow = +b.dataset.f; render(); });
       on("#pxDrop", () => { S.flow = 0; S.va = Math.min(49, S.va + .05); S.curve.push([S.va, pH(S.va, S.warm)]); visuals(); render(); });

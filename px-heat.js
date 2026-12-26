@@ -203,7 +203,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => { S.speed = +b.dataset.sp; render(); });
       on(pane, "#pxBurn", () => { S.burner = !S.burner; heat.on(S.burner); if (!S.burner) ctx.hint("ජලය කලතා, පාඨාංක නිශ්චල වන තුරු රැඳී සිටින්න", 2600); render(); });
       on(pane, "#pxStir", () => { S.stir = 3; });

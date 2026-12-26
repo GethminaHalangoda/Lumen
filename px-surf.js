@@ -112,7 +112,7 @@
     const rd = () => { const r = ctx.pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); };
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); S.aR = []; S.bR = []; render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); S.aR = []; S.bR = []; render(); } });
       pane.querySelectorAll("[data-w]").forEach(b => b.onclick = async () => { S.wash++; render(); if (S.wash === 3) { await st.tween(400, () => {}); step = 2; render(); } });
       on(pane, "#pxHang", () => { S.hung = true; slide.visible = true; step = 3; st.fly(VIEWS.slide); render(); });
       const js = pane.querySelector("#pxJy");
@@ -221,7 +221,7 @@
     }
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { S.h1 = S.h2 = null; S.dx = []; S.dy = []; ctx.results.clear(); step = 2; S.beaker = true; vis(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { S.h1 = S.h2 = null; S.dx = []; S.dy = []; ctx.results.clear(); step = 2; S.beaker = true; vis(); render(); } });
       pane.querySelectorAll("[data-w]").forEach(b => b.onclick = async () => { S.wash++; render(); if (S.wash === 3) { await st.tween(400, () => {}); step = 2; st.fly(VIEWS.tip); render(); } });
       const js = pane.querySelector("#pxJy");
       const rd = () => { const r = pane.querySelector("#pxRd"); if (r) r.innerHTML = readout(); vis(); };
@@ -361,7 +361,7 @@
     st.tick(dt => { hvT += dt; if (hvT > 120 && step === 1) { hvT = 0; const e = ctx.pane.querySelector("#pxHv"); if (e) e.textContent = S.H.toFixed(2) + " cm"; } return true; });
     function wire() {
       const pane = ctx.pane;
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { S.rd = {}; S.dx = []; S.dy = []; S.frozen = null; S.beaker = true; ctx.results.clear(); step = 1; vis(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { S.rd = {}; S.dx = []; S.dy = []; S.frozen = null; S.beaker = true; ctx.results.clear(); step = 1; vis(); render(); } });
       pane.querySelectorAll("[data-r]").forEach(b => b.onclick = () => { S.rate = +b.dataset.r; pane.querySelectorAll("[data-r]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); vis(); });
       on(pane, "#pxCatch", () => {
         if (S.rate === 0) { ctx.hint("පළමුව T₁ විවෘත කර බුබුළු සෑදීමට ඉඩ හරින්න", 2400); return; }

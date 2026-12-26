@@ -68,7 +68,7 @@
     }
     function wire() {
       const pane = ctx.pane, cv = pane.querySelector("#pxEye");
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-side]").forEach(b => b.onclick = () => { S.side = b.dataset.side; render(); });
       const vs = pane.querySelector("#pxV"); if (vs) vs.oninput = () => { S.v = +vs.value; vis(); draw(cv); };
       const nudge = dv => { S.v = Math.max(0, Math.min(13, Math.round((S.v + dv) * 1000) / 1000)); if (vs) vs.value = S.v; vis(); draw(cv); };
@@ -151,7 +151,7 @@
     }
     function wire() {
       const pane = ctx.pane, cv = pane.querySelector("#pxSight");
-      on(pane, "#pxClear", () => { if (confirm("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
+      on(pane, "#pxClear", async () => { if (await LumenPick.ask("සියලු පාඨාංක මකන්නද?")) { ctx.results.clear(); render(); } });
       pane.querySelectorAll("[data-i]").forEach(b => b.onclick = () => { S.i = +b.dataset.i; S.placed = false; S.theta = 40; render(); });
       on(pane, "#pxPlace", () => { if (emerg(S.i) == null) { ctx.hint("නිර්ගත කිරණයක් නැත; වෙනත් පතන කෝණයක් තෝරන්න.", 2400); return; } S.placed = true; render(); });
       const ts = pane.querySelector("#pxTh"); if (ts) ts.oninput = () => { S.theta = +ts.value; vis(); sight(cv); };
