@@ -468,6 +468,16 @@
       en: "Parts of the light microscope and using it", mins: 15, c1: "#e9f6ec", c2: "#bfe3c8"
     },
     {
+      id: "em_b3", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio7.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 3",
+      title: "සෛලීය සංඝටකවල ව්‍යුහ අවබෝධ කර ගැනීම සඳහා ඉලෙක්ට්‍රෝන අණ්වීක්ෂීය ඡායාරූප භාවිතය",
+      en: "Electron micrographs of cells", mins: 20, c1: "#eceff3", c2: "#c3cad4"
+    },
+    {
+      id: "divide_b4", file: ["px-chem2.js", "px-bio.js", "px-bio4.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 4",
+      title: "අණ්වීක්ෂීය කදා භාවිතයෙන් අනූනනයේ සහ ඌනනයේ විවිධ අවස්ථා හඳුනා ගැනීම",
+      en: "Stages of mitosis and meiosis", mins: 20, c1: "#fbe9f3", c2: "#e6b7d2"
+    },
+    {
       id: "amylase_b5", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio1.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 5",
       title: "එන්සයිම ක්‍රියාකාරීත්වය ආදර්ශනය සහ එන්සයිම ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි උෂ්ණත්වයේ බලපෑම නිර්ණය කිරීම සඳහා විද්‍යාගාර පරීක්ෂණ (පිෂ්ටය - ඇමයිලේස්)",
       en: "Starch and amylase: effect of temperature on enzyme rate", mins: 20, c1: "#efeafd", c2: "#cfc3f5"
@@ -478,9 +488,44 @@
       en: "Audus apparatus: rate of photosynthesis", mins: 20, c1: "#e6f7e4", c2: "#b4e0ae"
     },
     {
+      id: "leaf_b7", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio5.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 7",
+      title: "ප්‍රභාසංශ්ලේෂණය සඳහා ඇති අනුවර්තනවලට විශේෂ අවධානය යොමු කරමින් C₃ සහ C₄ ශාක පත්‍ර හරස්කඩ ඡේද අණ්වීක්ෂීය නිරීක්ෂණය",
+      en: "C3 and C4 leaf sections", mins: 15, c1: "#e9f6df", c2: "#b9dd9c"
+    },
+    {
       id: "resp_b8", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio2.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 8",
       title: "ප්‍රරෝහණය වන බීජ යොදා ගනිමින් ශ්වසන ශීඝ්‍රතාව සහ ශ්වසන ලබ්ධිය නිර්ණය කිරීම",
       en: "Respirometer: respiration of germinating seeds and RQ", mins: 20, c1: "#fdeaea", c2: "#f3bcbc"
+    },
+    {
+      id: "cyano_b9", file: ["px-chem2.js", "px-bio.js", "px-bio4.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 9",
+      title: "ආලෝක අණ්වීක්ෂයෙන් නිරීක්ෂණය කර බැක්ටීරියා සහ සයනොබැක්ටීරියා අතර වෙනස හඳුනා ගැනීම",
+      en: "Bacteria and cyanobacteria under the microscope", mins: 15, c1: "#e5f5ee", c2: "#aedcc6"
+    },
+    {
+      id: "emcyano_b10", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio7.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 10",
+      title: "බැක්ටීරියා සහ සයනොබැක්ටීරියාවල රූපවිද්‍යාත්මක ලක්ෂණ අධ්‍යයනය සඳහා ඉලෙක්ට්‍රෝන අණ්වීක්ෂීය ඡායාරූප භාවිතය",
+      en: "Electron micrographs of bacteria and cyanobacteria", mins: 15, c1: "#e8f0ef", c2: "#b7cfcb"
+    },
+    {
+      id: "tissue_b16", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio5.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 16",
+      title: "ආලෝක අණ්වීක්ෂය භාවිතයෙන් ශාක පටකවල සෛල ප්‍රභේදවල විශේෂ ලක්ෂණ හඳුනා ගැනීම",
+      en: "Cell types of plant tissues", mins: 20, c1: "#eaf5ea", c2: "#b5dcb8"
+    },
+    {
+      id: "primary_b17", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio5.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 17",
+      title: "ද්වි බීජපත්‍රි හා ඒක බීජපත්‍රි ප්‍රාථමික මුල හා ප්‍රාථමික කඳේ හරස්කඩ ඡේද නිරීක්ෂණය",
+      en: "Primary stem and root sections", mins: 20, c1: "#fbeef0", c2: "#ecc0c8"
+    },
+    {
+      id: "wood_b18", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio5.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 18",
+      title: "ද්විබීජපත්‍රි කාෂ්ඨයේ/දැවයේ හරස්කඩවල අණ්වීක්ෂීය හා මහේක්ෂීය ව්‍යූහ අධ්‍යයනය",
+      en: "Secondary thickening and wood", mins: 15, c1: "#fdf3dc", c2: "#ecd08e"
+    },
+    {
+      id: "stoma_b19", file: ["px-chem2.js", "px-bio.js", "px-bio4.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 19",
+      title: "ආලෝක අන්වීක්ෂය භාවිතයෙන් පූටිකා හා වාසිදුරුවල ව්‍යූහය නිරීක්ෂණය",
+      en: "Stomata and lenticels", mins: 15, c1: "#eef6e0", c2: "#c5dda0"
     },
     {
       id: "rhoeo_b20", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio3.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 20",
@@ -496,6 +541,36 @@
       id: "potometer_b22", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio3.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 22",
       title: "පානමානය භාවිතයෙන් ශාක පත්‍ර හා ප්‍රරෝහවල උත්ස්වේදන ශීඝ්‍රතාව නිර්ණය",
       en: "Ganong's potometer: rate of transpiration", mins: 15, c1: "#e3f3fb", c2: "#acd8ee"
+    },
+    {
+      id: "animal_b23", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 23",
+      title: "විවිධ සත්ත්ව පටක අණ්වීක්ෂයෙන් නිරීක්ෂණය කිරීම සහ ඒවා හඳුනා ගැනීම",
+      en: "Animal tissues under the microscope", mins: 30, c1: "#fcebf1", c2: "#efbfd0"
+    },
+    {
+      id: "digest_b24", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 24",
+      title: "රූපසටහන් හා ආකෘති භාවිත කරමින් මානව ආහාර ජීරණ පද්ධතියේ ව්‍යුහය විස්තර කිරීම",
+      en: "The human digestive system", mins: 25, c1: "#fdece6", c2: "#f0c0ae"
+    },
+    {
+      id: "circ_b25", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio9.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 25",
+      title: "නිදර්ශක/ ආකෘති සහ රූපසටහන් භාවිතයෙන් මිනිස් රුධිර සංසරණ පද්ධතිය සංවිධානය වී ඇති ආකාරය විස්තර කිරීම",
+      en: "The heart and circulation", mins: 25, c1: "#fde8e8", c2: "#efb0b0"
+    },
+    {
+      id: "breath_b26", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio9.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 26",
+      title: "රූප සටහන් හා ආකෘති භාවිතයෙන් මානව ශ්වසන පද්ධතිය අධ්‍යයනය සහ ව්‍යායාම මඟින් ශ්වසන වේගයට හා නාඩි වේගයට ඇති බලපෑම නිරික්ෂණය",
+      en: "The respiratory system and the effect of exercise", mins: 25, c1: "#e6f3fb", c2: "#b0d6ee"
+    },
+    {
+      id: "excr_b27", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio10.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 27",
+      title: "චාට් සටහන් (charts) හා රූපසටහන් භාවිතයෙන් සතුන්ගේ ප්‍රධාන බහිස්ස්‍රාවි ව්‍යූහ විස්තර කිරීම",
+      en: "Excretory structures of animals", mins: 30, c1: "#fdf4dc", c2: "#ecd394"
+    },
+    {
+      id: "nerve_b28", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio10.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 28",
+      title: "ආකෘති/ රූපසටහන් භාවිතයෙන් මානව ස්නායු පද්ධතියේ සංවිධානය විස්තර කිරීම",
+      en: "The human nervous system", mins: 25, c1: "#fbeae8", c2: "#e6b8b3"
     }
   ];
   const defs = {};            // registered practicals (from their files)
@@ -506,7 +581,7 @@
      ============================================================ */
   let filter = "all", query = "";
   // everyday spellings and names, so searching for them still finds the handbook title
-  const ALSO = { food_b1: "ආහාර පරීක්ෂා බෙනඩික්ට් අයඩින් බයියුරෙට් සුඩාන්", scope_b2: "අන්වීක්ෂය microscope", amylase_b5: "ඇමයිලේස් එන්සයිම", audus_b6: "ඕඩස් ප්‍රභාසංස්ලේෂණය", resp_b8: "ශ්වසනමානය", rhoeo_b20: "විශූනතාව", waterpot_b21: "අර්තාපල්", potometer_b22: "ගැනොංග් පානමානය", vern1: "වර්නියර් කැලිපරය", tmic4: "චලිත අන්වීක්ෂය", pend10: "සරල ලෝලකය", sono12: "සොනෝමීටරය", sono13: "සොනෝමීටරය", depth16: "චලිත අන්වීක්ෂය", searle30: "සර්ල් ක්‍රමය", cell31: "ශුෂ්ක කෝෂය", slide40: "අන්වීක්ෂ කදාව", jaeger42: "යේගර් ක්‍රමය", flame10: "දැල්ල පරීක්ෂාව", tit36: "Na2CO3 HCl ෆිනොල්ප්තලීන්" };
+  const ALSO = { food_b1: "ආහාර පරීක්ෂා බෙනඩික්ට් අයඩින් බයියුරෙට් සුඩාන්", scope_b2: "අන්වීක්ෂය microscope", amylase_b5: "ඇමයිලේස් එන්සයිම", audus_b6: "ඕඩස් ප්‍රභාසංස්ලේෂණය", resp_b8: "ශ්වසනමානය", rhoeo_b20: "විශූනතාව", waterpot_b21: "අර්තාපල්", potometer_b22: "ගැනොංග් පානමානය", em_b3: "ඉලෙක්ට්‍රෝන අන්වීක්ෂය සෛලය electron microscope organelles", divide_b4: "සෛල විභාජනය අනූනනය ඌනනය mitosis meiosis", leaf_b7: "පත්‍ර හරස්කඩ C3 C4 leaf", cyano_b9: "බැක්ටීරියා නොස්ටොක් ඇනබීනා nostoc anabaena", emcyano_b10: "ඉලෙක්ට්‍රෝන අන්වීක්ෂය බැක්ටීරියා", tissue_b16: "ශාක පටක මෘදුස්තර ශෛලම ප්ලෝයම plant tissue", primary_b17: "මුල කඳ හරස්කඩ root stem", wood_b18: "ද්විතීයික වර්ධනය දැව වාර්ෂික වලලු wood rings", stoma_b19: "පූටිකා වාසිදුරු අන්වීක්ෂය", animal_b23: "සත්ත්ව පටක අන්වීක්ෂය රුධිරය පේශි අස්ථි blood muscle bone", digest_b24: "ආහාර ජීරණ පද්ධතිය ආමාශය අක්මාව stomach liver", circ_b25: "හෘදය හදවත රුධිර සංසරණය heart", breath_b26: "ශ්වසන පද්ධතිය පෙනහළු lungs", excr_b27: "වකුගඩුව බහිස්ස්‍රාවය kidney nephron", nerve_b28: "මොළය ස්නායු පද්ධතිය brain", vern1: "වර්නියර් කැලිපරය", tmic4: "චලිත අන්වීක්ෂය", pend10: "සරල ලෝලකය", sono12: "සොනෝමීටරය", sono13: "සොනෝමීටරය", depth16: "චලිත අන්වීක්ෂය", searle30: "සර්ල් ක්‍රමය", cell31: "ශුෂ්ක කෝෂය", slide40: "අන්වීක්ෂ කදාව", jaeger42: "යේගර් ක්‍රමය", flame10: "දැල්ල පරීක්ෂාව", tit36: "Na2CO3 HCl ෆිනොල්ප්තලීන්" };
   const numOf = p => (p.no.match(/[\d.]+/) || [""])[0];          // "පරීක්ෂණ අංක 21.1" -> "21.1"
   /** Search: a number finds the practical with that NIE number (24, 21.1; "2" shows 20–29), words search the titles. */
   function matches(p) {
@@ -537,7 +612,7 @@
       [["all", "සියල්ල"], ["physics", "භෞතික විද්‍යාව"], ["chemistry", "රසායන විද්‍යාව"], ["biology", "ජීව විද්‍යාව"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + "</button>").join("") + "</div>" +
       '<label class="px-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="pxQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="පරීක්ෂණ අංකයෙන් සොයන්න (උදා. 24)" aria-label="පරීක්ෂණ අංකයෙන් හෝ නමෙන් සොයන්න" value="' + esc(query) + '"></label>' +
       '<div class="px-grid" id="pxGrid">' + cardsHtml() + "</div>" +
-      '<p class="px-soon">භෞතික විද්‍යා සහ රසායන විද්‍යා ප්‍රායෝගික අත්පොත් දෙකේම සියලු පරීක්ෂණ 88 මෙහි ඇත. ජීව විද්‍යාව පරීක්ෂණ 8ක් ද ඇත; ඉතිරි ඒවා ඉක්මනින් එකතු වේ.</p>';
+      '<p class="px-soon">භෞතික විද්‍යා සහ රසායන විද්‍යා ප්‍රායෝගික අත්පොත් දෙකේම සියලු පරීක්ෂණ 88 මෙහි ඇත. ජීව විද්‍යාව පරීක්ෂණ 23ක් ද ඇත; ඉතිරි ඒවා ඉක්මනින් එකතු වේ.</p>';
   }
   document.addEventListener("input", e => {
     if (e.target.id !== "pxQ") return;

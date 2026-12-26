@@ -476,6 +476,9 @@ html:not([data-tab="timer"]):not([data-tab="ranking"]) body::before,html:not([da
 .row .name{display:flex;align-items:center;gap:6px}.row .name>span:first-child{overflow:hidden;text-overflow:ellipsis}
 .vb{width:16px;height:16px;flex:none}
 /* the owner's crown */
+#authBtn .nm .modb{margin-left:6px}.vb.modb{vertical-align:-.22em;display:inline-block;width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3CradialGradient id='g'%3E%3Cstop stop-color='%238383f7'/%3E%3Cstop offset='.62' stop-color='%239a9dfb'/%3E%3Cstop offset='1' stop-color='%237f86ff'/%3E%3C/radialGradient%3E%3Cpath fill='url(%23g)' d='M12.00 0.03L12.78 0.14L13.52 0.44L14.21 0.87L14.86 1.34L15.48 1.76L16.11 2.09L16.78 2.30L17.52 2.44L18.31 2.56L19.10 2.75L19.84 3.06L20.46 3.54L20.94 4.16L21.25 4.90L21.44 5.69L21.56 6.48L21.70 7.22L21.91 7.89L22.24 8.52L22.66 9.14L23.13 9.79L23.56 10.48L23.86 11.22L23.97 12.00L23.86 12.78L23.56 13.52L23.13 14.21L22.66 14.86L22.24 15.48L21.91 16.11L21.70 16.78L21.56 17.52L21.44 18.31L21.25 19.10L20.94 19.84L20.46 20.46L19.84 20.94L19.10 21.25L18.31 21.44L17.52 21.56L16.78 21.70L16.11 21.91L15.48 22.24L14.86 22.66L14.21 23.13L13.52 23.56L12.78 23.86L12.00 23.97L11.22 23.86L10.48 23.56L9.79 23.13L9.14 22.66L8.52 22.24L7.89 21.91L7.22 21.70L6.48 21.56L5.69 21.44L4.90 21.25L4.16 20.94L3.54 20.46L3.06 19.84L2.75 19.10L2.56 18.31L2.44 17.52L2.30 16.78L2.09 16.11L1.76 15.48L1.34 14.86L0.87 14.21L0.44 13.52L0.14 12.78L0.03 12.00L0.14 11.22L0.44 10.48L0.87 9.79L1.34 9.14L1.76 8.52L2.09 7.89L2.30 7.22L2.44 6.48L2.56 5.69L2.75 4.90L3.06 4.16L3.54 3.54L4.16 3.06L4.90 2.75L5.69 2.56L6.48 2.44L7.22 2.30L7.89 2.09L8.52 1.76L9.14 1.34L9.79 0.87L10.48 0.44L11.22 0.14Z'/%3E%3Cpath d='M12 5.1L18.4 7.7V11.4C18.4 15.1 15.9 17.8 12 19.3 8.1 17.8 5.6 15.1 5.6 11.4V7.7Z' fill='none' stroke='white' stroke-width='1.75' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+:is(#_,html) #noteBox.good .card{border:1.5px solid #2fae68;background:color-mix(in srgb,#2fae68 20%,var(--surface))}.note-box.good h2{color:#157a43}:root[data-theme="dark"] .note-box.good h2{color:#6fe3a1}.note-box.good .ban-ic{background:color-mix(in srgb,#2fae68 24%,transparent)}.note-box.good .ban-ic .vb{width:38px;height:38px}.note-box.good .btn{background:#1d8a50;color:#fff}
+:is(#_,html) #banBox.red .card{border:1.5px solid #e5484d;background:color-mix(in srgb,#e5484d 20%,var(--surface))}.ban-box.red h2{color:#b4232a}:root[data-theme="dark"] .ban-box.red h2{color:#ff8f94}.ban-box.red .ban-ic{background:color-mix(in srgb,#e5484d 26%,transparent);color:#d93d42}:root[data-theme="dark"] .ban-box.red .ban-ic{color:#ff8f94}
 .vb.crown{width:19px;height:19px;fill:none;stroke:#ffa347;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
 :root:not([data-theme="dark"]) .vb.crown{stroke:#c05f00}
 .inb-t .vb.crown{width:15px;height:15px}#authBtn .nm .crown{margin-left:6px}
@@ -728,6 +731,8 @@ html:not([data-ver="1"]) .verified-only{display:none!important}
 .subj-send{font-size:.8rem;min-width:0}
 .send-card{max-width:440px;text-align:left;padding:24px;max-height:88vh;display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .send-card h2{margin:0;font-size:1.1rem}
+.fr-card{padding:18px 20px!important;margin-bottom:12px}.fr-card h2{margin:0 0 10px;font-size:1.08rem}.fr-card .field{width:100%}.fr-list{list-style:none;margin:0;padding:0}.fr-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);min-width:0}.fr-row:first-child{border-top:0}.fr-w{flex:1;min-width:0}.fr-w b{display:flex;align-items:center;gap:6px;min-width:0}.fr-w b>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr-w small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fr-a{display:flex;gap:8px;flex:none}.fr-a .btn{min-height:42px;padding-inline:16px}.fr-t{color:var(--muted);font-size:.88rem;font-weight:600}
+@media(max-width:480px){.fr-row:has(.fr-a .btn+.btn){flex-wrap:wrap}.fr-a:has(.btn+.btn){flex-basis:100%}.fr-a .btn+.btn,.fr-a:has(.btn+.btn) .btn{flex:1}}
 .sd-list{overflow:auto;max-height:190px;display:grid;gap:6px;align-content:start}
 .sd-user,.sd-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
 .sd-user:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -1302,7 +1307,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.2.10">
+<link rel="stylesheet" href="practicals.css?v=5.2.11">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1648,6 +1653,9 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
       <button class="tab" role="tab" id="tab-pulse" aria-controls="panel-pulse" aria-selected="false" data-tab="pulse" tabindex="-1">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>Pulse
       </button>
+      <button class="tab" role="tab" id="tab-friends" aria-controls="panel-friends" aria-selected="false" data-tab="friends" tabindex="-1">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.300c2 .8 3.300 2.700 3.500 5.700"/></svg>Friends
+      </button>
       <button class="tab" role="tab" id="tab-subjects" aria-controls="panel-subjects" aria-selected="false" data-tab="subjects" tabindex="-1">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.4"/></svg>Subjects
       </button>
@@ -1868,6 +1876,7 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
         <div class="stat card"><span>This week</span><strong id="stWeek">0m</strong></div>
         <div class="stat card"><span>Total points</span><strong id="stPts">0.0</strong></div>
       </div>
+      <div class="pg-acts"><button type="button" class="btn" data-send="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Send progress</button><button type="button" class="btn ghost" data-send="report"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Report lost time</button></div>
       <section class="card m-streak m-only"><div class="m-streak-h"><b id="mStrTitle">0 day streak</b><span id="mBest">Best: 0 days</span></div><div class="days" id="mDays"></div><p class="m-str-note" id="mStrNote"></p></section>
       <div class="goal card" style="margin:0 0 14px">
         <h2>Daily goal</h2>
@@ -1950,6 +1959,12 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
         <ol class="rank" id="rankList"></ol>
         <div class="empty" id="rankEmpty" hidden></div>
       </div>
+    </section>
+
+    <!-- ---------- FRIENDS ---------- -->
+    <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends" hidden>
+      <div class="card fr-card" id="frFind"><h2>Find a friend</h2><input class="field" id="frQ" type="search" placeholder="Search by name" aria-label="Search students by name" autocomplete="off"></div>
+      <div id="frBody" aria-live="polite"></div>
     </section>
 
     <section class="panel" id="panel-preferences" role="tabpanel" aria-labelledby="tab-preferences" hidden>
@@ -2051,6 +2066,7 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
       </div></div>
       <div class="more-group" data-group="together"><h3>Together</h3><div class="card more-list">
         <button type="button" class="more-row" data-go="ranking"><span class="mr-ic" style="--c:#eab308"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/></svg></span><span class="mr-t">Rankings<small>Today and all time</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="more-row" data-go="friends" id="moreFriends"><span class="mr-ic" style="--c:#f472b6"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.4-4 3-6 6.500-6s6.100 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.300c2 .8 3.300 2.700 3.500 5.700"/></svg></span><span class="mr-t">Friends<small>Add friends and send homework</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="more-row" data-go="pulse"><span class="mr-ic" style="--c:#22c55e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span><span class="mr-t">Pulse<small>Who is focusing now</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       </div></div>
       <div class="more-group" data-group="reflect"><h3>Reflect</h3><div class="card more-list">
@@ -2095,7 +2111,7 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
   <div class="welcome-card card send-card">
     <h2 id="sdTitle">Send homework</h2>
     <div class="sd-list" id="sdItems"></div>
-    <input class="field" id="sdSearch" type="search" placeholder="Search people by name or email" aria-label="Search people">
+    <input class="field" id="sdSearch" type="search" placeholder="Search your friends" aria-label="Search your friends">
     <div class="sd-list" id="sdUsers"></div>
     <input class="field" id="sdNote" type="text" maxlength="140" placeholder="Add a short note (optional)">
     <div class="row-btns"><button type="button" class="btn" id="sdSend" data-fx="ripple">Send</button><button type="button" class="btn ghost" id="sdCancel" data-fx="ripple">Cancel</button></div>
@@ -2125,12 +2141,14 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.2.10"></script>
-<script src="lumen-pick.js?v=5.2.10"></script>
-<script src="app.js?v=5.2.10"></script>
-<script src="visit.js?v=5.2.10" defer></script>
-<script src="film-card.js?v=5.2.10"></script>
-<script src="practicals.js?v=5.2.10"></script>
+<script src="firebase-config.js?v=5.2.11"></script>
+<script src="lumen-pick.js?v=5.2.11"></script>
+<script src="app.js?v=5.2.11"></script>
+<script src="visit.js?v=5.2.11" defer></script>
+<script src="lumen-send.js?v=5.2.11"></script>
+<script src="rank-cards.js?v=5.2.11"></script>
+<script src="film-card.js?v=5.2.11"></script>
+<script src="practicals.js?v=5.2.11"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

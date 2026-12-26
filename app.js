@@ -294,7 +294,7 @@
      TABS
      ============================================================ */
   const tabs = $$(".tab");
-  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", pastpapers: "Papers", subjects: "Subjects", admin: "Admin", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", preferences: "Preferences", more: "More" };
+  const titles = { timer: "Timer", tasks: "Tasks", quiz: "Quiz", practicals: "Practicals", pastpapers: "Papers", subjects: "Subjects", admin: "Admin", progress: "Progress", papers: "Paper progress", homework: "Homework", schedule: "Schedule", insights: "Insights", countdown: "Countdown", pulse: "Pulse", ranking: "Ranking", friends: "Friends", preferences: "Preferences", more: "More" };
   const navIndicator = $("#navIndicator");
   const segIndicator = $("#segIndicator");
   let currentTab = "timer";
@@ -1869,11 +1869,11 @@
      The subject chips live in a bottom sheet opened from the Focus screen.
      ============================================================ */
   const mq = matchMedia("(max-width: 760px)");
-  const MORE = ["practicals", "pastpapers", "subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "messaging", "admin"];
+  const MORE = ["practicals", "pastpapers", "subjects", "papers", "homework", "countdown", "pulse", "schedule", "insights", "preferences", "ranking", "friends", "messaging", "admin"];
   const NEWT = [];
   const mTitles = {
     timer: ["", "Lumen"], tasks: ["", "Tasks"], quiz: ["", "Quiz"], progress: ["", "Progress"], more: ["", "More"], ranking: ["", "Rankings"],
-    subjects: ["", "Subjects"], papers: ["", "Paper progress"], homework: ["", "Homework"], countdown: ["", "Countdown"], pulse: ["", "Pulse"],
+    subjects: ["", "Subjects"], papers: ["", "Paper progress"], homework: ["", "Homework"], countdown: ["", "Countdown"], pulse: ["", "Pulse"], friends: ["", "Friends"],
     preferences: ["", "Settings"], practicals: ["", "Practicals"], pastpapers: ["", "Papers"], schedule: ["", "Schedule"], insights: ["", "Insights"], messaging: ["", "Messaging"], admin: ["", "Admin"]
   };
   const placed = [];
@@ -2019,7 +2019,9 @@
   const OWNER = "MHp81LHP3MfLFx3jzLEhtrIiOq83";
   const CROWN = '<svg class="vb crown" viewBox="0 0 24 24" role="img" aria-label="Owner"><title>Owner of Lumen</title><path d="M2.500 4.500L6 16h12l3.500-11.500-5 5.500L12 4l-4.500 6zM5.500 20.500h13"/></svg>';
   const isOwner = u => !!u && (u.id || u.uid) === OWNER;
-  const badge = u => isOwner(u) ? CROWN : (u && (u.ver === true || isVer(u))) ? BADGE : "";
+  const MODB = '<span class="vb modb" role="img" aria-label="Moderator" title="Moderator"></span>';
+  const isMod = u => !!u && u.mod === true;                      // made by the owner on the Admin page; the database rules guard the flag
+  const badge = u => isOwner(u) ? CROWN : isMod(u) ? MODB : (u && (u.ver === true || isVer(u))) ? BADGE : "";
   const CHK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const oldM = x => Array.isArray(x) && x.some(i => i && /^\s*mathematics\s*$/i.test(i.subject || ""));
   const byKey = (by, k) => (by[k] || 0) + (k === "combined mathematics" ? by.mathematics || 0 : 0);
@@ -2208,7 +2210,7 @@
     try { if (u) localStorage.setItem("lumen-user", JSON.stringify({ name: u.displayName || "", photoURL: u.photoURL || "" })); else localStorage.removeItem("lumen-user"); } catch (e) { /* ignore */ }
     if (u) hideWelcome();
     else if (!flag.get()) { flag.set(); wel.hidden = false; $("#wSignIn").focus(); }   // new visitor, signed out
-    spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; noteDone = 0; stopSparks(); stopPulse(); adminClose(); seenAt = 0; kicked = false; sd.users = null; stopInbox();
+    spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; noteDone = 0; stopSparks(); stopPulse(); adminClose(); seenAt = 0; kicked = false; sd.users = null; stopInbox(); stopFriends();
     ref = u ? db.collection("users").doc(u.uid) : null;
     if (u) {
       hadUser = true;
@@ -2216,7 +2218,7 @@
       // Listen first: with offline persistence the saved profile arrives from the phone's cache at once,
       // instead of waiting for a server round trip. The server check below runs alongside.
       const myRef = ref;
-      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; if (me && isOwner(user)) prSet(me.pointsReset); render(); if (me && isOwner(user)) resetSweep(); else prFetch(); markHere(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
+      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; if (me && isOwner(user)) { prSet(me.pointsReset); cardSet(me.cardTheme); } render(); if (me && isOwner(user)) resetSweep(); else prFetch(); markHere(); listenSparks(); kickPresence(); startInbox(); startFriends(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
       try {
         // Ask the SERVER, never the phone's cache: offline (or with a stale cache) the cache can answer
         // "no profile" for an account that has one, and creating a new profile then would wipe it.
@@ -2271,6 +2273,10 @@
     const changed = r.at !== (PR.at || 0) || r.last !== (PR.last || 0); PR = r;
     if (changed) { try { localStorage.setItem("lumen-reset", JSON.stringify(r)); } catch (e) { /* ignore */ } prArm(); prPaint(); }
   };
+  // The look of the top three on Ranking (rank-cards.js). The owner chooses it on the Admin page; it is kept on the owner's profile as cardTheme.
+  let cardT = (() => { try { return localStorage.getItem("lumen-cards") || "space"; } catch (e) { return "space"; } })();
+  const cardSet = t => { t = typeof t === "string" && t ? t : "space"; if (t === cardT) return; cardT = t; try { localStorage.setItem("lumen-cards", t); } catch (e) { /* ignore */ } if (!$("#panel-ranking").hidden && rk.list) renderRank(); };
+  H.cards = { get: () => cardT, set: async t => { if (!user || !isOwner(user) || !ref) throw new Error("only the owner can do this"); await ref.update({ cardTheme: t }); cardSet(t); } };
   const prNow = () => PR.at && Date.now() >= PR.at ? PR.at : PR.last || 0;         // the reset that counts at this moment
   const prMid = at => { const d = new Date(at); return !d.getHours() && !d.getMinutes(); };
   /** Points earned after a moment, from the day records. A reset at midnight falls between two days; at any other time that day is split by its sessions. */
@@ -2296,7 +2302,7 @@
   }
   async function prFetch() {
     if (!user || isOwner(user) || Date.now() - prAt < 600000) return; prAt = Date.now();
-    try { const s = await db.collection("users").doc(OWNER).get(); if (s.exists) prSet(s.data().pointsReset); } catch (e) { prAt = 0; }
+    try { const s = await db.collection("users").doc(OWNER).get(); if (s.exists) { prSet(s.data().pointsReset); cardSet(s.data().cardTheme); } } catch (e) { prAt = 0; }
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { prFetch(); prArm(); } });
   setInterval(() => { if (!document.hidden) prFetch(); }, 660000);
@@ -2384,7 +2390,7 @@
     if (user && me && me.needsSubjects === true) openSubjPicker();
     const cached = !user && !authKnown && lastUser;        // returning visitor while Firebase is still restoring the account
     if (cached) { b.innerHTML = '<span class="avatar">' + av(lastUser) + '</span><span class="nm">' + esc(lastUser.name || "Account") + "</span>"; b.classList.add("signed"); }
-    else if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + (isOwner(user) ? CROWN : "") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
+    else if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + (isOwner(user) ? CROWN : isMod(me) ? MODB : "") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
     else { b.innerHTML = '<span class="d-only">Sign in with Google</span><span class="m-only">Sign in</span>'; b.classList.remove("signed"); b.removeAttribute("aria-label"); }
     if (me) {
       H.setLevel(levelOf(me));
@@ -2446,11 +2452,12 @@
     if (!on) { if (box) box.remove(); return; }
     if (H.timer.running) H.timer.pause();
     if (!box) {
-      box = document.createElement("div"); box.id = "banBox"; box.className = "ban-box"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-label", "Account suspended");
-      box.innerHTML = '<div class="card"><span class="ban-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/></svg></span><h2>Your account is suspended</h2><p id="banWhy"></p><p class="note">Think this is a mistake? Email support@lumenhq.online.</p><button type="button" class="btn" id="banOut">Log out</button></div>';
+      box = document.createElement("div"); box.id = "banBox"; box.className = "ban-box red"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-label", "You have been banned");
+      box.innerHTML = '<div class="card"><span class="ban-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.700 5.700l12.600 12.600"/></svg></span><h2 id="banT"></h2><p id="banWhy"></p><p class="note">Think this is a mistake? Email support@lumenhq.online.</p><button type="button" class="btn" id="banOut">Log out</button></div>';
       document.body.appendChild(box);
       $("#banOut").addEventListener("click", () => { if (auth) auth.signOut(); });
     }
+    $("#banT").textContent = "You have been banned by " + (me.bannedBy && !isOwner({ id: me.bannedBy }) ? "a Moderator of Lumen" : "the Owner of Lumen");
     $("#banWhy").textContent = me.banReason ? "Reason: " + me.banReason : "You can't use Lumen with this account right now.";
   }
 
@@ -2470,6 +2477,10 @@
       $("#noteOk").addEventListener("click", () => { const at = +box.dataset.at; noteDone = at; box.remove(); if (ref) ref.update({ adminSeen: at }).catch(() => {}); });
       setTimeout(() => { const b = $("#noteOk"); if (b) b.focus({ preventScroll: true }); }, 0);
     }
+    const rep = n.about === "report", good = n.about === "ver" || n.about === "mod";                 // good news is green and shows the new badge
+    $("#noteT").textContent = n.about === "mod" ? "You are now a moderator, chosen by the Owner of Lumen" : n.about === "ver" ? "You have been verified by the Owner of Lumen" : rep ? "Your report was answered" : "Your account was updated";
+    $("#noteT").nextElementSibling.textContent = good ? "Congratulations! This is what's new:" : rep ? "The Lumen team looked at what you sent:" : "The Lumen team changed this on your account:";
+    box.classList.toggle("good", good); if (good) $(".ban-ic", box).innerHTML = n.about === "mod" ? MODB : BADGE; $(".note", box).hidden = good;
     box.dataset.at = n.at; $("#noteL").innerHTML = items.map(x => "<li>" + esc(x) + "</li>").join("");
   }
 
@@ -2638,6 +2649,8 @@
     });
   }
   H.redrawProgress = () => { if (!$("#panel-progress").hidden) drawProg(false); };
+  // what lumen-send.js needs to draw a picture of the progress and to send a report
+  H.sendData = () => ({ user, me, db, range, D: daysOf(me), streak: streakInfo(), subjects: H.getSubjects(), fmt, dstr, ago, key, errMsg });
   try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(H.redrawProgress, 60)); } catch (e) { /* old browsers */ }   // chart colours follow the theme
 
   /* ---------- Quiz: one quiz per person per day; every right answer is +1 point ----------
@@ -2738,7 +2751,7 @@
 
   function qzCard(q) {
     const a = qzAns(q.id), right = QZ.right[q.id], answered = !!a;
-    const head = '<div class="qz-c-h"><span class="avatar">' + av(q) + '</span><div class="qz-c-who"><b>' + esc(q.name || "Someone") + (isOwner({ uid: q.uid }) ? CROWN : q.ver ? BADGE : "") + '</b><small>' + qzAgo(q) + '</small></div><span class="qz-subj">' + esc(q.subject) + '</span></div>';
+    const head = '<div class="qz-c-h"><span class="avatar">' + av(q) + '</span><div class="qz-c-who"><b>' + esc(q.name || "Someone") + (isOwner({ uid: q.uid }) ? CROWN : isMod(q) ? MODB : q.ver ? BADGE : "") + '</b><small>' + qzAgo(q) + '</small></div><span class="qz-subj">' + esc(q.subject) + '</span></div>';
     const opts = (q.opts || []).map((o, i) => {
       let cls = "qz-opt";
       if (answered && right !== undefined) { if (i === right) cls += " right"; else if (i === a.p) cls += " wrong"; }
@@ -2839,7 +2852,7 @@
     QZ.busy = true; const btn = $("#qzPost"); btn.disabled = true; btn.textContent = "Posting...";
     try {
       const id = qzToday(), day = dstr();
-      await qzCol().doc(id).set({ ...(levelOf(me) === "ol" ? { level: "ol" } : {}), uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: (me && me.photoURL) || user.photoURL || "", ver: isVer(me),
+      await qzCol().doc(id).set({ ...(levelOf(me) === "ol" ? { level: "ol" } : {}), ...(isMod(me) ? { mod: true } : {}), uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: (me && me.photoURL) || user.photoURL || "", ver: isVer(me),
         subject: $("#qzSubject").value.slice(0, 24), type: QZ.type, q: q.slice(0, 240), opts: opts.map(o => o.slice(0, 80)), key: await qzHash(id, QZ.pick), day, ts: Date.now(), n: 0, c: 0 });
       $("#qzQ").value = ""; QZ.pick = -1; qzCloseForm();
       const r = btn.getBoundingClientRect(); H.burst(r.left + r.width / 2, r.top, 16, 1);
@@ -2859,7 +2872,7 @@
   function startRank() {
     if (!user) { renderRank(); return; }
     if (rk.unsub) { renderRank(); return; }
-    rk.unsub = db.collection("users").limit(200).onSnapshot(s => { rk.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); const o = rk.list.find(u => u.id === OWNER); if (o) prSet(o.pointsReset); renderRank(); },
+    rk.unsub = db.collection("users").limit(200).onSnapshot(s => { rk.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); const o = rk.list.find(u => u.id === OWNER); if (o) { prSet(o.pointsReset); cardSet(o.cardTheme); } renderRank(); },
       e => { rk.unsub = null; const x = $("#rankEmpty"); x.hidden = false; x.textContent = errMsg("Rankings could not load", e); });
   }
   setInterval(() => { if (!$("#panel-ranking").hidden && rk.list) renderRank(); }, 30000);
@@ -2887,7 +2900,9 @@
     const rows = group.filter(u => u.banned !== true).map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
     const max = rows.length ? Math.max(rows[0].v, 1) : 1;
     empty.hidden = rows.length > 0; empty.textContent = "Nobody here yet. Save a session to take the first spot.";
-    list.innerHTML = rows.map((u, i) => '<li class="row spot' + (u.id === user.uid ? " me" : "") + '" data-fx="spot"><span class="pos">' + (i + 1) + '</span><span class="avatar">' + av(u) + '</span><span class="name two"><span class="nl"><span>' + esc(u.name) + "</span>" + badge(u) + (live(u) ? '<span class="live">Studying</span>' : "") + "</span>" + (bio(u) ? '<span class="bio" title="' + esc(bio(u)) + '">' + esc(bio(u)) + "</span>" : "") + '</span><span class="meter"><i style="--w:' + Math.round(u.v / max * 100) + '%"></i></span><span class="mins">' + (rk.cat === "alltime" ? u.v.toFixed(1) + " pts" : fmt(u.v)) + "</span></li>").join("");
+    const nc = i => i < 3 && window.LumenCards ? LumenCards.card(cardT, i) : null;
+    const html = rows.map((u, i) => { const c = nc(i); return '<li class="row spot' + (u.id === user.uid ? " me" : "") + (c ? " " + c.cls + '" style="' + c.style : "") + '" data-fx="spot">' + (c ? c.html : "") + '<span class="pos">' + (i + 1) + '</span><span class="avatar">' + av(u) + '</span><span class="name two"><span class="nl"><span>' + esc(u.name) + "</span>" + badge(u) + (live(u) ? '<span class="live">Studying</span>' : "") + "</span>" + (bio(u) ? '<span class="bio" title="' + esc(bio(u)) + '">' + esc(bio(u)) + "</span>" : "") + '</span><span class="meter"><i style="--w:' + Math.round(u.v / max * 100) + '%"></i></span><span class="mins">' + (rk.cat === "alltime" ? u.v.toFixed(1) + " pts" : fmt(u.v)) + "</span></li>"; }).join("");
+    if (rk.html !== html || !list.firstChild) { rk.html = html; list.innerHTML = html; }      // nothing new: the cards keep moving without a jump
   }
 
   /* ---------- Profile (Preferences tab) ---------- */
@@ -2896,8 +2911,8 @@
     $("#pName").value = me ? me.name || "" : ""; $("#pBio").value = me ? bioOf(me) : "";
     photo = me ? me.photoURL || "" : ""; goal = me && me.dailyGoal ? me.dailyGoal : 4; $("#goalOut").textContent = goal;
     $("#pAv").innerHTML = av({ name: me && me.name, photoURL: photo }); paintLevel($("#pLevel"), levelOf(me));
-    const own = isOwner(user), line = $("#pOwner"); line.hidden = !own;          // "name + crown / Owner", only on the owner's own profile
-    if (own) line.innerHTML = "<b>" + esc((me && me.name) || "") + CROWN + "</b><small>Owner</small>";
+    const own = isOwner(user), md = !own && !!user && isMod(me), line = $("#pOwner"); line.hidden = !own && !md;          // "name + badge / Owner or Moderator", only on their own profile
+    if (own || md) line.innerHTML = "<b>" + esc((me && me.name) || "") + (own ? CROWN : MODB) + "</b><small>" + (own ? "Owner" : "Moderator") + "</small>";
   }
   $("#pLevel").addEventListener("click", async e => {           // saved straight away
     const b = e.target.closest("[data-lv]"); if (!b) return;
@@ -2939,6 +2954,8 @@
         const ss = await ref.collection("sessions").get();
         for (let i = 0; i < ss.docs.length; i += 400) { const b = db.batch(); ss.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
       } catch (e) { /* nothing to clean up */ }
+      try { const rs = await db.collection("reports").where("uid", "==", user.uid).get(); await Promise.all(rs.docs.map(d => d.ref.delete())); } catch (e) { /* no reports */ }
+      try { const fs = await db.collection("friends").where("users", "array-contains", user.uid).get(); await Promise.all(fs.docs.map(d => d.ref.delete())); } catch (e) { /* no friends */ }
       await ref.delete(); await user.delete();
     };
     try {
@@ -2963,7 +2980,7 @@
     if (!user || !db) return;
     const p = force === false ? null : presenceNow();
     const photo = me && me.photoURL && me.photoURL.length < 20000 ? me.photoURL : "";
-    const base = { uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: photo, email: user.email, verified: !!(me && me.verified), level: levelOf(me) };
+    const base = { uid: user.uid, name: (me && me.name) || user.displayName || "Student", photoURL: photo, email: user.email, verified: !!(me && me.verified), level: levelOf(me), ...(isMod(me) ? { mod: true } : {}) };
     db.collection("presence").doc(user.uid).set(p ? Object.assign(base, p) : Object.assign(base, { status: "idle", endTime: 0, updatedAt: Date.now() })).catch(() => {});
     clearInterval(hbTimer); hbTimer = p && p.mode === "stopwatch" ? setInterval(() => presenceSync(), 15 * 60000) : null;
   }
@@ -3040,7 +3057,7 @@
   }
   setInterval(() => { if (user && sparkDay !== dstr()) listenSparks(); }, 60000);
 
-  /* ---------- Send homework (verified users only) and the inbox ---------- */
+  /* ---------- Send homework (verified users, to their friends only) and the inbox ---------- */
   const sd = { users: null, items: [], ids: new Set(), pick: null, q: "" };
   H.openSend = async opt => {
     if (!user) { login(); return; }
@@ -3050,21 +3067,90 @@
     Object.assign(sd, { items: list, ids: new Set(list.map(x => x.id)), pick: null, q: "" });
     $("#sdTitle").textContent = opt.id ? "Send homework" : "Send " + opt.subject + " homework";
     $("#sdSearch").value = ""; $("#sdNote").value = ""; renderSendItems();
-    $("#sdUsers").innerHTML = '<p class="empty">Loading people...</p>'; $("#sendDlg").hidden = false;
-    if (!sd.users) {
-      try { sd.users = (await db.collection("users").limit(300).get()).docs.map(d => Object.assign({}, d.data(), { id: d.id })).filter(u => u.id !== user.uid); }
-      catch (e) { H.toast(errMsg("Could not load people", e)); sd.users = []; }
-    }
-    renderSendUsers();
+    $("#sdUsers").innerHTML = '<p class="empty">Loading friends...</p>'; $("#sendDlg").hidden = false;
+    await loadPeople(); renderSendUsers();
   };
+  /** Everyone a student can find, once per visit. Friends beyond the first 300 accounts are fetched one by one. */
+  let peopleLoading = null;
+  function loadPeople() {
+    if (peopleLoading) return peopleLoading;
+    const uid = user && user.uid; if (!uid) return Promise.resolve();
+    return peopleLoading = (async () => {
+      try {
+        if (!sd.users) { const l = (await db.collection("users").limit(300).get()).docs.map(d => Object.assign({}, d.data(), { id: d.id })).filter(u => u.id !== uid); if (user && user.uid === uid) sd.users = l; }
+        const miss = fr.list.map(other).filter(id => sd.users && !sd.users.some(u => u.id === id));
+        for (const s of await Promise.all(miss.map(id => db.collection("users").doc(id).get()))) if (s.exists && sd.users) sd.users.push(Object.assign({}, s.data(), { id: s.id }));
+        fr.fail = false;
+      } catch (e) { fr.fail = true; H.toast(errMsg("Could not load people", e)); }
+      peopleLoading = null;
+    })();
+  }
+
+  /* ---------- Friends: a request, an answer, a list ----------
+     One document per pair, friends/{smaller uid}_{larger uid}: { users, from, to, fromName, toName, state: "pending" | "yes", ts }.
+     Only the person who was asked can accept; either one can delete it (decline, cancel or remove). Homework goes only to friends. */
+  const fr = { list: [], unsub: null, q: "", err: "" };
+  const other = f => f.from === (user && user.uid) ? f.to : f.from, pairId = (a, b) => a < b ? a + "_" + b : b + "_" + a;
+  const areFriends = id => fr.list.some(f => f.state === "yes" && other(f) === id);
+  const frSeen = () => { try { return new Set(JSON.parse(localStorage.getItem("lumen-friends-seen") || "[]")); } catch (e) { return new Set(); } };
+  function startFriends() {
+    if (!user || fr.unsub) return; const uid = user.uid;
+    fr.unsub = db.collection("friends").where("users", "array-contains", uid).limit(300).onSnapshot(s => {
+      if (!user || user.uid !== uid) return;
+      fr.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); fr.err = "";
+      const seen = frSeen(), news = fr.list.filter(f => (f.state === "yes" ? f.from === uid : f.to === uid) && !seen.has(f.id + f.state));    // told once: a new request, or a request that was accepted
+      if (news.length) {
+        const f = news[0]; H.toast(news.length > 1 ? "You have news in Friends" : f.state === "yes" ? (f.toName || "Someone") + " is now your friend" : (f.fromName || "Someone") + " wants to be your friend");
+        news.forEach(x => seen.add(x.id + x.state)); try { localStorage.setItem("lumen-friends-seen", JSON.stringify([...seen].slice(-300))); } catch (e) { /* ignore */ }
+      }
+      frBadge(); if (!$("#panel-friends").hidden) { renderFriends(); loadPeople().then(renderFriends); } if (!$("#sendDlg").hidden) renderSendUsers();
+    }, e => { fr.unsub = null; fr.err = errMsg("Friends could not load", e); if (!$("#panel-friends").hidden) renderFriends(); });
+  }
+  function stopFriends() { if (fr.unsub) { fr.unsub(); fr.unsub = null; } fr.list = []; fr.q = ""; fr.err = ""; peopleLoading = null; const q = $("#frQ"); if (q) q.value = ""; frBadge(); if (!$("#panel-friends").hidden) renderFriends(); }
+  const asked = () => fr.list.filter(f => f.state === "pending" && user && f.to === user.uid);
+  function frBadge() {
+    const n = asked().length;
+    ["#tab-friends", "#moreFriends .mr-t"].forEach(s => { const p = $(s); if (!p) return; let b = $(".rep-n", p); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement("span"); b.className = "rep-n"; const sm = $("small", p); if (sm) p.insertBefore(b, sm); else p.appendChild(b); } b.textContent = n > 99 ? "99+" : n; b.setAttribute("aria-label", n + " friend requests"); });
+  }
+  function openFriends() { startFriends(); renderFriends(); if (user) loadPeople().then(renderFriends); }
+  function renderFriends() {
+    const box = $("#frBody"); if (!box) return; $("#frFind").hidden = !user;
+    if (!user) { box.innerHTML = '<div class="card fr-card"><p class="empty">Sign in with Google to add friends.</p></div>'; return; }
+    const all = new Map((sd.users || []).map(u => [u.id, u])), who = f => all.get(other(f)) || { id: other(f), name: f.from === user.uid ? f.toName : f.fromName };
+    const li = (u, sub, acts) => '<li class="fr-row" data-uid="' + esc(u.id) + '"><span class="avatar">' + av(u) + '</span><div class="fr-w"><b><span>' + esc(u.name || "Student") + "</span>" + badge(u) + "</b><small>" + esc(sub) + '</small></div><div class="fr-a">' + acts + "</div></li>";
+    const btn = (a, t, ghost) => '<button type="button" class="btn small' + (ghost ? " ghost" : "") + '" data-fr="' + a + '">' + t + "</button>";
+    const card = (h, rows, empty) => rows.length || empty ? '<div class="card fr-card"><h2>' + h + "</h2>" + (rows.length ? '<ul class="fr-list">' + rows.join("") + "</ul>" : '<p class="empty">' + empty + "</p>") + "</div>" : "";
+    const inc = asked(), out = fr.list.filter(f => f.state === "pending" && f.from === user.uid), yes = fr.list.filter(f => f.state === "yes").map(who).sort((a, b) => (a.name || "").localeCompare(b.name || "")), t = dstr();
+    const q = fr.q.trim().toLowerCase(), found = q.length < 2 ? null : (sd.users || []).filter(u => u.banned !== true && (isOwner(user) || isOwner(u) || levelOf(u) === levelOf(me)) && (u.name || "").toLowerCase().includes(q)).slice(0, 20);
+    const act = u => { const f = fr.list.find(x => other(x) === u.id); return !f ? btn("add", "Add friend") : f.state === "yes" ? '<span class="fr-t">Friends</span>' : f.to === user.uid ? btn("yes", "Accept") : '<span class="fr-t">Requested</span>'; };
+    box.innerHTML = (fr.err ? '<div class="card fr-card"><p class="empty">' + esc(fr.err) + "</p></div>" : "") +
+      (found ? card("People", found.map(u => li(u, bioOf(u), act(u))), sd.users ? "No one found with that name." : fr.fail ? "People could not load. Check your connection and open this page again." : "Loading people...") : "") +
+      card("Friend requests", inc.map(f => li(who(f), "Wants to be your friend", btn("yes", "Accept") + btn("no", "Decline", 1)))) +
+      card("Your friends" + (yes.length ? " · " + yes.length : ""), yes.map(u => li(u, "Studied " + fmt((daysOf(u)[t] && daysOf(u)[t].total) || 0) + " today", btn("del", "Remove", 1))), "No friends yet. Search for a name above and send a request.") +
+      card("Waiting for an answer", out.map(f => li(who(f), "Request sent", btn("cancel", "Cancel", 1))));
+  }
+  $("#frQ").addEventListener("input", e => { fr.q = e.target.value; renderFriends(); });
+  $("#frBody").addEventListener("click", async e => {
+    const b = e.target.closest("[data-fr]"); if (!b || !user) return;
+    const id = b.closest(".fr-row").dataset.uid, a = b.dataset.fr, u = (sd.users || []).find(x => x.id === id) || {}, f = fr.list.find(x => other(x) === id), name = u.name || (f && (f.from === user.uid ? f.toName : f.fromName)) || "Student", doc = db.collection("friends").doc(pairId(user.uid, id));
+    if (a === "del" && !await LumenPick.ask("Remove " + name + " from your friends?", { note: "You can't send each other homework any more. You can add them again later.", yes: "Remove" })) return;
+    b.disabled = true;
+    try {
+      if (a === "add") { await doc.set({ users: [user.uid, id], from: user.uid, to: id, fromName: String((me && me.name) || "Student").slice(0, 60), toName: String(name).slice(0, 60), state: "pending", ts: Date.now() }); H.toast("Friend request sent to " + name); }
+      if (a === "yes") { await doc.update({ state: "yes", ts: Date.now() }); H.toast(name + " is now your friend"); }
+      if (a === "no" || a === "cancel" || a === "del") { await doc.delete(); H.toast(a === "no" ? "Request declined" : a === "cancel" ? "Request cancelled" : name + " was removed"); }
+    } catch (err) { H.toast(errMsg("Could not change your friends", err)); if (b.isConnected) b.disabled = false; }
+  });
   function renderSendItems() {
     $("#sdItems").innerHTML = sd.items.length === 1
       ? '<div class="sd-item"><span><b>' + esc(sd.items[0].lesson) + "</b> <small>" + esc(sd.items[0].subject) + "</small></span></div>"
       : sd.items.map(x => '<label class="sd-item"><input type="checkbox" value="' + esc(x.id) + '"' + (sd.ids.has(x.id) ? " checked" : "") + "><span><b>" + esc(x.lesson) + "</b> <small>" + esc(x.subject) + "</small></span></label>").join("");
   }
   function renderSendUsers() {
-    const q = sd.q.trim().toLowerCase(), rows = (sd.users || []).filter(u => (isOwner(user) || levelOf(u) === levelOf(me)) && (!q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q))).slice(0, 40);
-    $("#sdUsers").innerHTML = rows.length ? rows.map(u => '<label class="sd-user"><input type="radio" name="sdu" value="' + esc(u.id) + '"' + (sd.pick && sd.pick.id === u.id ? " checked" : "") + '><span class="avatar">' + av(u) + "</span><span><b>" + esc(u.name || "Unnamed") + badge(u) + "</b><small>" + esc(u.email || "") + "</small></span></label>").join("") : '<p class="empty">No one found.</p>';
+    const q = sd.q.trim().toLowerCase(), mine = (sd.users || []).filter(u => areFriends(u.id)), rows = mine.filter(u => !q || (u.name || "").toLowerCase().includes(q)).slice(0, 40);
+    if (sd.pick && !areFriends(sd.pick.id)) sd.pick = null;
+    if (!mine.length) { $("#sdUsers").innerHTML = '<p class="empty">You can send homework to your friends only. You have no friends yet.</p><button type="button" class="btn ghost" id="sdAdd">Add friends</button>'; $("#sdAdd").addEventListener("click", () => { $("#sendDlg").hidden = true; H.showTab("friends"); }); return; }
+    $("#sdUsers").innerHTML = rows.length ? rows.map(u => '<label class="sd-user"><input type="radio" name="sdu" value="' + esc(u.id) + '"' + (sd.pick && sd.pick.id === u.id ? " checked" : "") + '><span class="avatar">' + av(u) + "</span><span><b>" + esc(u.name || "Unnamed") + badge(u) + "</b><small>" + esc(bioOf(u)) + "</small></span></label>").join("") : '<p class="empty">No friend found with that name.</p>';
   }
   $("#sdSearch").addEventListener("input", e => { sd.q = e.target.value; renderSendUsers(); });
   $("#sdItems").addEventListener("change", e => { const i = e.target; if (i.type === "checkbox") { if (i.checked) sd.ids.add(i.value); else sd.ids.delete(i.value); } });
@@ -3072,7 +3158,7 @@
   $("#sdCancel").addEventListener("click", () => { $("#sendDlg").hidden = true; });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#sendDlg").hidden) $("#sendDlg").hidden = true; });
   $("#sdSend").addEventListener("click", async () => {
-    if (!sd.pick) { H.toast("Choose who to send it to"); return; }
+    if (!sd.pick || !areFriends(sd.pick.id)) { H.toast("Choose a friend to send it to"); return; }
     const chosen = sd.items.filter(x => sd.ids.has(x.id));
     if (!chosen.length) { H.toast("Pick at least one homework"); return; }
     const note = $("#sdNote").value.trim().slice(0, 140), ts = Date.now(); $("#sdSend").disabled = true;
@@ -3119,16 +3205,23 @@
 
   /* ---------- Admin: give or remove the verified badge ---------- */
   const isAdmin = () => !!user && user.email === ADMIN;
-  let admLoading = null, admTries = 0;
+  const modHere = () => !!user && isMod(me) && me.banned !== true;     // a moderator gets a smaller Admin page: users to ban and quizzes to remove
+  let admLoading = null, admTries = 0, repSub = null;
   function adminSync() {   // the Admin tab, its row under More and its card in Settings exist only for the owner
-    const on = isAdmin();
+    const own = isAdmin(), on = own || modHere();
+    $("#adminCard p").textContent = own ? "Only you can see this. Visits, who is studying now, badges, moderators, ranking cards and bans." : "You are a moderator. Remove quizzes and ban students who misuse Lumen.";
+    { const s = $("#moreAdmin small"); if (s) s.textContent = own ? "What is happening on Lumen" : "Quizzes and bans"; }
     ["#adminCard", "#tab-admin", "#moreAdmin"].forEach(s => { const c = $(s); if (c && c.hidden === on) c.hidden = !on; });
     if (!on && !$("#panel-admin").hidden) H.showTab("timer");
+    // how many reports wait for an answer, shown on the Admin tab and its row under More
+    const mark = n => ["#tab-admin", "#moreAdmin .mr-t"].forEach(s => { const p = $(s); if (!p) return; let b = $(".rep-n", p); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement("span"); b.className = "rep-n"; const sm = $("small", p); if (sm) p.insertBefore(b, sm); else p.appendChild(b); } b.textContent = n > 99 ? "99+" : n; b.setAttribute("aria-label", n + " reports waiting"); });
+    if (own && db && !repSub) repSub = db.collection("reports").where("state", "==", "open").limit(100).onSnapshot(s => mark(s.docs.length), () => mark(0));
+    if (!own && repSub) { repSub(); repSub = null; mark(0); }
   }
   // The page itself lives in admin.js, which is only downloaded for the owner. The database rules decide what works, not this check.
   function adminOpen() {
-    if (!isAdmin()) { H.showTab("timer"); return; }
-    const box = $("#panel-admin"), here = () => isAdmin() && !box.hidden;
+    if (!isAdmin() && !modHere()) { H.showTab("timer"); return; }
+    const box = $("#panel-admin"), here = () => (isAdmin() || modHere()) && !box.hidden;
     const note = (h, retry) => {   // the page is never left empty: it says what it is waiting for, or offers to try again
       if (!here()) return;
       box.innerHTML = '<div class="card" role="status" style="padding:20px"><b>' + h + "</b>" + (retry ? '<p style="margin:6px 0 14px;color:var(--muted)">Check your connection, then try again.</p><button type="button" class="btn">Try again</button>' : "") + "</div>";
@@ -3136,7 +3229,7 @@
     };
     if (!window.LumenAdmin) note("Loading the Admin page…");
     adminLoad().then(() => {
-      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, bioOf, level: levelOf, key, pts, points: pointsOf, resetAt: prNow, streak: streakInfo, FV: firebase.firestore.FieldValue });
+      if (here()) LumenAdmin.show({ mod: !isAdmin(), H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, bioOf, level: levelOf, key, pts, points: pointsOf, resetAt: prNow, streak: streakInfo, FV: firebase.firestore.FieldValue });
     }).catch(e => { console.error("Admin page:", e); note("The Admin page could not load", true); });
   }
   // One download at a time; a slow or failed one is given up after 20 seconds so the next try starts afresh.
@@ -3159,6 +3252,7 @@
     if (name === "pulse") startPulse(); else stopPulse();
     if (name === "progress") { H.place($("#rngInd"), $('#rngSeg [aria-pressed="true"]'), false); drawProg(true); }
     else if (name === "ranking") startRank();
+    else if (name === "friends") openFriends();
     else if (name === "preferences") { if (!dirty) fillProfile(); adminSync(); }
     if (name === "admin") adminOpen(); else adminClose();
     if (name === "quiz") { if (user) startQuizFeed(); setTimeout(renderQuiz, 0); } else if (!$("#qzForm").hidden && !$("#qzQ").value.trim()) qzCloseForm();

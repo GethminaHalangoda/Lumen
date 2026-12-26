@@ -49,7 +49,7 @@
     return { n, set, is: (c, r) => c >= 0 && c < FC && r >= 0 && r < FR ? set.has(r * FC + c) : PX.bio.rng(Math.abs(r * 173 + c * 911 + i * 77) + 5)() < p };
   }
   const at20 = (c, r) => [(c - (FC - .5) / 2) * W20 + ((r % 2 + 2) % 2) * W20 / 2, (r - (FR - 1) / 2) * H20];
-  function hexa(g, x, y, s) { g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + s * Math.sin(k * Math.PI / 3), y + s * Math.cos(k * Math.PI / 3)); g.closePath(); }
+  const hexa = (g, x, y, s) => PX.bio.cellPath(g, PX.bio.hexPts(x, y, s, 10), .1);
   function cell20(g, x, y, gone, strong, seed, fine) {
     const q = PX.bio.rng(seed); hexa(g, x, y, S20); g.fillStyle = gone ? "#f3ecee" : ["#a14f9e", "#ab5ba6", "#96468f"][Math.floor(q() * 3)]; g.fill();
     if (gone) { const s = S20 * (.8 - .2 * strong), a = q() * 7, m = S20 * (.1 + .08 * strong), X = x + Math.cos(a) * m, Y = y + Math.sin(a) * m, pt = k => { const r = s * (.86 + .16 * Math.sin(k * 2.4 + a)); return [X + r * Math.cos(k / 8 * 6.283), Y + r * Math.sin(k / 8 * 6.283)]; }, md = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2]; g.beginPath(); g.moveTo(...md(pt(7), pt(0))); for (let k = 0; k < 8; k++) g.quadraticCurveTo(...pt(k), ...md(pt(k), pt((k + 1) % 8))); g.closePath(); g.fillStyle = "#7f2f86"; g.fill(); if (fine) { g.strokeStyle = "#5c1e64"; g.lineWidth = 2; g.stroke(); } }

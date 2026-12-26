@@ -7,7 +7,7 @@
    ============================================================ */
 (function () {
   "use strict";
-  let K = null, subs = [], tick = 0, users = null, pres = [], visits = null, visitErr = "", usersErr = "", quizzes = [], open = "", arm = "", q = "", filter = "all", max = 40, ed = null;
+  let K = null, subs = [], tick = 0, users = null, pres = [], visits = null, visitErr = "", usersErr = "", quizzes = [], open = "", arm = "", q = "", filter = "all", max = 40, ed = null, reps = null, repErr = "", rp = null, mod = false;
   const CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const num = n => Number(n || 0).toLocaleString("en-US");
   const ms = v => !v ? 0 : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 : 0;
@@ -69,6 +69,8 @@
 :root[data-theme="dark"] .own-sum.bad{color:#ff9aac}
 .own-warn{padding:14px 18px!important;margin-bottom:12px;font-size:.9rem;line-height:1.5}
 .own-warn b{display:block;margin-bottom:2px}
+#ownC .own-cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ownC .own-cs button{display:grid;gap:4px;padding:8px;border:2px solid var(--line);border-radius:20px;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0}#ownC .own-cs button[aria-pressed="true"]{border-color:var(--accent)}#ownC .own-cs em{font-style:normal;font-weight:600;font-size:.86rem;padding:5px 4px 2px}
+#ownC .own-mini.nc.nc.nc{--h:34px;--fx:36px;display:block;height:34px;border-radius:11px;text-align:left}#ownC .own-mini b{position:absolute;left:11px;top:7px;font:400 1.25rem/1 "Lumen Digits",sans-serif;color:var(--cn)}.own-none{display:grid;place-items:center;height:110px;border-radius:11px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--muted);font-size:.86rem}
 @media (max-width:1100px){.own-tiles{grid-template-columns:repeat(2,1fr)}.own-two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.own-ed .field{width:62px!important;padding-inline:10px!important}.own-ed .own-er{gap:8px}.own-er>span:first-child{flex-basis:90px}.own-tile{padding:14px 15px!important}.own-tile>b{font-size:1.8rem}.own-card{padding:16px!important}.own-d{padding-left:0}.own-fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px}.own-fl button{flex:none}}`;
     document.head.appendChild(st);
@@ -76,26 +78,33 @@
 
   /* ---------- page ---------- */
   function build() {
-    K.box.innerHTML =
+    mod = !!K.mod;                                             // a moderator sees only users (to ban) and quizzes (to remove)
+    const users = '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Users</h2><span id="ownUN"></span></div><div class="own-tools"><input class="field" id="ownQ" type="search" placeholder="Search by name' + (mod ? "" : " or email") + '" aria-label="Search users" autocomplete="off"></div>' +
+      '<div class="own-fl" id="ownF" role="group" aria-label="Filter users">' + [["all", "All"], ["today", "Here today"], ["new", "New this week"], ["al", "A/L"], ["ol", "O/L"], ["ver", "Verified"], ["mod", "Moderators"], ["ban", "Banned"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("") + "</div>" +
+      '<ul class="own-list" id="ownU"></ul><button type="button" class="btn ghost" id="ownMore" hidden style="margin-top:12px">Show more</button></div>';
+    const zq = '<div class="card own-card"><div class="own-h"><h2>Quizzes this week</h2><span id="ownQN"></span></div><ul class="own-list own-scroll" id="ownZ"></ul></div>';
+    K.box.innerHTML = mod ? '<div class="card own-card" style="margin-bottom:12px"><div class="own-h" style="margin:0 0 6px"><h2>You are a moderator</h2>' + K.badge({ mod: true }) + '</div><p style="margin:0;color:var(--muted);line-height:1.5">Remove quizzes that break the rules, and ban students who misuse Lumen. The owner sees who banned whom.</p></div>' + users + zq :
       '<div id="ownWarn"></div><div class="own-tiles" id="ownTiles"></div>' +
       '<div class="own-two"><div class="card own-card"><div class="own-h"><h2>Visits</h2><span>Last 14 days</span></div><p class="own-read" id="ownRead"></p><div class="own-bars" id="ownBars"></div><div class="own-x" id="ownX"></div></div>' +
       '<div class="card own-card"><div class="own-h"><h2>Studying now</h2><span class="own-live" id="ownNowN"></span></div><ul class="own-list own-scroll" id="ownNow"></ul></div></div>' +
-      '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Users</h2><span id="ownUN"></span></div><div class="own-tools"><input class="field" id="ownQ" type="search" placeholder="Search by name or email" aria-label="Search users" autocomplete="off"></div>' +
-      '<div class="own-fl" id="ownF" role="group" aria-label="Filter users">' + [["all", "All"], ["today", "Here today"], ["new", "New this week"], ["al", "A/L"], ["ol", "O/L"], ["ver", "Verified"], ["ban", "Banned"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("") + "</div>" +
-      '<ul class="own-list" id="ownU"></ul><button type="button" class="btn ghost" id="ownMore" hidden style="margin-top:12px">Show more</button></div>' +
-      '<div class="card own-card" id="ownR" style="margin-bottom:12px"></div>' +
-      '<div class="own-two" style="margin-bottom:0"><div class="card own-card"><div class="own-h"><h2>Latest activity</h2></div><ul class="own-list own-scroll" id="ownA"></ul></div>' +
-      '<div class="card own-card"><div class="own-h"><h2>Quizzes this week</h2><span id="ownQN"></span></div><ul class="own-list own-scroll" id="ownZ"></ul></div></div>';
+      '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Reports</h2><span id="ownPN"></span></div><ul class="own-list" id="ownP"></ul></div>' +
+      users +
+      '<div class="card own-card" id="ownC" style="margin-bottom:12px"></div><div class="card own-card" id="ownR" style="margin-bottom:12px"></div>' +
+      '<div class="own-two" style="margin-bottom:0"><div class="card own-card"><div class="own-h"><h2>Latest activity</h2></div><ul class="own-list own-scroll" id="ownA"></ul></div>' + zq + "</div>";
     const $ = K.$;
     $("#ownQ").value = q;
     $("#ownQ").addEventListener("input", e => { q = e.target.value; max = 40; ed = null; drawUsers(); });
     $("#ownF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; max = 40; ed = null; K.$$("#ownF button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); drawUsers(); });
     $("#ownMore").addEventListener("click", () => { max += 40; ed = null; drawUsers(); });
     $("#ownU").addEventListener("click", onUser); ["input", "change"].forEach(n => $("#ownU").addEventListener(n, onEdit));
+    if (!mod) {
     const bar = e => { const b = e.target.closest(".own-bar"); if (b) readDay(+b.dataset.i); };
     ["pointerover", "focusin", "click"].forEach(n => $("#ownBars").addEventListener(n, bar));
     $("#ownBars").addEventListener("pointerleave", () => readDay(13));
+    $("#ownP").addEventListener("click", onReport); $("#ownP").addEventListener("input", paintReport);
     $("#ownR").addEventListener("click", onReset); ["input", "change"].forEach(n => $("#ownR").addEventListener(n, () => paintReset()));
+    $("#ownC").addEventListener("click", onCards);
+    }
     $("#ownZ").addEventListener("click", async e => {
       const b = e.target.closest("[data-del]"); if (!b) return;
       if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirm"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Delete"; } }, 3500); return; }
@@ -112,6 +121,7 @@
     return [...m.values()].sort((a, b) => (a.start || 9e15) - (b.start || 9e15));
   }
   function drawNow() {
+    if (mod) return;
     const L = studying();
     K.$("#ownNowN").textContent = plural(L.length, "person", "people");
     K.$("#ownNow").innerHTML = L.length ? L.map(p => '<li><span class="avatar">' + K.av(p.u) + '</span><div class="own-w"><b><span>' + K.esc(p.name || "Student") + "</span>" + K.badge(p.u) + "</b><small>" + (p.sub ? K.esc(p.sub) + " · " + (p.mode === "pomodoro" ? "Pomodoro" : "Stopwatch") : "Hidden from the Pulse room") + '</small></div><span class="own-t"' + (p.start ? ' data-start="' + Number(p.start) + '">' + clock((Date.now() - p.start) / 1000) : ">") + "</span></li>").join("")
@@ -119,6 +129,7 @@
   }
 
   function drawTiles() {
+    if (mod) return;
     if (!users) { K.$("#ownTiles").innerHTML = '<div class="card own-tile"><span>' + (usersErr ? K.esc(usersErr) : "Loading…") + "</span></div>"; return; }
     const v = (visits && visits[K.dstr()]) || {}, wk = Date.now() - 7 * 864e5, sum = f => users.reduce((a, u) => a + f(u), 0), n = f => users.filter(f).length;
     const src = [["app", "app"], ["web", "web app"], ["home", "website"]].filter(x => v[x[0]]).map(x => num(v[x[0]]) + " " + x[1]).join(" · ");
@@ -130,7 +141,7 @@
       tile("Focus time today", K.H.num(K.fmt(sum(u => today(u).total || 0))), plural(sum(u => (today(u).s || []).length), "session") + " saved") +
       tile("All users", num(users.length), num(n(u => K.level(u) === "al")) + " A/L · " + num(n(u => K.level(u) === "ol")) + " O/L · " + num(n(u => ms(u.createdAt) > wk)) + " new this week") +
       tile("New today", num(n(u => isToday(ms(u.createdAt)))), "Accounts created today") +
-      tile("Verified", num(n(u => K.isVer(u))), "Blue badge or crown") +
+      tile("Verified", num(n(u => K.isVer(u))), num(n(u => u.mod === true)) + " moderators") +
       tile("Banned", num(n(u => u.banned)), "Can't study, post or appear");
   }
 
@@ -152,8 +163,8 @@
   function drawUsers() {
     if (!users) { K.$("#ownU").innerHTML = '<li class="empty">' + (usersErr ? K.esc(usersErr) : "Loading users…") + "</li>"; return; }
     const s = q.trim().toLowerCase(), wk = Date.now() - 7 * 864e5;
-    const F = { all: () => true, today: u => isToday(lastSeen(u)), new: u => ms(u.createdAt) > wk, al: u => K.level(u) === "al", ol: u => K.level(u) === "ol", ver: u => K.isVer(u), ban: u => !!u.banned }[filter];
-    const L = users.filter(u => F(u) && (!s || (u.name || "").toLowerCase().includes(s) || (u.email || "").toLowerCase().includes(s))).sort((a, b) => (filter === "new" ? ms(b.createdAt) - ms(a.createdAt) : lastSeen(b) - lastSeen(a)) || (a.name || "").localeCompare(b.name || ""));
+    const F = { all: () => true, today: u => isToday(lastSeen(u)), new: u => ms(u.createdAt) > wk, al: u => K.level(u) === "al", ol: u => K.level(u) === "ol", ver: u => K.isVer(u), mod: u => u.mod === true, ban: u => !!u.banned }[filter];
+    const L = users.filter(u => F(u) && (!s || (u.name || "").toLowerCase().includes(s) || (!mod && (u.email || "").toLowerCase().includes(s)))).sort((a, b) => (filter === "new" ? ms(b.createdAt) - ms(a.createdAt) : lastSeen(b) - lastSeen(a)) || (a.name || "").localeCompare(b.name || ""));
     K.$("#ownUN").textContent = L.length + " of " + users.length;
     K.$("#ownMore").hidden = L.length <= max;
     const old = K.$("#ownWhy"), typed = old ? old.value : "", had = !!old && document.activeElement === old;     // a live update must not eat what is being typed
@@ -161,15 +172,18 @@
     const w = K.$("#ownWhy"); if (w) { w.value = typed; if (had) w.focus(); }
     if (ed) paintEdit();
   }
+  const byWho = u => u.bannedBy && !K.isOwner({ id: u.bannedBy }) ? ((users.find(x => x.id === u.bannedBy) || {}).name || "A moderator") : "The owner";
+  /** Accounts a moderator can't touch: the owner, other moderators, themselves, and anyone the owner banned. */
+  const locked = u => K.isOwner(u) ? "This is the owner of Lumen." : u.id === K.user.uid ? "This is you." : u.mod === true ? "Only the owner can change a moderator." : u.banned && (!u.bannedBy || K.isOwner({ id: u.bannedBy })) ? "The owner banned this account, so only the owner can unban it." : "";
   function row(u) {
     const on = open === u.id, dd = (a, b) => "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>";
-    let h = '<li class="own-u' + (on ? " open" : "") + '" data-uid="' + K.esc(u.id) + '"><button type="button" class="own-uh" aria-expanded="' + on + '"><span class="avatar">' + K.av(u) + '</span><span class="own-w"><b><span>' + K.esc(u.name || "Unnamed") + "</span>" + K.badge(u) + (K.level(u) === "ol" ? '<span class="lv-tag">O/L</span>' : "") + (u.banned ? '<span class="own-tag ban">Banned</span>' : "") + "</b><small>" + K.esc(u.email || "No email") + '</small></span><span class="own-t">' + K.fmt(today(u).total || 0) + "<small>" + (lastSeen(u) ? since(lastSeen(u)) : "not seen") + "</small></span>" + CH + "</button>";
+    let h = '<li class="own-u' + (on ? " open" : "") + '" data-uid="' + K.esc(u.id) + '"><button type="button" class="own-uh" aria-expanded="' + on + '"><span class="avatar">' + K.av(u) + '</span><span class="own-w"><b><span>' + K.esc(u.name || "Unnamed") + "</span>" + K.badge(u) + (K.level(u) === "ol" ? '<span class="lv-tag">O/L</span>' : "") + (u.banned ? '<span class="own-tag ban">Banned</span>' : "") + "</b><small>" + (mod ? (u.banned ? "Banned " + since(u.bannedAt) : K.level(u) === "ol" ? "O/L student" : "A/L student") : K.esc(u.email || "No email")) + '</small></span><span class="own-t">' + K.fmt(today(u).total || 0) + "<small>" + (lastSeen(u) ? since(lastSeen(u)) : "not seen") + "</small></span>" + CH + "</button>";
     if (!on) return h + "</li>";
     const joined = ms(u.createdAt);
     h += '<div class="own-d">' + '<p class="bio">' + K.esc(K.bioOf(u)) + "</p>" + "<dl>" + dd("Joined", joined ? new Date(joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown") + dd("Last seen", since(lastSeen(u)) + (u.lastOn ? ", " + (u.lastOn === "app" ? "app" : "web") : "")) +
-      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(K.points(u)).toFixed(1)) + dd("Streak", plural(K.streak(u).cur, "day")) + dd("Sessions", num(u.sessionCount)) + dd("Exam", K.level(u) === "ol" ? "O/L" : "A/L") + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) : "") + "</dl>";
+      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(K.points(u)).toFixed(1)) + dd("Streak", plural(K.streak(u).cur, "day")) + dd("Sessions", num(u.sessionCount)) + dd("Exam", K.level(u) === "ol" ? "O/L" : "A/L") + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) + dd("Banned by", K.esc(byWho(u))) : "") + "</dl>";
     if (ed && ed.id === u.id) return h + editForm(u) + "</div></li>";
-    h += '<div class="own-act">' + (K.isOwner(u) ? '<span class="own-tag">Owner</span>' : '<button type="button" class="btn ghost" data-a="ver">' + (u.verified ? "Remove badge" : "Verify") + '</button><button type="button" class="btn ghost" data-a="edit">Edit time and streak</button><button type="button" class="btn ghost" data-a="lvl">Move to ' + (K.level(u) === "ol" ? "A/L" : "O/L") + '</button>' +
+    h += '<div class="own-act">' + (mod && locked(u) ? "<p>" + locked(u) + "</p>" : K.isOwner(u) ? '<span class="own-tag">Owner</span>' : (mod ? "" : '<button type="button" class="btn ghost" data-a="ver">' + (u.verified ? "Remove badge" : "Verify") + '</button><button type="button" class="btn ghost" data-a="edit">Edit time and streak</button><button type="button" class="btn ghost" data-a="lvl">Move to ' + (K.level(u) === "ol" ? "A/L" : "O/L") + '</button><button type="button" class="btn ghost" data-a="mod">' + (u.mod === true ? "Remove as moderator" : "Make moderator") + "</button>") +
       (u.banned ? '<button type="button" class="btn" data-a="unban">Unban</button>'
         : arm === u.id ? '<p>They can\'t study, post quizzes, or show in Pulse and the rankings until you unban them. Their progress is kept.</p><input class="field" id="ownWhy" maxlength="140" placeholder="Reason (they will see this)" aria-label="Reason for the ban"><button type="button" class="btn dng" data-a="ban">Ban ' + K.esc((u.name || "user").split(" ")[0]) + '</button><button type="button" class="btn ghost" data-a="no">Cancel</button>'
           : '<button type="button" class="btn dng" data-a="arm">Ban</button>')) + "</div></div>";
@@ -179,24 +193,26 @@
     const li = e.target.closest(".own-u"); if (!li) return;
     const id = li.dataset.uid, u = users.find(x => x.id === id), b = e.target.closest("[data-a]"); if (!u) return;
     if (e.target.closest(".own-uh")) { open = open === id ? "" : id; arm = ""; ed = null; return drawUsers(); }
-    if (!b || K.isOwner(u)) return;
+    if (!b || K.isOwner(u) || (mod && (locked(u) || !/^(arm|no|ban|unban)$/.test(b.dataset.a)))) return;
     const a = b.dataset.a, name = u.name || "User", ref = K.db.collection("users").doc(id), k = K;
     if (a === "arm") { arm = id; drawUsers(); K.$("#ownWhy").focus(); return; }
     if (a === "no") { arm = ""; return drawUsers(); }
     if (a === "edit") { arm = ""; ed = { id, day: K.dstr(), days: {}, total: null, streak: null }; return drawUsers(); }
     if (a === "edno") { ed = null; return drawUsers(); }
     if (a === "edok") return saveEdit(u, b);
+    if (a === "mod" && !u.mod && !await window.LumenPick.ask("Make " + name + " a moderator?", { note: "They can remove quizzes and ban or unban students. They can't change you, other moderators, anyone's study time, or send messages to everyone. You can remove them at any time.", yes: "Make moderator" })) return;
     b.disabled = true;
     try {
-      if (a === "ver") { const v = !u.verified, p = { verified: v, adminNote: tell(u, [v ? "You now have the verified badge." : "Your verified badge was removed."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + (v ? " is now verified" : " is no longer verified")); }
+      if (a === "mod") { const v = u.mod !== true, p = { mod: v, adminNote: v ? about(tell(u, ["You now have the moderator badge next to your name.", "You can remove quizzes and ban students. Open Admin to start."]), "mod") : tell(u, ["You are no longer a moderator."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + (v ? " is now a moderator" : " is no longer a moderator")); }
+      if (a === "ver") { const v = !u.verified, p = { verified: v, adminNote: v ? about(tell(u, ["You now have the blue tick next to your name.", "You can send homework to your friends."]), "ver") : tell(u, ["Your verified badge was removed."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + (v ? " is now verified" : " is no longer verified")); }
       if (a === "lvl") { const l = K.level(u) === "ol" ? "al" : "ol", T = l === "ol" ? "O/L" : "A/L", p = { level: l, adminNote: tell(u, ["You are now in the " + T + " group. You can change this in Settings."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + " is now in " + T); }
       if (a === "ban") {
-        const p = { banned: true, banReason: K.$("#ownWhy").value.trim().slice(0, 140), bannedAt: Date.now(), studying: false };
+        const p = { banned: true, banReason: K.$("#ownWhy").value.trim().slice(0, 140), bannedAt: Date.now(), bannedBy: k.user.uid }; if (!mod) p.studying = false;
         await ref.update(p); Object.assign(u, p); arm = "";
         k.db.collection("presence").doc(id).delete().catch(() => {});          // leaves the Pulse room straight away
         k.H.toast(name + " is banned");
       }
-      if (a === "unban") { const p = { banned: false, banReason: "", adminNote: tell(u, ["Your account is no longer suspended."]) }; await ref.update(p); Object.assign(u, p); k.H.toast(name + " can use Lumen again"); }
+      if (a === "unban") { const p = { banned: false, banReason: "", bannedBy: "" }; if (!mod) p.adminNote = tell(u, ["You are no longer banned. Welcome back."]); await ref.update(p); Object.assign(u, p); k.H.toast(name + " can use Lumen again"); }
     } catch (err) { k.H.toast(k.errMsg("Could not change " + name, err)); }
     drawAll();
   }
@@ -214,6 +230,8 @@
     const n = u.adminNote, old = n && Array.isArray(n.items) && (n.at || 0) > (u.adminSeen || 0) ? n.items : [];
     return { at: Date.now(), items: old.concat(lines).slice(-12) };
   }
+  /** Names the popup, so it gets its own colour, badge and title. */
+  const about = (n, kind) => Object.assign(n, { about: kind });
   /** Works out every number that changes, from the profile as it is now. */
   function plan(u, e) {
     const P = {}, lines = [], D = Object.assign({}, K.daysOf(u));
@@ -296,6 +314,56 @@
     if (K) drawAll();
   }
 
+  /* ---------- reports: students ask for lost time or a streak (lumen-send.js) ----------
+     Approving uses the same sums as the edit form, so points, totals and streaks follow by themselves. */
+  const asked = r => r.kind === "streak" ? "Streak should be " + plural(r.streak || 0, "day") : K.fmt(r.sec || 0) + " of " + (r.subject || r.k) + " " + dayName(r.day);
+  const ANS = { approved: "Approved", changed: "Approved with a change", declined: "Declined" };
+  /** The numbers in the form, or the ones that were asked for. */
+  function wanted(r) {
+    const v = { sec: r.sec || 0, day: r.day, streak: r.streak || 0 }, li = rp && rp.id === r.id && rp.mode === "change" && K.$("#ownRF"); if (!li) return v;
+    const n = (s, top) => { const e = K.$(s, li); return e ? Math.min(top, Math.max(0, Math.floor(+e.value || 0))) : 0; };
+    if (r.kind === "streak") v.streak = n("#rfN", 3650); else { v.sec = n("#rfH", 24) * 3600 + n("#rfM", 59) * 60; v.day = K.$("#rfD", li).value || r.day; } return v;
+  }
+  function repPlan(r, u, v) {
+    const e = { days: {}, total: null, streak: null };
+    if (r.kind === "streak") e.streak = v.streak; else { const by = ((K.daysOf(u)[v.day] || {}).by) || {}; e.days[v.day] = { [r.k]: (by[r.k] || 0) + v.sec }; }
+    return plan(u, e);
+  }
+  function drawReports() {
+    if (!K || !K.$("#ownP")) return; const box = K.$("#ownP");
+    if (repErr) { box.innerHTML = '<li class="empty">' + K.esc(repErr) + "</li>"; return; } if (!reps) { box.innerHTML = '<li class="empty">Loading…</li>'; return; }
+    const wait = reps.filter(r => r.state === "open").sort((a, b) => a.ts - b.ts), done = reps.filter(r => r.state !== "open").slice(0, 5); K.$("#ownPN").textContent = wait.length ? wait.length + " waiting" : "";
+    const b = (a, t, c) => '<button type="button" class="btn small ' + (c || "ghost") + '" data-p="' + a + '">' + t + "</button>";
+    box.innerHTML = wait.map(r => {
+      const u = users && users.find(x => x.id === r.uid), name = (u && u.name) || r.name || "Student", m = rp && rp.id === r.id ? rp.mode : "", s = u ? K.streak(u).cur : 0, d = u ? K.daysOf(u)[r.day] || {} : {};
+      const now = !users ? "" : !u ? "This account no longer exists." : r.kind === "streak" ? "Lumen shows " + plural(s, "day") + " now, best " + plural(K.streak(u).best, "day") + "." : "Saved that day: " + K.fmt((d.by || {})[r.k] || 0) + " of " + (r.subject || r.k) + ", " + K.fmt(d.total || 0) + " in total.";
+      const form = m === "change" ? '<div class="own-ed" id="ownRF" style="margin-top:12px">' + (r.kind === "streak" ? '<div class="own-er"><span>Streak</span><span class="own-hm"><input class="field" type="number" min="0" max="3650" inputmode="numeric" id="rfN" value="' + (r.streak || 0) + '" aria-label="Streak in days">days</span></div>' : '<div class="own-er"><span>Day</span><input class="field" type="date" id="rfD" value="' + K.esc(r.day) + '" min="' + K.ago(399) + '" max="' + K.dstr() + '" aria-label="Day"></div><div class="own-er"><span>Time to add</span><span class="own-hm"><input class="field" type="number" min="0" max="24" inputmode="numeric" id="rfH" value="' + Math.floor((r.sec || 0) / 3600) + '" aria-label="Hours">h<input class="field" type="number" min="0" max="59" inputmode="numeric" id="rfM" value="' + Math.floor((r.sec || 0) % 3600 / 60) + '" aria-label="Minutes">m</span></div>') + "</div>" : m === "decline" ? '<div class="own-act" style="margin-top:12px"><input class="field" id="rfW" maxlength="160" placeholder="Reason (the student sees this)" aria-label="Reason"></div>' : "";
+      return '<li class="own-u" data-id="' + K.esc(r.id) + '" style="padding:14px 0"><div class="own-uh" style="cursor:default;padding:0"><span class="avatar">' + K.av(u || { name }) + '</span><div class="own-w"><b><span>' + K.esc(name) + "</span></b><small>" + since(r.ts) + '</small></div></div><p style="margin:10px 0 4px;font-weight:650">' + K.esc(asked(r)) + '</p><p style="margin:0 0 6px;overflow-wrap:anywhere">' + K.esc(r.note) + '</p><p style="margin:0;color:var(--muted);font-size:.86rem">' + K.esc(now) + "</p>" + form + '<p class="own-sum" id="' + (m === "change" ? "rfS" : "") + '" ' + (m === "change" ? "" : "hidden") + ' style="margin-top:12px"></p><div class="own-act" style="margin-top:12px">' + (!u ? b("gone", "Remove") : m === "decline" ? b("no", "Decline report", "dng") + b("back", "Back") : m === "change" ? b("ok", "Approve with these", "") + b("back", "Back") : b("ok", "Approve", "") + b("change", "Change") + b("decline", "Decline")) + "</div></li>";
+    }).join("") + done.map(r => '<li><div class="own-w"><b><span>' + K.esc(r.name || "Student") + "</span></b><small>" + K.esc(asked(r)) + '</small></div><span class="own-t">' + (ANS[r.state] || "") + "<small>" + since(r.doneAt) + "</small></span></li>").join("") || '<li class="empty">No reports. Students can send one from their Progress page.</li>';
+    paintReport();
+  }
+  function paintReport() {
+    const s = K && K.$("#rfS"), r = rp && reps && reps.find(x => x.id === rp.id), u = r && users && users.find(x => x.id === r.uid); if (!s || !u) return;
+    const p = repPlan(r, u, wanted(r)); s.classList.toggle("bad", !!p.bad); s.innerHTML = p.bad ? K.esc(p.bad) : p.lines.length ? p.lines.map(K.esc).join("<br>") : "Nothing would change."; const b = K.$('#ownP [data-id="' + r.id + '"] [data-p="ok"]'); if (b) b.disabled = !!p.bad || !p.lines.length;
+  }
+  async function onReport(e) {
+    const b = e.target.closest("[data-p]"); if (!b) return; const k = K, id = b.closest("[data-id]").dataset.id, r = reps.find(x => x.id === id), a = b.dataset.p, rep = k.db.collection("reports").doc(id); if (!r) return;
+    if (a === "change" || a === "decline") { rp = { id, mode: a }; drawReports(); const f = k.$("#ownP .own-u input.field:not([type=date])"); if (f) f.focus(); return; } if (a === "back") { rp = null; return drawReports(); }
+    const v = wanted(r), why = a === "no" ? k.$("#rfW").value.trim() : ""; if (a === "no" && !why) return k.H.toast("Write a short reason, so the student understands."); const name = r.name || "The student"; b.disabled = true;
+    try {
+      if (a === "gone") { await rep.delete(); return; }
+      await k.db.runTransaction(async tx => {
+        const ref = k.db.collection("users").doc(r.uid), rs = await tx.get(rep), us = await tx.get(ref), now = us.data(); if (!us.exists) throw new Error("this account no longer exists"); if (!rs.exists || rs.data().state !== "open") throw new Error("this report is already answered");
+        const say = lines => { const t = tell(now, lines); if (t.items.length === lines.length || (now.adminNote || {}).about === "report") t.about = "report"; return t; };
+        if (a === "no") { tx.update(ref, { adminNote: say(["Your report was declined: " + asked(r) + ".", "Reason: " + why]) }); tx.update(rep, { state: "declined", answer: why, doneAt: Date.now() }); return; }
+        const p = repPlan(r, Object.assign({}, now, { id: r.uid }), v); if (p.bad) throw new Error(p.bad); if (!p.lines.length) throw new Error("nothing would change; choose Change or Decline"); const same = r.kind === "streak" ? v.streak === r.streak : v.sec === r.sec && v.day === r.day;
+        tx.update(ref, Object.assign(p.P, { editedAt: Math.max(Date.now(), (now.editedAt || 0) + 1), adminNote: say([same ? "Your report was approved." : "Your report was approved with a change."].concat(p.lines)) })); tx.update(rep, { state: same ? "approved" : "changed", answer: r.kind === "streak" ? "Streak set to " + plural(v.streak, "day") : k.fmt(v.sec) + " added " + dayName(v.day), doneAt: Date.now() });
+      });
+      rp = null; k.H.toast((a === "no" ? "Declined. " : "Approved. ") + name + " will be told about it");
+    } catch (err) { k.H.toast(k.errMsg("Could not answer this report", err), 8000); if (b.isConnected) b.disabled = false; return; }
+    if (K) drawReports();
+  }
+
   /* ---------- points reset: pick a moment, confirm three times ----------
      app.js does the work (H.reset); this is only the card. Study time, days and streaks are never part of it. */
   let rsKey = "", rsEdit = false;
@@ -306,7 +374,7 @@
   const ends = () => { const n = new Date(), last = new Date(n.getFullYear(), n.getMonth() + 1, 0), next = new Date(n.getFullYear(), n.getMonth() + 1, 1); return [last, next].filter(d => d > n); };
   const btn = (a, text, cls, more) => '<button type="button" class="btn ' + (cls || "ghost") + '" data-r="' + a + '"' + (more || "") + ">" + text + "</button>";
   function drawReset() {
-    if (!K || !K.$("#ownR")) return;
+    if (mod || !K || !K.$("#ownR")) return;
     const r = K.H.reset.get(), due = !!r.at && Date.now() >= r.at, busy = !!(r.sweep || due), k = JSON.stringify([r.at, r.last, due, r.sweep, r.err, rsEdit]);
     if (k === rsKey) return; rsKey = k;                                            // what is being typed is never redrawn
     const day = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -358,7 +426,22 @@
     if (K) drawReset();
   }
 
+  /* ---------- name cards of the top three (rank-cards.js): the owner chooses, everyone sees it ---------- */
+  function drawCards() {
+    const box = K && K.$("#ownC"); if (!box || !window.LumenCards) return;
+    const now = K.H.cards.get(), N = ["1", "2", "3"];
+    const mini = t => N.map((n, r) => { const c = LumenCards.card(t, r); return '<span class="' + c.cls + ' own-mini" style="' + c.style + '">' + c.html + "<b>" + n + "</b></span>"; }).join("");
+    box.innerHTML = '<div class="own-h"><h2>Ranking cards</h2><span>Places 1, 2 and 3</span></div><p style="margin:0 0 14px;color:var(--muted)">Choose the look of the top three. Everyone sees the change the next time they open Rankings.</p><div class="own-cs" role="group" aria-label="Ranking card theme">' +
+      LumenCards.themes.concat([{ id: "none", name: "No cards" }]).map(t => '<button type="button" data-t="' + t.id + '" aria-pressed="' + (t.id === now) + '">' + (t.id === "none" ? '<span class="own-none">Plain rows</span>' : mini(t.id)) + "<em>" + t.name + (t.id === now ? " · in use" : "") + "</em></button>").join("") + "</div>";
+  }
+  async function onCards(e) {
+    const b = e.target.closest("[data-t]"); if (!b || b.getAttribute("aria-pressed") === "true") return; const k = K; K.$$("#ownC button").forEach(x => { x.disabled = true; });
+    try { await k.H.cards.set(b.dataset.t); k.H.toast("Ranking cards changed"); } catch (err) { k.H.toast(k.errMsg("Could not change the cards", err)); }
+    if (K) drawCards();
+  }
+
   function drawActivity() {
+    if (mod) return;
     if (!users) return;
     const A = [], from = Date.now() - 3 * 864e5, names = s => s.replace(/\b\w/g, c => c.toUpperCase());
     users.forEach(u => {
@@ -371,21 +454,24 @@
   }
   function drawQuizzes() {
     K.$("#ownQN").textContent = quizzes.length ? plural(quizzes.length, "quiz", "quizzes") : "";
-    K.$("#ownZ").innerHTML = quizzes.length ? quizzes.map(z => '<li><div class="own-w"><b><span title="' + K.esc(z.q) + '">' + K.esc(z.q) + "</span></b><small>" + K.esc(z.name || "Someone") + " · " + K.esc(z.subject) + " · " + (z.n ? Math.round((z.c || 0) / z.n * 100) + "% right of " + num(z.n) : "no answers yet") + '</small></div><button type="button" class="btn ghost small" data-del="' + K.esc(z.id) + '">Delete</button></li>').join("") : '<li class="empty">No quizzes in the last 7 days.</li>';
+    K.$("#ownZ").innerHTML = quizzes.length ? quizzes.map(z => '<li><div class="own-w"><b><span title="' + K.esc(z.q) + '">' + K.esc(z.q) + "</span></b><small>" + K.esc(z.name || "Someone") + " · " + K.esc(z.subject) + " · " + (z.n ? Math.round((z.c || 0) / z.n * 100) + "% right of " + num(z.n) : "no answers yet") + '</small></div>' + (mod && z.uid !== K.user.uid && (K.isOwner({ id: z.uid }) || ((users || []).find(x => x.id === z.uid) || {}).mod === true) ? "" : '<button type="button" class="btn ghost small" data-del="' + K.esc(z.id) + '">Delete</button>') + "</li>").join("") : '<li class="empty">No quizzes in the last 7 days.</li>';
   }
-  function drawAll() { if (!K || K.box.hidden) return; drawTiles(); drawNow(); if (!ed) drawUsers(); drawActivity(); drawReset(); }   // a live update must not redraw a form that is being filled in
+  function drawAll() { if (!K || K.box.hidden) return; drawTiles(); drawNow(); if (!ed) drawUsers(); if (!rp) drawReports(); drawActivity(); drawReset(); }   // a live update must not redraw a form that is being filled in
 
   /* ---------- live data ---------- */
   function show(k) {
-    hide(); K = k; css(); build(); drawTiles(); drawNow(); drawVisits(); drawUsers(); drawQuizzes(); rsKey = ""; rsEdit = false; drawReset(); K.H.onSweep = () => { if (K) drawReset(); };
+    hide(); K = k; css(); build(); drawTiles(); drawNow(); if (!mod) drawVisits(); drawUsers(); drawReports(); drawQuizzes(); rsKey = ""; rsEdit = false; drawReset(); drawCards(); K.H.onSweep = () => { if (K) drawReset(); };
     const list = s => s.docs.map(d => Object.assign({}, d.data(), { id: d.id })), db = K.db, D = days14(), got = {};
-    subs.push(db.collection("users").limit(500).onSnapshot(s => { users = list(s); usersErr = ""; drawAll(); }, e => { usersErr = K.errMsg("Users could not load", e); drawTiles(); drawUsers(); }));
+    subs.push(db.collection("users").limit(500).onSnapshot(s => { users = list(s); usersErr = ""; drawAll(); if (mod) drawQuizzes(); }, e => { usersErr = K.errMsg("Users could not load", e); drawTiles(); drawUsers(); }));
+    if (!mod) {
     subs.push(db.collection("presence").where("status", "==", "focusing").limit(200).onSnapshot(s => { pres = list(s); drawTiles(); drawNow(); }, () => {}));
     D.forEach(d => subs.push(db.collection("visits").doc(d).onSnapshot(s => {
       got[d] = s.data() || {}; if (Object.keys(got).length < D.length) return;         // wait for all 14 days, then keep up live
       visits = got; visitErr = ""; drawVisits(); drawTiles();
     }, () => { if (!visitErr) { visitErr = "rules"; drawVisits(); } })));
+    }
     subs.push(db.collection("quizzes").where("day", ">=", K.ago(6)).orderBy("day", "desc").limit(120).onSnapshot(s => { quizzes = list(s).filter(z => typeof z.q === "string").sort((a, b) => (b.ts || 0) - (a.ts || 0)); drawQuizzes(); drawActivity(); }, () => {}));
+    if (!mod) subs.push(db.collection("reports").orderBy("ts", "desc").limit(100).onSnapshot(s => { reps = list(s); repErr = ""; if (rp && !reps.some(r => r.id === rp.id && r.state === "open")) rp = null; if (!rp) drawReports(); }, e => { repErr = e && e.code === "permission-denied" ? "Reports need the new database rules. Publish them in the Firebase console first." : K ? K.errMsg("Reports could not load", e) : ""; drawReports(); }));
     let n = 0;
     tick = setInterval(() => {
       if (document.hidden || !K || K.box.hidden) return;
@@ -397,7 +483,7 @@
   function hide() {
     subs.forEach(f => { try { f(); } catch (e) { /* already closed */ } }); subs = []; clearInterval(tick);
     if (K) { K.box.innerHTML = ""; K = null; }
-    users = null; pres = []; visits = null; visitErr = usersErr = ""; quizzes = []; arm = ""; ed = null;
+    users = null; pres = []; visits = null; visitErr = usersErr = ""; quizzes = []; arm = ""; ed = null; reps = null; repErr = ""; rp = null;
   }
   window.LumenAdmin = { show, hide };
 })();

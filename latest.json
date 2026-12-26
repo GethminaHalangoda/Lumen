@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.10",
-    "versionCode":  50210,
-    "file":  "apk/Lumen-5.2.10.apk",
-    "size":  4253639,
-    "sha256":  "75d5cb3ffc8272cf963d4011d1008b8cb47929559955d3e8c5d84960379d9abb",
+    "versionName":  "5.2.11",
+    "versionCode":  50211,
+    "file":  "apk/Lumen-5.2.11.apk",
+    "size":  4923274,
+    "sha256":  "46e084511b7f10d6f3ac26bca77cbbe0f72520ccbb1caa1291d3d600d7092866",
     "date":  "2026-12-26",
-    "notes":  "Biology practicals have started: the first 8 are here, in 3D. Every practical now happens in a more realistic lab room."
+    "notes":  "Add friends and send them homework, share your streak tree and progress as pictures, report lost time, animated cards for the top three, a new acorn and 15 more Biology practicals."
 }

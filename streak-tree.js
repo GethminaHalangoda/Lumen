@@ -495,7 +495,7 @@
     let maxY = .05, maxR = .1;
 
     for (const b of S.plan.B) b.built = null;
-    if (days <= 0) { buildSeed(); buildExtras(0, .12, .25); S.frame = { H: .12, R: .25 }; return; }
+    if (days <= 0) { buildSeed(); buildExtras(0, .12, .25); S.frame = { H: .16, R: .25 }; return; }
 
     const V = T.Vector3, plan = S.plan, P = [], N = [], UV = [], Cc = [], SN = [], I = [];
     const cBark = new T.Color(0xc9a78c), cBarkOld = new T.Color(0xc0a289), cGreen = new T.Color(season === "winter" ? 0x8a7a62 : 0x7cb94e), tmpC = new T.Color(), cMoss = new T.Color(0x6d7f3e);
@@ -749,15 +749,35 @@
     S.frame = { H: Math.max(.12, maxY), R: Math.max(.12, maxR) };
   }
 
-  /* the seed, before day one */
+  /* the seed, before day one: an acorn pressed a little into the ground, with two fallen oak leaves.
+     The acorn is modelled one unit long, tip at y = 0, and then scaled, leaned over and set down. */
   function buildSeed() {
-    const g = S.tree;
-    const mound = new T.Mesh(new T.SphereGeometry(.16, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: 0x5b3d2a, roughness: 1 }));
-    mound.scale.set(1, .32, 1); mound.position.y = groundY(0, 0) - .005; mound.receiveShadow = mound.castShadow = true; g.add(mound);
-    const seed = new T.Mesh(new T.SphereGeometry(.03, 24, 16), new T.MeshStandardMaterial({ color: 0x8a5a32, roughness: .5 }));
-    seed.scale.set(1, .7, 1.4); seed.rotation.set(.3, .5, .4); seed.position.set(.01, groundY(0, 0) + .045, 0); seed.castShadow = true; g.add(seed);
-    const glow = new T.Sprite(new T.SpriteMaterial({ map: S.tex.soft, color: 0xffe9a8, transparent: true, depthWrite: false, opacity: .55, blending: T.AdditiveBlending }));
-    glow.scale.set(.32, .32, 1); glow.position.copy(seed.position); g.add(glow); S.seedGlow = glow;
+    const g = S.tree, V = T.Vector3, r = rngOf(S.seed ^ 0xac02), up = new V(0, 1, 0), acorn = new T.Group(), c = new T.Color(), add = (geo, mat) => { const m = new T.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; acorn.add(m); return m; };
+    // the nut: round shoulders, a small point at the tip, and fine streaks from tip to cap
+    const pts = [[0, -.075], [.014, -.068], [.022, -.04], [.05, -.012]].map(p => new T.Vector2(p[0], p[1])); for (let k = 1; k <= 26; k++) { const y = k / 26 * .95; pts.push(new T.Vector2(y < .6 ? .05 + .31 * Math.pow(Math.sin(y / .6 * Math.PI / 2), .72) : .36 - .03 * Math.pow((y - .6) / .35, 2), y)); }
+    const nut = new T.LatheGeometry(pts, 72), np = nut.attributes.position, nc = new Float32Array(np.count * 3), dark = new T.Color(0x5e3210), mid = new T.Color(0xa7662a), pale = new T.Color(0xd9ac6c);
+    const line = [...Array(72)].map(() => r());
+    for (let k = 0; k < np.count; k++) { const y = np.getY(k), a = Math.floor(k / pts.length) % 72; c.copy(mid).lerp(dark, line[a] * .5 + (y < .05 ? .4 : 0)).lerp(pale, sstep(.5, .85, y) * .5 + (line[(a * 7) % 72] > .8 ? .14 : 0)); nc.set([c.r, c.g, c.b], k * 3); }
+    nut.setAttribute("color", new T.BufferAttribute(nc, 3)); add(nut, new T.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: 0 }));
+    // the cup: a dome with a rolled rim, covered in rows of overlapping scales
+    const R = .425, y0 = .7, top = .4, cupAt = a => new V(Math.cos(a) * R * (a < .25 ? .97 + a * .12 : 1), y0 + Math.pow(Math.sin(a), .92) * top, 0);
+    const cp = [new T.Vector2(.33, y0 + .03), new T.Vector2(.39, y0 - .012)]; for (let k = 0; k <= 16; k++) { const p = cupAt(k / 16 * Math.PI / 2); cp.push(new T.Vector2(Math.max(0, p.x), p.y)); }
+    add(new T.LatheGeometry(cp, 48), new T.MeshStandardMaterial({ color: 0x5a432b, roughness: .95, side: T.DoubleSide }));
+    const list = []; for (let row = 0; row < 11; row++) { const a = .05 + row / 11 * 1.42, p = cupAt(a), q = cupAt(a + .02), n = Math.max(5, Math.round(p.x / R * 30)), sl = q.sub(p).normalize(); for (let k = 0; k < n; k++) { const th = (k + (row & 1) * .5) / n * 6.2832, rot = new T.Quaternion().setFromAxisAngle(up, th), dn = sl.clone().negate().applyQuaternion(rot), out = new V(-dn.x, 0, -dn.z); const nrm = new V(sl.y, -sl.x, 0).normalize().applyQuaternion(rot), side = new V().crossVectors(dn, nrm).normalize(); const w = 6.2832 * p.x / n * .62; const m = new T.Matrix4().makeBasis(side.multiplyScalar(w), dn.clone().multiplyScalar(.056), nrm.clone().multiplyScalar(.02)); m.setPosition(p.clone().applyQuaternion(rot).addScaledVector(nrm, .008 + r() * .004)); list.push(m); } }
+    const sc = new T.InstancedMesh(new T.SphereGeometry(1, 8, 6), new T.MeshStandardMaterial({ roughness: .9 }), list.length); list.forEach((m, k) => { sc.setMatrixAt(k, m); sc.setColorAt(k, c.setHex(0x8a6a45).lerp(dark, r() * .45).lerp(pale, r() * .22)); }); sc.castShadow = sc.receiveShadow = true; acorn.add(sc);
+    // the stalk it hung from
+    add(new T.TubeGeometry(new T.CatmullRomCurve3([new V(0, 1.06, 0), new V(.01, 1.17, 0), new V(.05, 1.28, .02), new V(.12, 1.36, .03)]), 14, .034, 10), new T.MeshStandardMaterial({ color: 0x6b5030, roughness: .9 })); const knob = add(new T.SphereGeometry(.043, 12, 8), new T.MeshStandardMaterial({ color: 0x7d6240, roughness: .95 })); knob.position.set(.125, 1.365, .03); knob.scale.y = .6;
+    const size = .14, base = groundY(0, 0); acorn.scale.setScalar(size); acorn.rotation.set(-.5, 0.92, .5, "YXZ"); acorn.position.set(.012, base - .008, -.018); g.add(acorn);
+    // two oak leaves with rounded lobes and pale veins
+    const look = { spring: [0x6f8f3a, 0x9a7a3c], summer: [0x5f8a34, 0x7f8f3c], autumn: [0xc0682a, 0xa8481f], winter: [0x8a5a34, 0x74492a] }[S.season] || [0x8a5a34, 0x74492a], NU = 96, NV = 12;
+    [[.112, .03, .55, .2, .004], [-.02, -.075, 2.6, .19, .003]].forEach((L, n) => {
+      const pos = [], col = [], idx = [], len = L[3], main = new T.Color(look[n]), vein = main.clone().lerp(new T.Color(0xf0dca8), .5);
+      for (let u = 0; u <= NU; u++) { const s = u / NU, blade = s < .12 ? .012 : .012 + .3 * Math.pow(Math.sin(Math.PI * Math.min(.995, Math.pow((s - .12) / .88, 1.25))), .6) * (.5 + .5 * Math.pow(Math.abs(Math.sin(s * Math.PI * 4.4 - .5)), .55)); for (let v = 0; v <= NV; v++) { const w = v / NV * 2 - 1, near = Math.abs(((s * 5.2 - Math.abs(w) * .55) % 1 + 1) % 1 - .5); pos.push((s - .5) * len, L[4] + len * (.05 * w * w * blade * 2 + .07 * Math.pow(s - .4, 2) + .012 * Math.sin(s * 19 + w * 3)) + (Math.abs(w) < .1 ? -.0006 : 0), w * blade * len); c.copy(main).lerp(dark, .12 + .25 * Math.abs(w) * r()).lerp(vein, Math.abs(w) < .1 ? .9 : near < .06 ? .45 : 0); col.push(c.r, c.g, c.b); if (u && v) { const k = u * (NV + 1) + v; idx.push(k - NV - 2, k - 1, k, k - NV - 2, k, k - NV - 1); } } }
+      const lg = new T.BufferGeometry(); lg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); lg.setAttribute("color", new T.Float32BufferAttribute(col, 3)); lg.setIndex(idx); lg.computeVertexNormals();
+      const m = new T.Mesh(lg, new T.MeshStandardMaterial({ vertexColors: true, roughness: .7, side: T.DoubleSide })); m.position.set(L[0], groundY(L[0], L[1]), L[1]); m.rotation.y = L[2]; m.castShadow = m.receiveShadow = true; g.add(m);
+    });
+    const glow = new T.Sprite(new T.SpriteMaterial({ map: S.tex.soft, color: 0xffe2a0, transparent: true, depthWrite: false, depthTest: false, opacity: .1, blending: T.AdditiveBlending }));
+    glow.scale.set(.36, .36, 1); glow.position.set(-.01, base + .07, -.01); g.add(glow); S.seedGlow = glow;
   }
 
   /* birds, butterflies, lantern, swing, fairy lights and other unlocks */
@@ -967,7 +987,8 @@
     }
     // street lamp
     const on = e < .05, lp = S.lampParts;
-    lp.spot.intensity = on ? 42 : 0; lp.fill.intensity = on ? 2.2 : 0; lp.spot.castShadow = on;
+    const lk = S.lamp.scale.x || 1;          // a smaller lamp hangs lower, so it needs less light for the same glow on the ground
+    lp.spot.intensity = on ? 42 * Math.pow(lk, 1.6) : 0; lp.fill.intensity = on ? 2.2 * lk * lk : 0; lp.spot.castShadow = on;
     lp.glass.emissiveIntensity = on ? 2.4 : 0; lp.bulb.material.color.setHex(on ? 0xfff2d0 : 0x8a8070); lp.halo.material.opacity = on ? .9 : 0;
     // ground, grass, rocks and the far trees (only when the season changes)
     if (S.groundSeason === S.season) return;
@@ -1215,13 +1236,13 @@
     const msg = document.createElement("div"); msg.className = "lt-msg"; r.appendChild(msg);
     const sh = document.createElement("div"); sh.className = "lt-sheet";
     sh.innerHTML = '<div class="lt-next"><span id="ltNext"></span><span id="ltTogo"></span></div><div class="lt-bar"><i id="ltBar"></i></div>' +
-      '<div class="lt-btns"><button type="button" class="lt-btn" id="ltWater"></button><button type="button" class="lt-btn" id="ltMs" aria-expanded="false">Milestones</button></div>' +
+      '<div class="lt-btns"><button type="button" class="lt-btn" id="ltWater"></button><button type="button" class="lt-btn" id="ltMs" aria-expanded="false">Milestones</button>' + (window.LumenSend ? '<button type="button" class="lt-btn" id="ltSend">' + LumenSend.ICON + "Send</button>" : "") + "</div>" +
       '<div class="lt-ms" id="ltMsList" hidden>' + MILES.map(([k, t]) => '<div class="' + (d >= k ? "got" : "") + '"><b>' + k + " d</b><span>" + esc(t) + "</span><i>" + (d >= k ? "✓" : k - d + " to go") + "</i></div>").join("") + "</div>";
     r.appendChild(sh);
     const hint = document.createElement("div"); hint.className = "lt-hint"; hint.textContent = "Drag to look around · pinch to zoom · tap to shake"; r.appendChild(hint);
     setTimeout(() => { hint.style.opacity = "0"; }, 5000);
     sh.querySelector("#ltMs").onclick = e => { const l = sh.querySelector("#ltMsList"); l.hidden = !l.hidden; e.currentTarget.setAttribute("aria-expanded", String(!l.hidden)); resize(); };
-    sh.querySelector("#ltWater").onclick = water;
+    sh.querySelector("#ltWater").onclick = water; { const b = sh.querySelector("#ltSend"); if (b) b.onclick = () => LumenSend.tree(); }
     waterBtn(); labels();
     if (d === 0) say(S.today ? "Your seed is planted. Water it to help it sprout." : "Study for a minute today to plant your seed.");
     else if (S.paused) say("Your tree is thirsty. Study today to keep it growing.", true);
@@ -1316,7 +1337,7 @@
     if (S.waterFx) S.waterFx(dt);
     // gentle trunk sway
     S.tree.rotation.z = Math.sin(S.t * .9) * .004 * U.wind.value; S.tree.rotation.x = Math.sin(S.t * .7 + 1) * .003 * U.wind.value;
-    if (S.seedGlow && S.seedGlow.parent) { const k = .5 + .5 * Math.sin(S.t * 2.2); S.seedGlow.material.opacity = .25 + k * .45; S.seedGlow.scale.setScalar(.22 + k * .12); }
+    if (S.seedGlow && S.seedGlow.parent) { const k = .5 + .5 * Math.sin(S.t * 2.2); S.seedGlow.material.opacity = .05 + k * .13; S.seedGlow.scale.setScalar(.34 + k * .08); }
     if (S.anim) for (const f of S.anim) f(S.t);
     S.clouds.children.forEach(cl => { const a = Math.atan2(cl.position.z, cl.position.x) + dt * cl.userData.v * .004, d = Math.hypot(cl.position.x, cl.position.z); cl.position.x = Math.cos(a) * d; cl.position.z = Math.sin(a) * d; });
     // snow
@@ -1383,5 +1404,21 @@
     return api;
   }
 
-  window.LumenTree = { grow, open, close, isOpen, video, _state: () => S };
+  /** The tree exactly as it is on the screen now, drawn once more at w x h pixels. Returns a copy; the screen does not change. */
+  function photo(w, h) {
+    if (!S || !S.renderer || !S.cam) throw new Error("the tree is not open");
+    const r = S.renderer, c = S.camera, asp = c.aspect, view = c.view ? Object.assign({}, c.view) : null, pos = c.position.clone(), old = frameFor(S.frame).dist, zoom = S.cam.dist / Math.max(old, minDist()), ty = S.cam.ty;
+    const out = document.createElement("canvas"); out.width = w; out.height = h;
+    try {
+      r.setPixelRatio(1); r.setSize(w, h, false); c.aspect = w / h; c.setViewOffset(w, h, 0, h * .055, w, h); c.updateProjectionMatrix();
+      const dist = Math.max(frameFor(S.frame).dist * .92, minDist()) * Math.min(1.6, zoom), sp = Math.sin(S.cam.phi); c.position.set(Math.cos(S.cam.theta) * sp * dist, Math.max(.06, ty + Math.cos(S.cam.phi) * dist), Math.sin(S.cam.theta) * sp * dist); c.lookAt(0, ty, 0);
+      r.shadowMap.needsUpdate = true; r.render(S.scene, c); out.getContext("2d").drawImage(r.domElement, 0, 0, w, h);          // copied in the same turn, before the browser clears the drawing
+    } finally {
+      c.aspect = asp; if (view && view.enabled) c.setViewOffset(view.fullWidth, view.fullHeight, view.offsetX, view.offsetY, view.width, view.height); else c.clearViewOffset(); c.position.copy(pos); c.lookAt(0, ty, 0);
+      r.setPixelRatio(S.maxPR * [1, .86, .72][S.level]); resize(); r.shadowMap.needsUpdate = true; r.render(S.scene, c); S.last = performance.now(); S.gapN = S.gapS = 0;
+    }
+    return { canvas: out, days: S.shown, stage: stageOf(S.shown) };
+  }
+
+  window.LumenTree = { grow, open, close, isOpen, video, photo, days: () => S ? S.shown : 0, _state: () => S };
 })();

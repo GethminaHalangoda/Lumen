@@ -8,6 +8,12 @@
   const PX = window.PX;
   const on = (pane, id, fn) => { const b = pane.querySelector(id); if (b) b.onclick = fn; };
   const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  // living cells are never perfect shapes: every corner is moved a little, and cells that share a corner move it together
+  const hash = (a, b) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const nudged = (x, y, a) => { const i = Math.round(x * 2), j = Math.round(y * 2); return [x + (hash(i, j) - .5) * 2 * a, y + (hash(j + 7919, i - 104729) - .5) * 2 * a]; };
+  /** Path through a list of corners; r rounds them off (0 to .5), which leaves the small air spaces between plant cells. */
+  const cellPath = (g, P, r) => { const n = P.length; g.beginPath(); if (!r) { P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); return; } const at = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; for (let i = 0; i < n; i++) { const p = P[i], a = at(p, P[(i + n - 1) % n], r), b = at(p, P[(i + 1) % n], r); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); g.quadraticCurveTo(p[0], p[1], b[0], b[1]); } g.closePath(); };
+  const hexPts = (x, y, s, a) => [0, 1, 2, 3, 4, 5].map(k => nudged(x + s * Math.sin(k * Math.PI / 3), y + s * Math.cos(k * Math.PI / 3), a));
   const SRC = '<div class="px-src">ජාතික අධ්‍යාපන ආයතනය · අ.පො.ස. (උ.පෙළ) ජීව විද්‍යාව ප්‍රායෝගික අත්පොත · පරීක්ෂණ අංක ';
   const camSet = (st, v) => { const o = st.orbit; o.minDist = 10; o.maxDist = 130; o.panLimit = 26; Object.assign(o, v); o.target.copy(v.target); o.apply(); st.panCenter = v.target.clone(); };
 
@@ -81,13 +87,13 @@
      The picture is turned by 180 degrees, as in a real microscope: push the slide right and the image goes left.
      ============================================================ */
   function Eye(ctx, scope) {
-    const V = { spec: null, i: 0, z: 8, fine: 0, light: .5, x: 0, y: 0 }; let cv = null, stop = null, t = 0, acc = 0;
+    const V = { spec: null, i: 0, z: 8, fine: 0, light: .5, x: 0, y: 0 }; let cv = null, stop = null, t = 0, acc = 0, tiles = new Map();
     const err = () => V.spec ? V.z + V.fine - V.spec.focus - [0, .9, -1.1][V.i] : 99;           // nearly parfocal: changing lens needs only a touch of the fine knob
     const blur = () => Math.max(0, Math.abs(err()) - OBJ[V.i].dof * .35) / OBJ[V.i].dof * 5;
     const bright = () => Math.max(.04, Math.min(1.5, V.light / OBJ[V.i].light));
     const eye = {
       V, OBJ,
-      set(spec) { Object.assign(V, { spec, i: 0, z: 8, fine: 0, light: .15, x: spec.at ? spec.at[0] : 900, y: spec.at ? spec.at[1] : -500 }); scope.turn(0); scope.focus(8); scope.light(.15); move(); if (spec.color != null) scope.speck.material.color.setHex(spec.color); },
+      set(spec) { tiles.clear(); Object.assign(V, { spec, i: 0, z: 8, fine: 0, light: .15, x: spec.at ? spec.at[0] : 900, y: spec.at ? spec.at[1] : -500 }); scope.turn(0); scope.focus(8); scope.light(.15); move(); if (spec.color != null) scope.speck.material.color.setHex(spec.color); },
       sharp: () => blur() < .55, lit: () => { const b = bright(); return b > .72 && b < 1.28; },
       /** Why the view is not good enough yet, or "". */
       why() {
@@ -117,11 +123,12 @@
           V.i = i; scope.turn(i); if (changed) changed();
         });
         let d = null;                                                                                // dragging the picture moves the slide the other way
-        cv.onpointerdown = e => { d = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
-        cv.onpointermove = e => { if (!d) return; const k = OBJ[V.i].field / cv.clientWidth; V.x += (e.clientX - d[0]) * k; V.y += (e.clientY - d[1]) * k; d = [e.clientX, e.clientY]; move(); paint(); };
-        cv.onpointerup = cv.onpointercancel = () => { d = null; };
+        let far = 0; cv.onpointerdown = e => { far = 0; d = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+        cv.onpointermove = e => { if (!d) return; far += Math.abs(e.clientX - d[0]) + Math.abs(e.clientY - d[1]); if (eye.onTap && far < 7) return; const k = OBJ[V.i].field / cv.clientWidth; V.x += (e.clientX - d[0]) * k; V.y += (e.clientY - d[1]) * k; d = [e.clientX, e.clientY]; move(); paint(); };
+        cv.onpointercancel = () => { d = null; };
+        cv.onpointerup = e => { if (d && far < 7 && eye.onTap) { const q = cv.getBoundingClientRect(), k = OBJ[V.i].field / q.width; eye.onTap(V.x - (e.clientX - q.left - q.width / 2) * k, V.y - (e.clientY - q.top - q.height / 2) * k); } d = null; };   // a tap names a place on the slide, in micrometres
       },
-      paint: () => paint(), dispose() { if (stop) stop(); stop = null; cv = null; }
+      paint: () => paint(), dispose() { if (stop) stop(); stop = null; cv = null; tiles.clear(); }
     };
     const move = () => { const s = V.spec || {}, X = s.w || 5000, Y = s.h || 4000; V.x = Math.max(-X, Math.min(X, V.x)); V.y = Math.max(-Y, Math.min(Y, V.y)); scope.place(-V.x / 1e4, -V.y / 1e4); };
     const nudge = (dx, dy) => { const s = OBJ[V.i].field * .22; V.x -= dx * s; V.y -= dy * s; move(); paint(); };
@@ -132,13 +139,25 @@
       g.fillStyle = (V.spec && V.spec.tint) || "#f6f5ea"; g.fillRect(0, 0, W, W);
       if (V.spec && b < 25) {
         g.filter = b > .3 ? "blur(" + b.toFixed(1) + "px)" : "none"; g.globalAlpha = Math.max(.12, 1 - b / 30);
-        g.translate(W / 2, W / 2); g.scale(-1 / per, -1 / per); g.translate(-V.x, -V.y);              // turned by 180 degrees
-        V.spec.draw(g, { i: V.i, x: o.x, per, t, box: [V.x - R, V.y - R, V.x + R, V.y + R] });
+        if (V.spec.live) { g.translate(W / 2, W / 2); g.scale(-1 / per, -1 / per); g.translate(-V.x, -V.y); V.spec.draw(g, { i: V.i, x: o.x, per, t, box: [V.x - R, V.y - R, V.x + R, V.y + R] }); }   // turned by 180 degrees
+        else if (b > .3) { const s = sheet(W); s.g.setTransform(1, 0, 0, 1, 0, 0); s.g.fillStyle = V.spec.tint || "#f6f5ea"; s.g.fillRect(0, 0, W, W); lay(s.g, W, per); g.drawImage(s.c, 0, 0); } else lay(g, W, per);
         g.setTransform(1, 0, 0, 1, 0, 0); g.filter = "none"; g.globalAlpha = 1;
       }
       const br = bright(); if (br < 1) { g.fillStyle = "rgba(0,0,0," + (1 - br).toFixed(3) + ")"; g.fillRect(0, 0, W, W); } else if (br > 1.02) { g.fillStyle = "rgba(255,255,255," + Math.min(.9, (br - 1) * 1.5).toFixed(3) + ")"; g.fillRect(0, 0, W, W); }
       const v = g.createRadialGradient(W / 2, W / 2, W * .36, W / 2, W / 2, W * .5); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.42)"); g.fillStyle = v; g.fillRect(0, 0, W, W);
+      // names the student has already found
+      const used = []; (V.tags || []).forEach(m => { if (V.i < (m.i || 0)) return; const X = W / 2 - (m.x - V.x) / per, Y = W / 2 - (m.y - V.y) / per; if (Math.hypot(X - W / 2, Y - W / 2) > W * .47) return; g.lineWidth = 4; g.strokeStyle = "#fff"; g.beginPath(); g.arc(X, Y, 11, 0, 7); g.stroke(); g.lineWidth = 2.5; g.strokeStyle = "#5b46d8"; g.stroke(); g.font = "700 21px system-ui"; g.textAlign = "center"; const w = g.measureText(m.name).width + 18, y = Y > W * .2 ? Y - 46 : Y + 18, x = Math.max(W * .12 + w / 2, Math.min(W * .88 - w / 2, X)); if (used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 + 4 && Math.abs(u[1] - y) < 34)) return; used.push([x, y, w]); g.fillStyle = "rgba(20,20,28,.86)"; g.fillRect(x - w / 2, y, w, 30); g.fillStyle = "#fff"; g.fillText(m.name, x, y + 22); });
       g.restore();
+    }
+    /* A slide that does not move is painted once in squares of 160 pixels and kept, so moving it or turning a knob only copies pictures. */
+    const TS = 160; let sc = null; const sheet = W => { if (!sc) { const c = document.createElement("canvas"); c.width = c.height = W; sc = { c, g: c.getContext("2d") }; } return sc; };
+    function lay(g, W, per) {
+      const X = Math.round(V.x / per), Y = Math.round(V.y / per), h = W / 2; g.setTransform(-1, 0, 0, -1, h + X, h + Y);
+      for (let j = Math.floor((Y - h) / TS); j * TS < Y + h; j++) for (let i = Math.floor((X - h) / TS); i * TS < X + h; i++) {
+        const k = V.i + "," + i + "," + j; let c = tiles.get(k);
+        if (!c) { c = document.createElement("canvas"); c.width = c.height = TS + 2; const q = c.getContext("2d"); q.fillStyle = V.spec.tint || "#f6f5ea"; q.fillRect(0, 0, TS + 2, TS + 2); q.setTransform(1 / per, 0, 0, 1 / per, 1 - i * TS, 1 - j * TS); V.spec.draw(q, { i: V.i, x: OBJ[V.i].x, per, t: 0, box: [(i * TS - 1) * per, (j * TS - 1) * per, ((i + 1) * TS + 1) * per, ((j + 1) * TS + 1) * per] }); } else tiles.delete(k);
+        tiles.set(k, c); if (tiles.size > 90) tiles.delete(tiles.keys().next().value); g.drawImage(c, 1, 1, TS, TS, i * TS, j * TS, TS, TS);
+      }
     }
     // living specimens swim: about 24 pictures a second, only while the view is on screen
     stop = ctx.stage.tick(dt => { if (V.spec && V.spec.live && cv && cv.isConnected && cv.offsetParent) { t += dt / 1000; acc += dt; if (acc > 40) { acc = 0; paint(); } } return true; });
@@ -172,7 +191,7 @@
   function rhoeo(g, o) {
     const S = 52, w = S * Math.sqrt(3), h = S * 1.5, b = o.box, stoma = (c, r) => r % 4 === 0 && ((c % 5) + 5) % 5 === (((r / 4) % 2 + 2) % 2) * 2;
     const at = (c, r) => [c * w + ((r % 2 + 2) % 2) * w / 2, r * h];
-    const hexa = (x, y, s) => { g.beginPath(); for (let k = 0; k < 6; k++) g.lineTo(x + s * Math.sin(k * Math.PI / 3), y + s * Math.cos(k * Math.PI / 3)); g.closePath(); };
+    const hexa = (x, y, s) => cellPath(g, hexPts(x, y, s, 9), .12);
     const r0 = Math.floor(b[1] / h) - 2, r1 = Math.ceil(b[3] / h) + 2, c0 = Math.floor(b[0] / w) - 2, c1 = Math.ceil(b[2] / w) + 2;
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
       const [x, y] = at(c, r), q = rng(Math.abs(r * 173 + c * 911) + 5);
@@ -250,7 +269,7 @@
     ".px-eyes{display:grid;grid-template-columns:minmax(92px,.8fr) 2fr;gap:12px;align-items:center;margin:10px 0;font:700 .8rem/1.35 var(--px-si)}.px-eyes input{width:100%;min-width:0;height:32px;accent-color:var(--accent)}.px-eyes input:disabled{opacity:.35}.px-eyem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.px-eyem .px-btn{font-size:1.05rem;padding:9px 0}.px-chips+.px-eyes{margin-top:14px}.px-num{display:flex;gap:8px;align-items:center}.px-num input{flex:1;min-width:0}";
   document.head.appendChild(css);
 
-  PX.bio = { Scope, Eye, OBJ, EYE, rng, on, SRC, camSet, blob, inBox, SPECS, ART };
+  PX.bio = { Scope, Eye, OBJ, EYE, rng, on, SRC, camSet, blob, inBox, SPECS, ART, hash, nudged, cellPath, hexPts };
 
   /* ============================================================
      2 The light microscope
