@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.11",
-    "versionCode":  50211,
-    "file":  "apk/Lumen-5.2.11.apk",
-    "size":  4923274,
-    "sha256":  "46e084511b7f10d6f3ac26bca77cbbe0f72520ccbb1caa1291d3d600d7092866",
+    "versionName":  "5.2.12",
+    "versionCode":  50212,
+    "file":  "apk/Lumen-5.2.12.apk",
+    "size":  4923442,
+    "sha256":  "b91a97fc21383fd51bfc13804c13969aaa69186315857f88bd66c904a4afabb2",
     "date":  "2026-12-26",
-    "notes":  "Add friends and send them homework, share your streak tree and progress as pictures, report lost time, animated cards for the top three, a new acorn and 15 more Biology practicals."
+    "notes":  "Your progress and streak tree pictures are now ready to send in about a second."
 }

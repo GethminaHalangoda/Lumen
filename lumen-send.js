@@ -58,7 +58,8 @@
   }
   const canvas = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
   const fonts = () => Promise.race([Promise.all([document.fonts.load('400 100px "Lumen Digits"', "0123456789"), document.fonts.load('700 50px "Bricolage Grotesque"', "Lumen")]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-  const jpeg = c => new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("no picture")), "image/jpeg", .94));
+  // Not canvas.toBlob: it waits for the page to be idle, which took 4 to 13 seconds on a phone. This takes about a quarter of a second.
+  const jpeg = c => { const u = c.toDataURL("image/jpeg", .94); if (!/^data:image\/jpeg/.test(u)) throw new Error("no picture"); const s = atob(u.slice(u.indexOf(",") + 1)), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: "image/jpeg" }); };
 
   async function treePicture() {
     await fonts(); const t = LumenTree.photo(W, H), c = canvas(), g = c.getContext("2d"); g.drawImage(t.canvas, 0, 0, W, H);
@@ -72,9 +73,9 @@
     const bars = list.map(x => { const v = d.D[x] || {}, parts = []; let left = v.total || 0; for (const k in v.by || {}) { const s = Math.min(left, v.by[k] || 0); if (!(s > 0)) continue; left -= s; by[k] = (by[k] || 0) + s; parts.push([k, s]); } if (left > 30) { by[""] = (by[""] || 0) + left; parts.push(["", left]); } return { day: x, total: v.total || 0, parts }; });
     const total = bars.reduce((a, b) => a + b.total, 0), names = Object.keys(by).map(k => ({ k, sec: by[k], name: k ? (subs.get(k) || {}).name || k : "Other", color: (subs.get(k) || {}).color || "#8d8798" })).sort((a, b) => b.sec - a.sec); return { days, bars, total, names, streak: d.streak.cur, all: (d.me && d.me.totalSec) || 0, fmt: d.fmt, active: bars.filter(b => b.total >= 60).length };
   }
-  const nice = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + "h" + (m % 60 ? " " + m % 60 + "m" : "") : m + "m"; };
+  const nice = s => { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + "h" + (m % 60 ? " " + m % 60 + "m" : "") : m + "m"; };
   function progressPicture(n) {
-    const c = canvas(), g = c.getContext("2d"), acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#c6b7ee", M = 120, m = Math.round(n.total / 60), h = Math.floor(m / 60);
+    const c = canvas(), g = c.getContext("2d"), acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#c6b7ee", M = 120, m = Math.floor(n.total / 60), h = Math.floor(m / 60);
     g.fillStyle = "#0e0c12"; g.fillRect(0, 0, W, H); let q = g.createRadialGradient(W * .84, 180, 60, W * .84, 180, 1500); q.addColorStop(0, acc); q.addColorStop(1, "transparent"); g.globalAlpha = .34; g.fillStyle = q; g.fillRect(0, 0, W, 1900); g.globalAlpha = 1;
     text(g, "I stayed focused for", M, 250, 92, { w: 700 }); let x = M; const big = 430, y = 720, put = (v, u) => { x += text(g, String(v), x, y, big, { f: DIG, w: 400, c: "#fff" }) + 14; x += text(g, u, x, y, 130, { w: 800, c: "#f0bf9f" }) + 62; }; if (h) put(h, "h"); if (m % 60 || !h) put(m % 60, "m"); text(g, "in the last " + n.days + " days", M, 862, 92, { w: 700 });
     // the bars, one for each day, in the colours of the subjects
