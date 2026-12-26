@@ -456,6 +456,46 @@
       id: "do45", file: ["px-chem2.js", "px-chem4.js", "px-chem5.js"], subject: "chemistry", subj: "රසායන විද්‍යාව", no: "පරීක්ෂණ අංක 45",
       title: "වින්ක්ලර් ක්‍රමයෙන් ජලයේ ද්‍රාවිත ඔක්සිජන් මට්ටම නිර්ණය කිරීම",
       en: "Dissolved oxygen in water by the Winkler method", mins: 15, c1: "#eaf3ff", c2: "#bcd3f2"
+    },
+    {
+      id: "food_b1", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-chem9.js", "px-bio.js", "px-bio1.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 1",
+      title: "සරල විද්‍යාගාර පරීක්ෂණ යොදා ගනිමින් පිෂ්ටය, නිර්ඔක්සිහාරක සීනි, ඔක්සිහාරක සීනි, ප්‍රෝටීන හා ලිපිඩ හඳුනා ගැනීම",
+      en: "Food tests: starch, sugars, proteins and lipids", mins: 15, c1: "#fdeee0", c2: "#f6cfa6"
+    },
+    {
+      id: "scope_b2", file: ["px-chem2.js", "px-bio.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 2",
+      title: "ආලෝක අණ්වීක්ෂයේ කොටස් සහ එහි කෘත්‍ය හඳුනා ගැනීම හා නිදර්ශක නිරීක්ෂණය සඳහා අණ්වීක්ෂය භාවිතය",
+      en: "Parts of the light microscope and using it", mins: 15, c1: "#e9f6ec", c2: "#bfe3c8"
+    },
+    {
+      id: "amylase_b5", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio1.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 5",
+      title: "එන්සයිම ක්‍රියාකාරීත්වය ආදර්ශනය සහ එන්සයිම ප්‍රතික්‍රියාවේ ශීඝ්‍රතාව කෙරෙහි උෂ්ණත්වයේ බලපෑම නිර්ණය කිරීම සඳහා විද්‍යාගාර පරීක්ෂණ (පිෂ්ටය - ඇමයිලේස්)",
+      en: "Starch and amylase: effect of temperature on enzyme rate", mins: 20, c1: "#efeafd", c2: "#cfc3f5"
+    },
+    {
+      id: "audus_b6", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio2.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 6",
+      title: "අවුඩස් උපකරණය භාවිතයෙන් නිදහස් කෙරෙන ඔක්සිජන් ප්‍රමාණය අනුව ප්‍රභාසංශ්ලේෂණ ශීඝ්‍රතාව නිර්ණය කිරීම",
+      en: "Audus apparatus: rate of photosynthesis", mins: 20, c1: "#e6f7e4", c2: "#b4e0ae"
+    },
+    {
+      id: "resp_b8", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio2.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 8",
+      title: "ප්‍රරෝහණය වන බීජ යොදා ගනිමින් ශ්වසන ශීඝ්‍රතාව සහ ශ්වසන ලබ්ධිය නිර්ණය කිරීම",
+      en: "Respirometer: respiration of germinating seeds and RQ", mins: 20, c1: "#fdeaea", c2: "#f3bcbc"
+    },
+    {
+      id: "rhoeo_b20", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio3.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 20",
+      title: "Rhoeo (Tradescantia) අපිචර්මීය සිවිවල ද්‍රාව්‍ය විභවය නිර්ණය කිරීම",
+      en: "Solute potential of Rhoeo epidermal cells (plasmolysis)", mins: 25, c1: "#f7e8f8", c2: "#dcb4e2"
+    },
+    {
+      id: "waterpot_b21", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio3.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 21",
+      title: "Alocasia (හබරල), පත්‍ර වෘන්තවල/ අර්තාපල් ආකන්ද තීරුවල ජල විභවය නිර්ණය",
+      en: "Water potential of Alocasia petiole and potato tuber", mins: 25, c1: "#fbf3dc", c2: "#ecd694"
+    },
+    {
+      id: "potometer_b22", file: ["px-chem2.js", "px-chem3.js", "px-chem6.js", "px-bio.js", "px-bio3.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 22",
+      title: "පානමානය භාවිතයෙන් ශාක පත්‍ර හා ප්‍රරෝහවල උත්ස්වේදන ශීඝ්‍රතාව නිර්ණය",
+      en: "Ganong's potometer: rate of transpiration", mins: 15, c1: "#e3f3fb", c2: "#acd8ee"
     }
   ];
   const defs = {};            // registered practicals (from their files)
@@ -466,7 +506,7 @@
      ============================================================ */
   let filter = "all", query = "";
   // everyday spellings and names, so searching for them still finds the handbook title
-  const ALSO = { vern1: "වර්නියර් කැලිපරය", tmic4: "චලිත අන්වීක්ෂය", pend10: "සරල ලෝලකය", sono12: "සොනෝමීටරය", sono13: "සොනෝමීටරය", depth16: "චලිත අන්වීක්ෂය", searle30: "සර්ල් ක්‍රමය", cell31: "ශුෂ්ක කෝෂය", slide40: "අන්වීක්ෂ කදාව", jaeger42: "යේගර් ක්‍රමය", flame10: "දැල්ල පරීක්ෂාව", tit36: "Na2CO3 HCl ෆිනොල්ප්තලීන්" };
+  const ALSO = { food_b1: "ආහාර පරීක්ෂා බෙනඩික්ට් අයඩින් බයියුරෙට් සුඩාන්", scope_b2: "අන්වීක්ෂය microscope", amylase_b5: "ඇමයිලේස් එන්සයිම", audus_b6: "ඕඩස් ප්‍රභාසංස්ලේෂණය", resp_b8: "ශ්වසනමානය", rhoeo_b20: "විශූනතාව", waterpot_b21: "අර්තාපල්", potometer_b22: "ගැනොංග් පානමානය", vern1: "වර්නියර් කැලිපරය", tmic4: "චලිත අන්වීක්ෂය", pend10: "සරල ලෝලකය", sono12: "සොනෝමීටරය", sono13: "සොනෝමීටරය", depth16: "චලිත අන්වීක්ෂය", searle30: "සර්ල් ක්‍රමය", cell31: "ශුෂ්ක කෝෂය", slide40: "අන්වීක්ෂ කදාව", jaeger42: "යේගර් ක්‍රමය", flame10: "දැල්ල පරීක්ෂාව", tit36: "Na2CO3 HCl ෆිනොල්ප්තලීන්" };
   const numOf = p => (p.no.match(/[\d.]+/) || [""])[0];          // "පරීක්ෂණ අංක 21.1" -> "21.1"
   /** Search: a number finds the practical with that NIE number (24, 21.1; "2" shows 20–29), words search the titles. */
   function matches(p) {
@@ -494,10 +534,10 @@
       '<div class="px-hero"><small>අ.පො.ස. (උසස් පෙළ) ප්‍රායෝගික</small><h2>Practicals</h2>' +
       '<p>ජාතික අධ්‍යාපන ආයතනයේ ප්‍රායෝගික අත්පොතට අනුව සකස් කළ ත්‍රිමාණ (3D) පරීක්ෂණාගාරය. උපකරණ හසුරුවමින්, පාඨාංක ගනිමින් පියවරෙන් පියවර පරීක්ෂණය කරන්න.</p></div>' +
       '<div class="px-filter" role="group" aria-label="විෂයය">' +
-      [["all", "සියල්ල"], ["physics", "භෞතික විද්‍යාව"], ["chemistry", "රසායන විද්‍යාව"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + "</button>").join("") + "</div>" +
+      [["all", "සියල්ල"], ["physics", "භෞතික විද්‍යාව"], ["chemistry", "රසායන විද්‍යාව"], ["biology", "ජීව විද්‍යාව"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + "</button>").join("") + "</div>" +
       '<label class="px-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="pxQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="පරීක්ෂණ අංකයෙන් සොයන්න (උදා. 24)" aria-label="පරීක්ෂණ අංකයෙන් හෝ නමෙන් සොයන්න" value="' + esc(query) + '"></label>' +
       '<div class="px-grid" id="pxGrid">' + cardsHtml() + "</div>" +
-      '<p class="px-soon">භෞතික විද්‍යා සහ රසායන විද්‍යා ප්‍රායෝගික අත්පොත් දෙකේම සියලු පරීක්ෂණ 88 මෙහි ඇත.</p>';
+      '<p class="px-soon">භෞතික විද්‍යා සහ රසායන විද්‍යා ප්‍රායෝගික අත්පොත් දෙකේම සියලු පරීක්ෂණ 88 මෙහි ඇත. ජීව විද්‍යාව පරීක්ෂණ 8ක් ද ඇත; ඉතිරි ඒවා ඉක්මනින් එකතු වේ.</p>';
   }
   document.addEventListener("input", e => {
     if (e.target.id !== "pxQ") return;

@@ -61,6 +61,7 @@
       if (fx.solidGone) t.ppt.material.opacity = from.pptOp * (1 - k);
       if (fx.gas != null) { s.gas.material.color.set(fx.gas); s.gas.material.opacity = (fx.gasOp == null ? .35 : fx.gasOp) * k; s.gas.position.y = Math.max(4, t.level) + 2.6; }
       if (fx.paper != null) { s.paper.visible = true; s.paper.material.color.copy(lerp(fx.paperFrom == null ? 0xffffff : fx.paperFrom, fx.paper, k)); }
+      if (fx.paperOff) s.paper.visible = false;
       if (fx.layer != null) { s.lm.color.set(fx.layer); s.lm.opacity = (fx.layerOp == null ? .7 : fx.layerOp) * Math.min(1, k * 1.5); s.layer.position.y = fx.layerTop ? Math.max(1.6, t.level - .55) : 1.2; }
       if (fx.ring != null) { s.ring.material.color.set(fx.ring); s.ring.material.opacity = .9 * k; s.ring.position.y = fx.ringY || 4.5; }
       if (fx.bub != null) s.bub = fx.bub * (k > .2 ? 1 : 0);

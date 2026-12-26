@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.9",
-    "versionCode":  50209,
-    "file":  "apk/Lumen-5.2.9.apk",
-    "size":  4121082,
-    "sha256":  "d838e03f2b26760f1d6b54caaf8d4a3f1ab554ebade5865ede08f63f3a3747d6",
+    "versionName":  "5.2.10",
+    "versionCode":  50210,
+    "file":  "apk/Lumen-5.2.10.apk",
+    "size":  4253639,
+    "sha256":  "75d5cb3ffc8272cf963d4011d1008b8cb47929559955d3e8c5d84960379d9abb",
     "date":  "2026-12-26",
-    "notes":  "New menus, calendar, time wheels and color picker, all in the Lumen style. Add subjects with the same picker as when you joined."
+    "notes":  "Biology practicals have started: the first 8 are here, in 3D. Every practical now happens in a more realistic lab room."
 }

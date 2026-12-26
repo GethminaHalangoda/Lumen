@@ -64,6 +64,7 @@
 .own-ed h3{margin:0;font-size:.98rem}.own-ed .hint{margin:0;font-size:.82rem;color:var(--muted);line-height:1.45}
 .own-er{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.own-er>span:first-child{flex:1 1 130px;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .own-hm{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.86rem}.own-ed .field{width:78px;min-width:0;text-align:right}.own-ed .field[type=date]{width:176px!important;flex:none;text-align:left}
+.own-rs{border:0;padding:0}.own-ed.own-rs .own-er .field{width:176px!important;flex:none;text-align:left}.own-rs .btn[disabled]{opacity:.45}
 .own-sum{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}.own-sum.bad{color:var(--danger)}
 :root[data-theme="dark"] .own-sum.bad{color:#ff9aac}
 .own-warn{padding:14px 18px!important;margin-bottom:12px;font-size:.9rem;line-height:1.5}
@@ -82,6 +83,7 @@
       '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Users</h2><span id="ownUN"></span></div><div class="own-tools"><input class="field" id="ownQ" type="search" placeholder="Search by name or email" aria-label="Search users" autocomplete="off"></div>' +
       '<div class="own-fl" id="ownF" role="group" aria-label="Filter users">' + [["all", "All"], ["today", "Here today"], ["new", "New this week"], ["al", "A/L"], ["ol", "O/L"], ["ver", "Verified"], ["ban", "Banned"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + "</button>").join("") + "</div>" +
       '<ul class="own-list" id="ownU"></ul><button type="button" class="btn ghost" id="ownMore" hidden style="margin-top:12px">Show more</button></div>' +
+      '<div class="card own-card" id="ownR" style="margin-bottom:12px"></div>' +
       '<div class="own-two" style="margin-bottom:0"><div class="card own-card"><div class="own-h"><h2>Latest activity</h2></div><ul class="own-list own-scroll" id="ownA"></ul></div>' +
       '<div class="card own-card"><div class="own-h"><h2>Quizzes this week</h2><span id="ownQN"></span></div><ul class="own-list own-scroll" id="ownZ"></ul></div></div>';
     const $ = K.$;
@@ -93,6 +95,7 @@
     const bar = e => { const b = e.target.closest(".own-bar"); if (b) readDay(+b.dataset.i); };
     ["pointerover", "focusin", "click"].forEach(n => $("#ownBars").addEventListener(n, bar));
     $("#ownBars").addEventListener("pointerleave", () => readDay(13));
+    $("#ownR").addEventListener("click", onReset); ["input", "change"].forEach(n => $("#ownR").addEventListener(n, () => paintReset()));
     $("#ownZ").addEventListener("click", async e => {
       const b = e.target.closest("[data-del]"); if (!b) return;
       if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Confirm"; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ""; b.textContent = "Delete"; } }, 3500); return; }
@@ -164,7 +167,7 @@
     if (!on) return h + "</li>";
     const joined = ms(u.createdAt);
     h += '<div class="own-d">' + '<p class="bio">' + K.esc(K.bioOf(u)) + "</p>" + "<dl>" + dd("Joined", joined ? new Date(joined).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Unknown") + dd("Last seen", since(lastSeen(u)) + (u.lastOn ? ", " + (u.lastOn === "app" ? "app" : "web") : "")) +
-      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(u.totalPoints || 0).toFixed(1)) + dd("Streak", plural(K.streak(u).cur, "day")) + dd("Sessions", num(u.sessionCount)) + dd("Exam", K.level(u) === "ol" ? "O/L" : "A/L") + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) : "") + "</dl>";
+      dd("Total focus", K.fmt(u.totalSec || 0)) + dd("Points", Number(K.points(u)).toFixed(1)) + dd("Streak", plural(K.streak(u).cur, "day")) + dd("Sessions", num(u.sessionCount)) + dd("Exam", K.level(u) === "ol" ? "O/L" : "A/L") + dd("Subjects", K.esc((u.subjects || []).map(s => s.name).join(", ") || "None")) + (u.banned ? dd("Ban reason", K.esc(u.banReason || "None given")) : "") + "</dl>";
     if (ed && ed.id === u.id) return h + editForm(u) + "</div></li>";
     h += '<div class="own-act">' + (K.isOwner(u) ? '<span class="own-tag">Owner</span>' : '<button type="button" class="btn ghost" data-a="ver">' + (u.verified ? "Remove badge" : "Verify") + '</button><button type="button" class="btn ghost" data-a="edit">Edit time and streak</button><button type="button" class="btn ghost" data-a="lvl">Move to ' + (K.level(u) === "ol" ? "A/L" : "O/L") + '</button>' +
       (u.banned ? '<button type="button" class="btn" data-a="unban">Unban</button>'
@@ -228,7 +231,7 @@
       const now = Math.max(0, was + diff), dp = K.pts(0, now) - K.pts(0, was);
       if (now > 86400) bad = "A day can't have more than 24 hours.";
       D[d] = P["days." + d] = Object.assign({}, day, { by, s, total: now, pts: two(Math.max(0, (day.pts || 0) + dp)) });
-      total += diff; points += dp;
+      total += diff; if (d >= K.dstr(new Date(K.resetAt() || 0))) points += dp;     // time from before the last points reset no longer earns points
     });
     if (e.total !== null && !same(e.total, total)) {                                       // no day is known for this time, so points keep the person's own average
       points = total > 0 ? points * e.total / total : points + e.total / 600; total = e.total;
@@ -293,6 +296,68 @@
     if (K) drawAll();
   }
 
+  /* ---------- points reset: pick a moment, confirm three times ----------
+     app.js does the work (H.reset); this is only the card. Study time, days and streaks are never part of it. */
+  let rsKey = "", rsEdit = false;
+  const when = at => new Date(at).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " at " + new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const night = at => { const d = new Date(at); if (d.getHours() || d.getMinutes()) return ""; const b = new Date(at - 36e5), f = x => x.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); return "Midnight, when " + f(b) + " ends and " + f(d) + " begins."; };
+  const left = at => { const s = Math.floor((at - Date.now()) / 1000); if (s <= 0) return "any second now"; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return "in " + (d ? plural(d, "day") + " " + h + " h" : h ? h + " h " + m + " min" : m ? m + " min " + s % 60 + " s" : s + " s"); };
+  const picked = () => { const d = K.$("#ownRD"), t = K.$("#ownRT"); return d && d.value && t.value ? new Date(d.value + "T" + t.value + ":00").getTime() : 0; };
+  const ends = () => { const n = new Date(), last = new Date(n.getFullYear(), n.getMonth() + 1, 0), next = new Date(n.getFullYear(), n.getMonth() + 1, 1); return [last, next].filter(d => d > n); };
+  const btn = (a, text, cls, more) => '<button type="button" class="btn ' + (cls || "ghost") + '" data-r="' + a + '"' + (more || "") + ">" + text + "</button>";
+  function drawReset() {
+    if (!K || !K.$("#ownR")) return;
+    const r = K.H.reset.get(), due = !!r.at && Date.now() >= r.at, busy = !!(r.sweep || due), k = JSON.stringify([r.at, r.last, due, r.sweep, r.err, rsEdit]);
+    if (k === rsKey) return; rsKey = k;                                            // what is being typed is never redrawn
+    const day = d => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    const form = '<div class="own-er"><span>Date</span><input class="field" type="date" id="ownRD" min="' + K.dstr() + '" aria-label="Date of the points reset"></div>' +
+      '<div class="own-er"><span>Time</span><input class="field" type="time" id="ownRT" value="00:00" aria-label="Time of the points reset"></div>' +
+      '<div class="own-act">' + ends().map(d => btn("set", day(d) + ", 12:00 AM", "ghost", ' data-at="' + d.getTime() + '"')).join("") + "</div>" +
+      '<p class="own-sum" id="ownRS" aria-live="polite"></p>' +
+      '<div class="own-act">' + btn("plan", "Schedule reset", "dng", ' id="ownRP" disabled') + (rsEdit ? btn("keep", "Keep the old date") : btn("now", "Reset now instead")) + "</div>";
+    const body = busy
+      ? '<p class="own-sum" role="status"><b>Saving the new points</b><br>' + (r.sweep && r.sweep.of ? r.sweep.n + " of " + r.sweep.of + " people done. " : "") + "Keep Lumen open for a moment.</p>" + (r.err ? '<p class="own-sum bad">' + K.esc(r.err.replace(/\.$/, "")) + ". It tries again by itself.</p>" : "")
+      : r.at && !rsEdit
+        ? '<p class="own-sum"><b>' + when(r.at) + "</b><br>" + night(r.at) + " Everyone's points go back to 0 <span id=\"ownRC\" data-at=\"" + r.at + '">' + left(r.at) + "</span>.</p>" +
+          '<p class="hint">It happens on time by itself. The next time you open Lumen after that, your account saves the new points for everyone, so open it soon after.</p><div class="own-act">' + btn("edit", "Change the date") + btn("cancel", "Cancel this reset") + "</div>"
+        : "<p class=\"hint\">Puts everyone's points back to 0, yours too. Only points: study time, streaks, sessions and quiz answers stay as they are. You confirm it three times.</p>" + form;
+    K.$("#ownR").innerHTML = '<div class="own-h"><h2>Points reset</h2><span>' + (r.last ? "Last: " + new Date(r.last).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Never used") + '</span></div><div class="own-ed own-rs">' + body + "</div>";
+    paintReset();
+  }
+  function paintReset() {
+    const s = K && K.$("#ownRS"); if (!s) return;
+    const at = picked(), ok = at > Date.now() + 5000;
+    s.classList.toggle("bad", !!at && !ok); K.$("#ownRP").disabled = !ok;
+    s.innerHTML = !at ? "Choose a date and time." : !ok ? "That moment has already passed." : "<b>" + when(at) + "</b><br>" + (night(at) ? night(at) + " " : "") + "That is " + left(at) + ".";
+  }
+  async function askThree(at) {
+    const now = !at, sum = users ? users.reduce((a, u) => a + K.points(u), 0) : 0, who = users ? plural(users.length, "person", "people") : "Everyone", ask = window.LumenPick.ask;
+    if (!await ask("1 of 3 · Reset everyone's points?", { note: (now ? "This happens right now." : when(at) + ". " + night(at)) + " It is for all A/L and O/L students, and for you.", yes: "Continue" })) return false;
+    if (!await ask("2 of 3 · Are you sure?", { note: who + (users ? " would lose " + num(Math.round(sum)) + " points in total" : " would lose their points") + ". Study time, streaks and sessions stay." + (now ? " This can't be stopped once it starts." : " You can cancel it until then."), yes: "Yes, continue" })) return false;
+    return ask("3 of 3 · Last check", { note: "Type RESET to " + (now ? "reset everyone's points now." : "set the reset for " + when(at) + "."), type: "RESET", yes: now ? "Reset now" : "Schedule" });
+  }
+  async function onReset(e) {
+    const b = e.target.closest("[data-r]"); if (!b) return;
+    const a = b.dataset.r, k = K, fill = at => { const d = new Date(at), p = n => String(n).padStart(2, "0"); k.$("#ownRD").value = k.dstr(d); k.$("#ownRT").value = p(d.getHours()) + ":" + p(d.getMinutes()); paintReset(); };
+    if (a === "set") return fill(+b.dataset.at);
+    if (a === "edit") { rsEdit = true; drawReset(); return fill(k.H.reset.get().at); }
+    if (a === "keep") { rsEdit = false; return drawReset(); }
+    try {
+      if (a === "cancel") {
+        if (!await window.LumenPick.ask("Cancel the points reset?", { note: "Everyone keeps their points.", yes: "Cancel the reset", no: "Keep it" })) return;
+        b.disabled = true; await k.H.reset.set(0); k.H.toast("The points reset is cancelled");
+      }
+      if (a === "plan" || a === "now") {
+        const at = a === "now" ? 0 : picked(); if (a === "plan" && !(at > Date.now())) return paintReset();
+        if (!await askThree(at)) return;
+        if (at && at <= Date.now()) return k.H.toast("That moment has passed. Choose a new one.");
+        b.disabled = true; await k.H.reset.set(at || Date.now()); rsEdit = false;
+        k.H.toast(at ? "Points will reset on " + when(at) : "Resetting everyone's points");
+      }
+    } catch (err) { k.H.toast(k.errMsg("Could not change the points reset", err), 8000); if (b.isConnected) b.disabled = false; }
+    if (K) drawReset();
+  }
+
   function drawActivity() {
     if (!users) return;
     const A = [], from = Date.now() - 3 * 864e5, names = s => s.replace(/\b\w/g, c => c.toUpperCase());
@@ -308,11 +373,11 @@
     K.$("#ownQN").textContent = quizzes.length ? plural(quizzes.length, "quiz", "quizzes") : "";
     K.$("#ownZ").innerHTML = quizzes.length ? quizzes.map(z => '<li><div class="own-w"><b><span title="' + K.esc(z.q) + '">' + K.esc(z.q) + "</span></b><small>" + K.esc(z.name || "Someone") + " · " + K.esc(z.subject) + " · " + (z.n ? Math.round((z.c || 0) / z.n * 100) + "% right of " + num(z.n) : "no answers yet") + '</small></div><button type="button" class="btn ghost small" data-del="' + K.esc(z.id) + '">Delete</button></li>').join("") : '<li class="empty">No quizzes in the last 7 days.</li>';
   }
-  function drawAll() { if (!K || K.box.hidden) return; drawTiles(); drawNow(); if (!ed) drawUsers(); drawActivity(); }   // a live update must not redraw a form that is being filled in
+  function drawAll() { if (!K || K.box.hidden) return; drawTiles(); drawNow(); if (!ed) drawUsers(); drawActivity(); drawReset(); }   // a live update must not redraw a form that is being filled in
 
   /* ---------- live data ---------- */
   function show(k) {
-    hide(); K = k; css(); build(); drawTiles(); drawNow(); drawVisits(); drawUsers(); drawQuizzes();
+    hide(); K = k; css(); build(); drawTiles(); drawNow(); drawVisits(); drawUsers(); drawQuizzes(); rsKey = ""; rsEdit = false; drawReset(); K.H.onSweep = () => { if (K) drawReset(); };
     const list = s => s.docs.map(d => Object.assign({}, d.data(), { id: d.id })), db = K.db, D = days14(), got = {};
     subs.push(db.collection("users").limit(500).onSnapshot(s => { users = list(s); usersErr = ""; drawAll(); }, e => { usersErr = K.errMsg("Users could not load", e); drawTiles(); drawUsers(); }));
     subs.push(db.collection("presence").where("status", "==", "focusing").limit(200).onSnapshot(s => { pres = list(s); drawTiles(); drawNow(); }, () => {}));
@@ -325,6 +390,7 @@
     tick = setInterval(() => {
       if (document.hidden || !K || K.box.hidden) return;
       K.$$("#ownNow [data-start]").forEach(e => { e.textContent = clock((Date.now() - +e.dataset.start) / 1000); });
+      const c = K.$("#ownRC"); if (c) c.textContent = left(+c.dataset.at);
       if (++n % 30 === 0) { drawTiles(); drawNow(); }
     }, 1000);
   }

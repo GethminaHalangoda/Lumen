@@ -2199,7 +2199,7 @@
   const newDoc = u => ({
     name: u.displayName || "Student", email: u.email, photoURL: u.photoURL || "", bio: "", dailyGoal: 4, needsSubjects: true,
     subjects: H.getSubjects(), tasks: H.getTasks(), prefs: JSON.parse(JSON.stringify(H.getPrefs())), papers: H.getPapers(), countdowns: H.getCountdowns(), homework: H.getHomework(), schedule: H.getSchedule(), reflections: H.getReflections(),
-    studying: false, studyingAt: 0,
+    studying: false, studyingAt: 0, ptsFrom: Date.now(),       // points resets before today don't concern a new account
     createdAt: firebase.firestore.FieldValue.serverTimestamp()
   });
 
@@ -2216,7 +2216,7 @@
       // Listen first: with offline persistence the saved profile arrives from the phone's cache at once,
       // instead of waiting for a server round trip. The server check below runs alongside.
       const myRef = ref;
-      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; render(); markHere(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
+      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; if (me && isOwner(user)) prSet(me.pointsReset); render(); if (me && isOwner(user)) resetSweep(); else prFetch(); markHere(); listenSparks(); kickPresence(); startInbox(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
       try {
         // Ask the SERVER, never the phone's cache: offline (or with a stale cache) the cache can answer
         // "no profile" for an account that has one, and creating a new profile then would wipe it.
@@ -2258,6 +2258,93 @@
   setInterval(() => { const t = H.timer; if (t.running && t.isFocus()) H.studying(true); }, 60000);
   addEventListener("pagehide", () => { if (H.timer.running) H.studying(false); });
 
+  /* ---------- Points reset: the owner picks a moment on the Admin page and everybody's points start again from 0 ----------
+     Only points. Study time, days, streaks and sessions are never touched.
+     The moment is kept on the owner's profile: pointsReset { at: next reset (ms) or 0, last: the reset before it }.
+     Nothing runs on a server at midnight, so it works in two parts:
+       1. from that moment every device counts only what was earned after it (pointsOf), without waiting for anyone;
+       2. the owner's account then saves the new number in each profile (resetSweep). ptsFrom marks the profiles that are
+          done, ptsOld keeps the old number. */
+  let PR = (() => { try { return JSON.parse(localStorage.getItem("lumen-reset") || "{}") || {}; } catch (e) { return {}; } })(), prAt = 0, prTimer = 0, sweep = null, swNext = 0, swErr = "";
+  const prSet = r => {
+    r = r && typeof r === "object" ? { at: +r.at || 0, last: +r.last || 0 } : { at: 0, last: 0 };
+    const changed = r.at !== (PR.at || 0) || r.last !== (PR.last || 0); PR = r;
+    if (changed) { try { localStorage.setItem("lumen-reset", JSON.stringify(r)); } catch (e) { /* ignore */ } prArm(); prPaint(); }
+  };
+  const prNow = () => PR.at && Date.now() >= PR.at ? PR.at : PR.last || 0;         // the reset that counts at this moment
+  const prMid = at => { const d = new Date(at); return !d.getHours() && !d.getMinutes(); };
+  /** Points earned after a moment, from the day records. A reset at midnight falls between two days; at any other time that day is split by its sessions. */
+  function pointsSince(u, at) {
+    const D = daysOf(u), d0 = dstr(new Date(at)), mid = prMid(at); let p = 0;
+    Object.keys(D).forEach(d => {
+      const x = D[d] || {};
+      if (d > d0 || (d === d0 && mid)) { p += x.pts || 0; return; }
+      if (d !== d0) return;
+      const after = (x.s || []).reduce((a, s) => a + (s && s.t >= at ? s.d || 0 : 0), 0);
+      const part = pts(Math.max(0, (x.total || 0) - after), after) + (x.x || []).reduce((a, e) => a + (e && e.t >= at ? e.p || 0 : 0), 0);
+      p += Math.min(x.pts || 0, part);
+    });
+    return Math.max(0, Math.round(p * 100) / 100);
+  }
+  const pointsOf = u => { const r = prNow(); return !u ? 0 : !r || (u.ptsFrom || 0) >= r ? u.totalPoints || 0 : pointsSince(u, r); };
+  // Quiz and spark points carry no time of their own, so they are noted on the day of a reset that is not at midnight
+  const ptsTimed = p => { const r = PR.at || PR.last || 0; return p && r && !prMid(r) && dstr(new Date(r)) === dstr() ? { x: firebase.firestore.FieldValue.arrayUnion({ t: Date.now(), p }) } : {}; };
+  const prPaint = () => { if (!$("#panel-progress").hidden) drawProg(false); if (!$("#panel-ranking").hidden && rk.list) renderRank(); };
+  function prArm() {   // the numbers change by themselves at the chosen moment
+    clearTimeout(prTimer); if (!PR.at) return;
+    const wait = PR.at - Date.now(); if (wait > 0) prTimer = setTimeout(prArm, Math.min(wait + 50, 3600000)); else { prPaint(); resetSweep(); }
+  }
+  async function prFetch() {
+    if (!user || isOwner(user) || Date.now() - prAt < 600000) return; prAt = Date.now();
+    try { const s = await db.collection("users").doc(OWNER).get(); if (s.exists) prSet(s.data().pointsReset); } catch (e) { prAt = 0; }
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { prFetch(); prArm(); } });
+  setInterval(() => { if (!document.hidden) prFetch(); }, 660000);
+  const prDay = at => new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  /** Owner only: saves the new points in every profile that still has the old ones. Safe to stop and run again: finished profiles are skipped. */
+  async function resetSweep() {
+    if (sweep || !user || !isOwner(user) || !ref || !me || !navigator.onLine) return;
+    const at = PR.at && Date.now() >= PR.at ? PR.at : 0; if (!at || Date.now() < swNext) return;
+    swNext = Date.now() + 30000;                                                    // never more than one try in 30 seconds
+    const my = ref, S = sweep = { n: 0, of: 0 }, F = firebase.firestore.FieldValue, tell = () => { if (H.onSweep) H.onSweep(); };
+    tell();
+    try {
+      await my.update({ srvNow: F.serverTimestamp() });                           // the server's clock decides, so a wrong clock here can't start it early
+      const o = (await my.get({ source: "server" })).data(), now = o.srvNow && o.srvNow.toMillis ? o.srvNow.toMillis() : 0;
+      if (!o.pointsReset || o.pointsReset.at !== at || now < at) { sweep = null; prSet(o.pointsReset); if (PR.at === at) { clearTimeout(prTimer); prTimer = setTimeout(prArm, Math.max(31000, Math.min(at - now + 500, 600000))); } tell(); return; }
+      const docs = (await db.collection("users").get({ source: "server" })).docs.filter(d => (d.data().ptsFrom || 0) < at);
+      S.of = docs.length; tell();
+      for (const d of docs) {
+        await db.runTransaction(async tx => {
+          const s = await tx.get(d.ref); if (!s.exists) return; const u = s.data(); if ((u.ptsFrom || 0) >= at) return;
+          const old = u.totalPoints || 0, p = pointsSince(u, at), n = u.adminNote, P = { ptsFrom: at, totalPoints: p, editedAt: Math.max(Date.now(), (u.editedAt || 0) + 1) };
+          if (old !== p) {
+            P.ptsOld = { v: old, at };
+            const was = n && Array.isArray(n.items) && (n.at || 0) > (u.adminSeen || 0) ? n.items : [];
+            if (d.id !== my.id) P.adminNote = { at: Date.now(), items: was.concat("Points were reset for everyone on " + prDay(at) + ". Your study time, streak and sessions have not changed.").slice(-12) };
+          }
+          tx.update(d.ref, P);
+        });
+        S.n++; tell();
+      }
+      await db.runTransaction(async tx => { const s = await tx.get(my), r = (s.data() || {}).pointsReset || {}; if (r.at === at) tx.update(my, { pointsReset: { at: 0, last: at, done: Date.now(), n: docs.length } }); });
+      sweep = null; swErr = ""; prSet({ at: 0, last: at }); H.toast("Points are reset for everyone"); tell();
+    } catch (e) {
+      swErr = errMsg("Could not save every profile yet", e); sweep = null; clearTimeout(prTimer); prTimer = setTimeout(prArm, 60000); tell();     // tries again by itself
+    }
+  }
+  addEventListener("online", () => prArm());
+  H.reset = {
+    get: () => Object.assign({}, (me && me.pointsReset) || {}, { sweep, err: swErr, at: PR.at || 0, last: PR.last || 0 }),
+    /** at: the moment in ms, or 0 to cancel. A reset that is still being saved must finish first. */
+    async set(at) {
+      if (!user || !isOwner(user) || !ref) throw new Error("only the owner can do this");
+      if (sweep || (PR.at && Date.now() >= PR.at)) throw new Error("the last reset is still being saved");
+      await db.runTransaction(async tx => { const s = await tx.get(ref), r = (s.data() || {}).pointsReset || {}; if (r.at && Date.now() >= r.at) throw new Error("the last reset is still being saved"); tx.update(ref, { pointsReset: Object.assign({}, r, { at, last: r.last || 0 }) }); });
+      swErr = ""; swNext = 0; prSet({ at, last: PR.last || 0 }); prArm();
+    }
+  };
+
   /* ---------- Saving a session: ONE merge-write, no transaction ---------- */
   const pendGet = () => { try { return JSON.parse(localStorage.getItem("focus-pending") || "[]"); } catch (e) { return []; } };
   const pendSet = l => { try { localStorage.setItem("focus-pending", JSON.stringify(l)); } catch (e) { /* ignore */ } };
@@ -2274,7 +2361,8 @@
     const prev = (all[day] && all[day].total) || 0, got = pts(prev, sec);
     const days = { [day]: { total: F.increment(sec), pts: F.increment(got), by: { [k]: F.increment(sec) }, s: F.arrayUnion({ t, d: sec, k }) } };
     Object.keys(all).filter(d => d < ago(400)).forEach(d => { days[d] = F.delete(); });   // keep the document small
-    ref.set({ days, totalPoints: F.increment(got), totalSec: F.increment(sec), sessionCount: F.increment(1), lastSessionAt: Date.now() }, { merge: true })
+    const late = (me && me.ptsFrom || 0) > t;                // studied before the last points reset but saved after it: the time counts, the points don't
+    ref.set({ days, totalPoints: F.increment(late ? 0 : got), totalSec: F.increment(sec), sessionCount: F.increment(1), lastSessionAt: Date.now() }, { merge: true })
       .catch(e => H.toast(errMsg("Could not save the session", e)));
     if (!quiet) { H.toast("Saved " + fmt(sec) + " · +" + got + " pts"); H.showReflect({ t, sec, subject }); }
   };
@@ -2500,7 +2588,7 @@
     const ms = dstr(mon), today = (D[t] && D[t].total) || 0, target = ((me && me.dailyGoal) || 4) * 3600;
     const week = Object.keys(D).filter(d => d >= ms && d <= t).reduce((a, d) => a + (D[d].total || 0), 0);
     $("#stToday").innerHTML = H.num(fmt(today)); $("#stWeek").innerHTML = H.num(fmt(week));
-    const tp = (me && me.totalPoints) || 0;
+    const tp = pointsOf(me);
     if (animate) count($("#stPts"), tp); else $("#stPts").textContent = tp.toFixed(1);
     const pc = Math.min(100, Math.round(today / target * 100)), bar = $("#goalBar");
     $("#goalTx").textContent = fmt(today) + " of " + fmt(target); $("#goalPct").textContent = pc + "%";
@@ -2695,7 +2783,7 @@
       const quizAns = { [q.id]: { p, ok: inc } };
       Object.keys((me && me.quizAns) || {}).forEach(id => { const d = id.slice(-10); if (d < ago(14)) quizAns[id] = F.delete(); });   // keep the profile small
       const batch = db.batch();
-      batch.set(ref, { quizAns, totalPoints: F.increment(inc), days: { [day]: { pts: F.increment(inc), qz: F.increment(1), qzOk: F.increment(inc) } } }, { merge: true });
+      batch.set(ref, { quizAns, totalPoints: F.increment(inc), days: { [day]: Object.assign({ pts: F.increment(inc), qz: F.increment(1), qzOk: F.increment(inc) }, ptsTimed(inc)) } }, { merge: true });
       batch.update(qzCol().doc(q.id), { n: F.increment(1), c: F.increment(inc) });
       renderQuiz();
       const r = btn.getBoundingClientRect();
@@ -2771,7 +2859,7 @@
   function startRank() {
     if (!user) { renderRank(); return; }
     if (rk.unsub) { renderRank(); return; }
-    rk.unsub = db.collection("users").limit(200).onSnapshot(s => { rk.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); renderRank(); },
+    rk.unsub = db.collection("users").limit(200).onSnapshot(s => { rk.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); const o = rk.list.find(u => u.id === OWNER); if (o) prSet(o.pointsReset); renderRank(); },
       e => { rk.unsub = null; const x = $("#rankEmpty"); x.hidden = false; x.textContent = errMsg("Rankings could not load", e); });
   }
   setInterval(() => { if (!$("#panel-ranking").hidden && rk.list) renderRank(); }, 30000);
@@ -2792,9 +2880,9 @@
     const cats = [["all", "All subjects"]].concat(subs.map(s => ["s:" + key(s), s]), [["alltime", "All time"]]);
     if (!cats.some(c => c[0] === rk.cat)) rk.cat = "all";
     chips.innerHTML = cats.map(c => '<span class="chip' + (rk.cat === c[0] ? " on" : "") + '" style="--c:var(--accent);--oc:var(--on-accent)"><button type="button" class="chip-main" data-k="' + esc(c[0]) + '">' + esc(c[1]) + "</button></span>").join("");
-    $("#rkNote").textContent = LEVELS[lv] + (rk.cat === "alltime" ? " students, all time, by points." : " students today. It starts fresh every day.");
+    $("#rkNote").textContent = LEVELS[lv] + (rk.cat === "alltime" ? (prNow() ? " students, by points since " + prDay(prNow()) + "." : " students, all time, by points.") + (PR.at > Date.now() ? " Points start again on " + prDay(PR.at) + " at " + new Date(PR.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + "." : "") :" students today. It starts fresh every day.");
     const today = u => daysOf(u)[t] || null;
-    const val = u => { if (rk.cat === "alltime") return u.totalPoints || 0; const x = today(u); return !x ? 0 : rk.cat === "all" ? x.total || 0 : byKey(x.by || {}, rk.cat.slice(2)); };
+    const val = u => { if (rk.cat === "alltime") return pointsOf(u); const x = today(u); return !x ? 0 : rk.cat === "all" ? x.total || 0 : byKey(x.by || {}, rk.cat.slice(2)); };
     const bio = u => bioOf(u).slice(0, 120);
     const rows = group.filter(u => u.banned !== true).map(u => Object.assign({}, u, { v: val(u) })).filter(u => u.v > 0 || (rk.cat !== "alltime" && live(u))).sort((a, b) => b.v - a.v).slice(0, 50);
     const max = rows.length ? Math.max(rows[0].v, 1) : 1;
@@ -2930,7 +3018,7 @@
     catch (err) { markSparked(toUid); btn.classList.add("sent"); return H.toast(err.code === "permission-denied" ? "You already sent " + toName + " a spark today" : errMsg("Could not send the spark", err)); }
     markSparked(toUid); btn.classList.add("sent", "zap");
     const boost = (d.sparkSent || 0) < 5;   // the first 5 sparks you send each day earn a tiny boost
-    if (boost) ref.set({ totalPoints: F.increment(0.1), days: { [today]: { pts: F.increment(0.1), sparkSent: F.increment(1) } } }, { merge: true }).catch(() => {});
+    if (boost) ref.set({ totalPoints: F.increment(0.1), days: { [today]: Object.assign({ pts: F.increment(0.1), sparkSent: F.increment(1) }, ptsTimed(0.1)) } }, { merge: true }).catch(() => {});
     H.toast("Spark sent to " + toName + (boost ? " · +0.1 pts" : ""));
   }
   function listenSparks() {   // incoming sparks (today only), shown as a quiet toast
@@ -2945,7 +3033,7 @@
         if (got.includes(id)) return;   // already shown and rewarded on this account
         H.toast(from + " sent you a focus spark");
         const F = firebase.firestore.FieldValue, day = { sparkGot: F.arrayUnion(id) }, patch = { days: { [today]: day } };
-        if (got.length < 5) { day.pts = F.increment(0.1); patch.totalPoints = F.increment(0.1); }
+        if (got.length < 5) { day.pts = F.increment(0.1); Object.assign(day, ptsTimed(0.1)); patch.totalPoints = F.increment(0.1); }
         ref.set(patch, { merge: true }).catch(() => {});
       });
     }, () => {});
@@ -3048,7 +3136,7 @@
     };
     if (!window.LumenAdmin) note("Loading the Admin page…");
     adminLoad().then(() => {
-      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, bioOf, level: levelOf, key, pts, streak: streakInfo, FV: firebase.firestore.FieldValue });
+      if (here()) LumenAdmin.show({ H, $, $$, db, user, box, esc, av, badge, fmt, dstr, ago, daysOf, isOwner, isVer, errMsg, bioOf, level: levelOf, key, pts, points: pointsOf, resetAt: prNow, streak: streakInfo, FV: firebase.firestore.FieldValue });
     }).catch(e => { console.error("Admin page:", e); note("The Admin page could not load", true); });
   }
   // One download at a time; a slow or failed one is given up after 20 seconds so the next try starts afresh.
