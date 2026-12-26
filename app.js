@@ -2063,7 +2063,9 @@
 
   /* ---------- Auth ---------- */
   let authKnown = !auth;                                     // false until Firebase has restored (or ruled out) the account
-  const lastUser = (() => { try { return JSON.parse(localStorage.getItem("lumen-user") || "null"); } catch (e) { return null; } })();
+  // Name and picture from the Lumen profile (never the Google account's), kept so the header is right before the profile arrives
+  let lastUser = (() => { try { const x = JSON.parse(localStorage.getItem("lumen-user") || "null"); if (x && !x.uid) x.photoURL = ""; return x; } catch (e) { return null; } })();
+  const keepUser = x => { if (JSON.stringify(x) === JSON.stringify(lastUser)) return; lastUser = x; try { if (x) localStorage.setItem("lumen-user", JSON.stringify(x)); else localStorage.removeItem("lumen-user"); } catch (e) { /* ignore */ } };
   if (!authKnown && lastUser) document.documentElement.classList.add("auth-wait");
   const authHelp = e => {
     const c = e && e.code, host = location.hostname || "this page";
@@ -2207,7 +2209,7 @@
 
   if (auth) auth.onAuthStateChanged(async u => {
     authKnown = true; document.documentElement.classList.remove("auth-wait");
-    try { if (u) localStorage.setItem("lumen-user", JSON.stringify({ name: u.displayName || "", photoURL: u.photoURL || "" })); else localStorage.removeItem("lumen-user"); } catch (e) { /* ignore */ }
+    if (!u) keepUser(null); else if (!lastUser || lastUser.uid !== u.uid) keepUser({ uid: u.uid, name: u.displayName || "", photoURL: "" });
     if (u) hideWelcome();
     else if (!flag.get()) { flag.set(); wel.hidden = false; $("#wSignIn").focus(); }   // new visitor, signed out
     spDone = false; spSel.length = 0; SP.hidden = true; user = u; if (unsub) unsub(); unsub = null; me = null; memo = {}; dirty = false; noteDone = 0; stopSparks(); stopPulse(); adminClose(); seenAt = 0; kicked = false; sd.users = null; stopInbox(); stopFriends();
@@ -2218,7 +2220,15 @@
       // Listen first: with offline persistence the saved profile arrives from the phone's cache at once,
       // instead of waiting for a server round trip. The server check below runs alongside.
       const myRef = ref;
-      unsub = ref.onSnapshot(s => { if (ref !== myRef) return; me = s.data() || null; if (me && isOwner(user)) { prSet(me.pointsReset); cardSet(me.cardTheme); } render(); if (me && isOwner(user)) resetSweep(); else prFetch(); markHere(); listenSparks(); kickPresence(); startInbox(); startFriends(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
+      setTimeout(() => { if (ref === myRef && !me) H.toast("Still loading your account. Your picture and subjects will appear once it is connected.", 6000); }, 9000);
+      unsub = ref.onSnapshot(s => {
+        if (ref !== myRef) return;
+        // A device that has not reached the server yet can answer "no profile", or hand back only the few fields it has just
+        // written itself. Neither is the real profile: using it would show default subjects, and could even save them.
+        const d = s.data() || null, cache = !!(s.metadata && s.metadata.fromCache);
+        if (cache && !(d && typeof d.name === "string")) return;
+        if (d && !me) upd.restore(d);
+        me = d; if (me && isOwner(user)) { prSet(me.pointsReset); cardSet(me.cardTheme); } render(); if (me && isOwner(user)) resetSweep(); else prFetch(); markHere(); listenSparks(); kickPresence(); startInbox(); startFriends(); }, e => H.toast(errMsg("Lost connection to your profile", e)));
       try {
         // Ask the SERVER, never the phone's cache: offline (or with a stale cache) the cache can answer
         // "no profile" for an account that has one, and creating a new profile then would wipe it.
@@ -2237,11 +2247,28 @@
 
   /* ---------- Saving settings (debounced) ---------- */
   const upd = (() => {
-    let t, patch = {};
-    return p => {
-      Object.assign(patch, p); clearTimeout(t);
-      t = setTimeout(() => { const x = patch; patch = {}; if (ref) ref.update(x).catch(e => H.toast(errMsg("Could not save changes", e))); }, 500);
+    let t, patch = {}, uid = "", at = 0;
+    const K = "lumen-unsaved", read = () => { try { return JSON.parse(localStorage.getItem(K) || "null"); } catch (e) { return null; } }, drop = () => { try { localStorage.removeItem(K); } catch (e) { /* ignore */ } };
+    const send = () => {
+      clearTimeout(t); const x = patch, n = at; patch = {};
+      if (!Object.keys(x).length || !ref || !user || user.uid !== uid) return Promise.resolve();
+      return ref.update(x).then(() => { if (at === n) drop(); }).catch(e => { drop(); H.toast(errMsg("Could not save changes", e)); });
     };
+    const f = p => {
+      if (!me) { H.toast("Your account is still loading. Try that again in a moment."); return; }   // what is on screen may not be this person's own list yet
+      if (uid !== user.uid) { patch = {}; uid = user.uid; }
+      Object.assign(patch, p); at = Date.now(); clearTimeout(t);
+      try { localStorage.setItem(K, JSON.stringify({ uid, at, patch })); } catch (e) { /* ignore */ }
+      t = setTimeout(send, 500);
+    };
+    f.now = send;
+    f.restore = d => {   // a change made just before the page was closed or reloaded: put it back and save it
+      const x = read(); if (!x) return;
+      if (x.uid !== user.uid || !x.patch || Date.now() - x.at > 3600000) return drop();
+      Object.assign(d, x.patch); uid = x.uid; at = x.at; patch = Object.assign({}, x.patch, patch); clearTimeout(t); t = setTimeout(send, 500);
+    };
+    addEventListener("pagehide", send); document.addEventListener("visibilitychange", () => { if (document.hidden) send(); });
+    return f;
   })();
   H.onSubjects = s => { if (user) upd({ subjects: s }); };
   H.onTasks = t => { if (user) upd({ tasks: t }); };
@@ -2362,7 +2389,7 @@
   }
   H.session = (sec, subject, endMs, quiet) => {
     if (sec < 1) return;
-    if (!ref) { const l = pendGet(); l.push({ sec, subject, t: endMs || Date.now() }); pendSet(l.slice(-50)); H.toast("Saved on this device. It will sync when you sign in."); return; }
+    if (!ref || !me) { const l = pendGet(); l.push({ sec, subject, t: endMs || Date.now() }); pendSet(l.slice(-50)); H.toast(ref ? "Saved on this device. It will sync when your account has loaded." : "Saved on this device. It will sync when you sign in."); return; }
     const F = firebase.firestore.FieldValue, t = endMs || Date.now(), day = dstr(new Date(t)), k = key(subject), all = daysOf(me);
     const prev = (all[day] && all[day].total) || 0, got = pts(prev, sec);
     const days = { [day]: { total: F.increment(sec), pts: F.increment(got), by: { [k]: F.increment(sec) }, s: F.arrayUnion({ t, d: sec, k }) } };
@@ -2390,9 +2417,10 @@
     if (user && me && me.needsSubjects === true) openSubjPicker();
     const cached = !user && !authKnown && lastUser;        // returning visitor while Firebase is still restoring the account
     if (cached) { b.innerHTML = '<span class="avatar">' + av(lastUser) + '</span><span class="nm">' + esc(lastUser.name || "Account") + "</span>"; b.classList.add("signed"); }
-    else if (user) { b.innerHTML = '<span class="avatar">' + av(me || { name: user.displayName, photoURL: user.photoURL }) + '</span><span class="nm">' + esc((me && me.name) || "Account") + (isOwner(user) ? CROWN : isMod(me) ? MODB : "") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
+    else if (user) { b.innerHTML = '<span class="avatar">' + av(me || lastUser || { name: user.displayName }) + '</span><span class="nm">' + esc((me && me.name) || (lastUser && lastUser.name) || "Account") + (isOwner(user) ? CROWN : isMod(me) ? MODB : "") + "</span>"; b.classList.add("signed"); b.setAttribute("aria-label", "Open preferences"); }
     else { b.innerHTML = '<span class="d-only">Sign in with Google</span><span class="m-only">Sign in</span>'; b.classList.remove("signed"); b.removeAttribute("aria-label"); }
     if (me) {
+      if (user) keepUser({ uid: user.uid, name: me.name || "", photoURL: me.photoURL || "" });
       H.setLevel(levelOf(me));
       const s = JSON.stringify(me.subjects), t = JSON.stringify(me.tasks), p = JSON.stringify(me.prefs), pp = JSON.stringify(me.papers);
       if (memo.s !== s) { memo.s = s; H.applySubjects(me.subjects); }
@@ -2937,6 +2965,7 @@
   });
   $("#pSave").addEventListener("click", async () => {
     if (!user) { login(); return; }
+    if (!me) return H.toast("Your account is still loading. Try that again in a moment.");   // saving now would remove the picture
     const name = $("#pName").value.trim(); if (!name) return H.toast("Enter a name.");
     const bio = $("#pBio").value.trim();
     try { await ref.update({ name, bio: bio === BIO ? "" : bio, photoURL: photo, dailyGoal: goal }); dirty = false; if (!bio) fillProfile(); H.toast("Changes saved"); }
@@ -2945,6 +2974,7 @@
   $("#pOut").addEventListener("click", async () => {
     if (!auth || !user) return H.toast("You are not signed in.");
     if (H.timer.running) H.timer.reset();
+    await Promise.race([upd.now(), new Promise(r => setTimeout(r, 2500))]);      // a change made a moment ago is saved first
     await H.studying(false); await auth.signOut(); H.toast("Logged out"); H.showTab("timer");
   });
   $("#pDel").addEventListener("click", async () => {

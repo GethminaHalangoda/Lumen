@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.2.12",
-    "versionCode":  50212,
-    "file":  "apk/Lumen-5.2.12.apk",
-    "size":  4923442,
-    "sha256":  "b91a97fc21383fd51bfc13804c13969aaa69186315857f88bd66c904a4afabb2",
+    "versionName":  "5.2.13",
+    "versionCode":  50213,
+    "file":  "apk/Lumen-5.2.13.apk",
+    "size":  4924362,
+    "sha256":  "592f918021f8ee74864e0f4d2037110b6d60d97b9453688a0330eed5364dc83e",
     "date":  "2026-12-26",
-    "notes":  "Your progress and streak tree pictures are now ready to send in about a second."
+    "notes":  "Your own picture and subject colours stay in place while Lumen loads, and number badges are the right size."
 }
