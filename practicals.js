@@ -754,13 +754,14 @@
     lab.classList.remove("on");
     clearTimeout(open.full); document.documentElement.classList.remove("px-open", "px-full");
     setTimeout(() => { if (!cur) { lab.hidden = true; $("#pxPane").innerHTML = ""; } }, 320);
-    renderHome();
+    renderHome(); document.dispatchEvent(new Event("px-close"));
     if (!fromHistory && !window.MorrowNative && history.state && history.state.px) { try { history.back(); } catch (e) {} }
   }
   addEventListener("popstate", () => { if (cur) close(true); });
   /** Android back button (native-bridge.js asks first). */
   PX.back = () => { if (!cur) return false; if (view === "guide") { setView("lab"); return true; } close(); return true; };
   PX.isOpen = () => !!cur;
+  PX.open = open;                                            // the lab building in the friends tree opens practicals from its benches
   PX.stage = () => stage;
   PX.list = LIST;                                            // px-look.js writes the practical's name on the chalkboard
 
@@ -838,7 +839,7 @@
     const labelsEl = host.querySelector(".px-labels");
     const labels = [];
     const tickers = new Set();
-    let needs = true, raf = 0, last = 0, alive = true, W = 1, H = 1;
+    let needs = true, raf = 0, last = 0, alive = true, W = 1, H = 1, dirty = true, busy = false;
 
     // ---- orbit (one finger turns, two fingers zoom and pan, wheel zooms) ----
     const orbit = {
@@ -850,7 +851,7 @@
         const s = Math.sin(this.phi);
         camera.position.set(this.target.x + this.dist * s * Math.sin(this.theta), this.target.y + this.dist * Math.cos(this.phi), this.target.z + this.dist * s * Math.cos(this.theta));
         camera.up.set(0, 1, 0);
-        camera.lookAt(this.target);
+        camera.lookAt(this.target); const near = Math.max(0.1, Math.min(2, this.dist * 0.02)); if (Math.abs(near - camera.near) > near * 0.1) { camera.near = near; camera.updateProjectionMatrix(); }      // finer depth, so surfaces close together do not fight on phones
       }
     };
 
@@ -858,7 +859,9 @@
       THREE: T, renderer, scene, camera, orbit, canvas, host,
       onTap: null,          // (ndc, event) => void
       onGrab: null,         // (ndc) => {move(ndc), up()} | null : lets a practical drag an object
-      invalidate() { needs = true; schedule(); },
+      invalidate() { needs = true; dirty = true; schedule(); },
+      /** Only the camera moved: nothing in the lab changed, so shadows and shapes need no new work. */
+      turn() { needs = true; schedule(); },
       tick(fn) { tickers.add(fn); schedule(); return () => tickers.delete(fn); },
       /** Animate a value 0..1 over ms with easing; step(k) each frame; resolves at the end. */
       tween(ms, step, ease) {
@@ -871,6 +874,7 @@
       },
       /** Glide the orbit camera to a view. */
       fly(to, ms) {
+        glide.stop();
         const o = orbit, from = { theta: o.theta, phi: o.phi, dist: o.dist, t: o.target.clone() };
         let dTheta = (to.theta == null ? o.theta : to.theta) - from.theta;
         dTheta = Math.atan2(Math.sin(dTheta), Math.cos(dTheta));
@@ -911,38 +915,46 @@
     function frame(now) {
       raf = 0;
       const dt = last ? Math.min(64, now - last) : 16; last = now;
-      tickers.forEach(f => { try { f(dt); } catch (e) { console.error(e); tickers.delete(f); } });
-      if (st.onFrame) st.onFrame(dt, tickers.size > 0);
+      busy = glide.step(dt);
+      const work = tickers.size > 0; tickers.forEach(f => { try { f(dt); } catch (e) { console.error(e); tickers.delete(f); } });
+      const changed = dirty || work; dirty = false;
+      if (st.onFrame) st.onFrame(dt, tickers.size > 0, changed);
       if (st.before) st.before(renderer, scene, camera);
       renderer.render(scene, camera);
-      placeLabels();
+      if (placeLabels(dt)) busy = true;
       needs = false;
-      if (tickers.size) schedule(); else last = 0;
+      if (tickers.size || busy) schedule(); else last = 0;
     }
     const v3 = new T.Vector3();
     let lblN = -1;
-    function placeLabels() {
-      lblN++; const taken = [];   // boxes already used this frame: a label that would cover another moves up out of its way
+    /* A label that would cover another steps out of its way. It keeps the side it chose until there is clearly room again,
+       and slides there, so labels do not hop back and forth while the lab turns. Returns true while one is still sliding. */
+    function placeLabels(dt) {
+      lblN++; const taken = [], ease = 1 - Math.exp(-(dt || 16) / 70); let sliding = false;
       for (const l of labels) {
         if (!l.show) continue;
         v3.copy(l.pos).project(camera);
         const off = v3.z > 1 || v3.x < -1.2 || v3.x > 1.2 || v3.y < -1.2 || v3.y > 1.2;
         l.el.style.opacity = off ? "0" : "";
-        if (off) continue;
+        if (off) { l.off = null; continue; }
         // keep the whole tag on screen: a label near the edge slides in instead of being cut off
         if (!l.hw || (lblN % 10 === 0 && l.hw.t !== l.el.innerHTML)) l.hw = { t: l.el.innerHTML, w: l.el.offsetWidth / 2 + 4, h: l.el.offsetHeight / 2 + 4 };
         const x = Math.min(Math.max((v3.x + 1) / 2 * W, l.hw.w), W - l.hw.w);
-        let y = Math.min(Math.max((1 - v3.y) / 2 * H, l.hw.h), H - l.hw.h);
-        const hw = l.hw.w - 3, hh = l.hw.h - 3;
-        for (let tries = 0; tries < 6; tries++) {
-          const hit = taken.find(b => Math.abs(b.x - x) < b.hw + hw && Math.abs(b.y - y) < b.hh + hh);
-          if (!hit) break;
-          y = hit.y - hit.hh - hh - 1;
-          if (y < hh) { y = hit.y + hit.hh + hh + 1; }
-        }
-        taken.push({ x, y, hw, hh });
+        const y0 = Math.min(Math.max((1 - v3.y) / 2 * H, l.hw.h), H - l.hw.h), hw = l.hw.w - 3, hh = l.hw.h - 3;
+        const free = (y, m) => y >= hh && y <= H - hh && !taken.some(b => Math.abs(b.x - x) < b.hw + hw + m && Math.abs(b.y - y) < b.hh + hh + m);
+        let to = 0;
+        if (!free(y0, l.side ? 9 : 0)) {
+          const at = s => { let y = y0; for (let i = 0; i < 6; i++) { const hit = taken.find(b => Math.abs(b.x - x) < b.hw + hw + 1 && Math.abs(b.y - y) < b.hh + hh + 1); if (!hit) return y; y = hit.y + s * (hit.hh + hh + 2); } return y; };
+          const a = at(l.side || -1), fits = v => v >= hh && v <= H - hh;
+          if (fits(a)) { to = a - y0; l.side = l.side || -1; } else { const s = -(l.side || -1), b = at(s); if (fits(b)) { to = b - y0; l.side = s; } else to = a - y0; }
+          if (Math.abs(to) < .5) to = 0;
+        } else l.side = 0;
+        if (l.off == null) l.off = to; else { l.off += (to - l.off) * ease; if (Math.abs(to - l.off) < .4) l.off = to; else sliding = true; }
+        const y = y0 + l.off;
+        taken.push({ x, y: y0 + to, hw, hh });
         l.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-50%,-50%)";
       }
+      return sliding;
     }
     function resize() {
       const r = host.getBoundingClientRect();
@@ -962,10 +974,24 @@
 
     // ---- pointer input ----
     const pts = new Map();
+    /* The view keeps turning a little after the finger lets go, and the wheel zooms in one smooth movement. */
+    const glide = {
+      vx: 0, vy: 0, zoom: 0, t: 0,
+      stop() { this.vx = this.vy = this.zoom = 0; },
+      drag(dx, dy, now) { const d = Math.max(4, Math.min(60, now - this.t)); this.t = now; const k = Math.min(1, d / 40); this.vx += (dx / d - this.vx) * k; this.vy += (dy / d - this.vy) * k; },
+      let(now) { if (now - this.t > 70 || Math.hypot(this.vx, this.vy) < .08 || matchMedia("(prefers-reduced-motion:reduce)").matches) this.vx = this.vy = 0; const m = Math.hypot(this.vx, this.vy); if (m > 2.2) { this.vx *= 2.2 / m; this.vy *= 2.2 / m; } },
+      step(dt) {
+        if (!orbit.enabled) { this.stop(); return false; }
+        let on = false;
+        if (!pts.size && (this.vx || this.vy)) { orbit.theta -= this.vx * dt * .0065; orbit.phi -= this.vy * dt * .0055; const f = Math.exp(-dt / 230); this.vx *= f; this.vy *= f; if (Math.hypot(this.vx, this.vy) < .012) this.vx = this.vy = 0; on = true; }
+        if (this.zoom) { const z = Math.abs(this.zoom) < .002 ? this.zoom : this.zoom * (1 - Math.exp(-dt / 70)); orbit.dist *= Math.exp(z); this.zoom -= z; on = true; }
+        if (on) orbit.apply(); return on;
+      }
+    };
     let grab = null, downAt = null, moved = 0, pinch = null, lastTap = 0;
     canvas.addEventListener("pointerdown", e => {
       canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
-      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); glide.stop(); glide.t = performance.now();
       if (pts.size === 1) {
         downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0;
         grab = st.onGrab ? st.onGrab(st.ndc(e), e) : null;
@@ -983,13 +1009,13 @@
       if (grab) { grab.move(st.ndc(e), e); st.invalidate(); return; }
       if (!orbit.enabled) return;
       if (pts.size === 1) {
-        orbit.theta -= dx * 0.0065; orbit.phi -= dy * 0.0055; orbit.apply(); st.invalidate();
+        orbit.theta -= dx * 0.0065; orbit.phi -= dy * 0.0055; orbit.apply(); glide.drag(dx, dy, performance.now()); st.turn();
       } else if (pts.size === 2 && pinch) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
         if (pinch.d > 0) orbit.dist *= pinch.d / Math.max(1, d);
         panBy(cx - pinch.cx, cy - pinch.cy);
-        pinch = { d, cx, cy }; orbit.apply(); st.invalidate();
+        pinch = { d, cx, cy }; orbit.apply(); glide.stop(); st.turn();
       }
     });
     const up = e => {
@@ -1002,10 +1028,10 @@
         lastTap = now;
       }
       if (pts.size < 2) pinch = null;
-      if (pts.size === 0) downAt = null;
+      if (pts.size === 0) { downAt = null; if (e.type === "pointerup" && moved >= 8) glide.let(performance.now()); else glide.vx = glide.vy = 0; st.turn(); }
     };
     canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-    canvas.addEventListener("wheel", e => { if (!orbit.enabled) return; e.preventDefault(); orbit.dist *= Math.exp(e.deltaY * 0.0012); orbit.apply(); st.invalidate(); }, { passive: false });
+    canvas.addEventListener("wheel", e => { if (!orbit.enabled) return; e.preventDefault(); glide.zoom = Math.max(-1.2, Math.min(1.2, glide.zoom + (e.deltaMode ? e.deltaY * 33 : e.deltaY) * 0.0012)); st.turn(); }, { passive: false });
     canvas.addEventListener("contextmenu", e => e.preventDefault());
     function panBy(dx, dy) {
       const s = orbit.dist * 0.0016;

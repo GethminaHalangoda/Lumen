@@ -298,7 +298,7 @@ void main() {
           diffuseColor.rgb *= k * sh; }`);
     }, "shell");
     shell.color.multiply(new T.Color(dark ? 0xc3c7d2 : 0xe2e3e4));
-    const face = (w, h, x, y, z, rx, ry) => { const m = mk(new T.PlaneGeometry(w, h), shell, x, y, z); m.rotation.set(rx, ry, 0); return m; };
+    const face = (w, h, x, y, z, rx, ry) => { const m = mk(new T.PlaneGeometry(w, h), shell, x, y, z); m.rotation.set(rx, ry, 0); m.renderOrder = -3; return m; };
     const flr = face(RW * 2, D, bx0, FL, cz, -Math.PI / 2, 0); face(RW * 2, D, bx0, FL + HT, cz, Math.PI / 2, 0);
     face(RW * 2, HT, bx0, FL + HT / 2, zf, 0, 0); face(RW * 2, HT, bx0, FL + HT / 2, zb, 0, Math.PI); face(D, HT, bx0 - RW, FL + HT / 2, cz, 0, Math.PI / 2); face(D, HT, bx0 + RW, FL + HT / 2, cz, 0, -Math.PI / 2);
 
@@ -325,12 +325,15 @@ void main() {
     /** one "side" of the lab: solid parts, printed parts, bright parts and glass, in a frame that stands on the floor against a wall */
     const sc = document.createElement("canvas"); sc.width = 256; sc.height = 128; { const q = sc.getContext("2d"), a = q.createRadialGradient(64, 64, 6, 64, 64, 63); a.addColorStop(0, "rgba(0,0,0,1)"); a.addColorStop(.45, "rgba(0,0,0,.62)"); a.addColorStop(1, "rgba(0,0,0,0)"); q.fillStyle = a; q.fillRect(0, 0, 128, 128); const im = q.createImageData(128, 128), e = v => Math.min(1, Math.min(v, 127 - v) / 26); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const k = e(x) * e(y); im.data[(y * 128 + x) * 4 + 3] = 255 * k * k * (3 - 2 * k); } q.putImageData(im, 128, 0); }
     const shTex = new T.CanvasTexture(sc), shadeM = new T.MeshBasicMaterial({ map: shTex, color: 0, transparent: true, opacity: dark ? .46 : .32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); shadeM.userData.lk = 1; shadeM.userData.ink = 1;
+    // The shadows on a wall are painted right after the wall and before anything that hangs on it, so whatever hangs there always covers them.
+    // (Drawn last, like the other shadows, they came out on top of the posters in squares on phones.) Not "transparent", because those parts are always drawn last.
+    const wallShade = new T.MeshBasicMaterial({ map: shTex, color: 0, opacity: shadeM.opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor }); wallShade.userData.lk = 1; wallShade.userData.ink = 1;
     function side(x, z, ry) {
-      const g = new T.Group(); G.add(g); const b = batch(T), t = batch(T), w = batch(T), q = batch(T), sd = batch(T), fr = new T.Matrix4().makeRotationY(ry).setPosition(x, FL, z); [b, t, w, q, sd].forEach(o => o.frame.copy(fr));
+      const g = new T.Group(); G.add(g); const b = batch(T), t = batch(T), w = batch(T), q = batch(T), sd = batch(T), sw = batch(T), fr = new T.Matrix4().makeRotationY(ry).setPosition(x, FL, z); [b, t, w, q, sd, sw].forEach(o => o.frame.copy(fr));
       const s = { g, b, t, w, q,
         spot(x, y, z, r) { sd.add(Pl(r * 2, r * 2), null, x, y + .14, z, -Math.PI / 2, 0, 0, [0, 0, 1024, 2048]); },                       // under something standing
-        round2(x, y, r) { sd.add(Pl(r * 2, r * 2), null, x + 1, y - 2, .35, 0, 0, 0, [0, 0, 1024, 2048]); },
-        cast(W, H, x, y, z) { sd.add(Pl(W + 12, H + 12), null, x + 2.5, y - 4.5, z || .35, 0, 0, 0, [1024, 0, 1024, 2048]); },               // behind something on the wall
+        round2(x, y, r) { sw.add(Pl(r * 2, r * 2), null, x + 1, y - 2, .35, 0, 0, 0, [0, 0, 1024, 2048]); },
+        cast(W, H, x, y, z) { sw.add(Pl(W + 12, H + 12), null, x + 2.5, y - 4.5, z || .35, 0, 0, 0, [1024, 0, 1024, 2048]); },               // behind something on the wall
         pic: (cell, W, H, x, y, z, to) => (to || t).add(Pl(W, H), null, x, y, z, 0, 0, 0, cell),
         frame(W, H, x, y, z, c, e) { e = e || 3; [[W + 2 * e, e, 0, H / 2 + e / 2], [W + 2 * e, e, 0, -H / 2 - e / 2], [e, H, -W / 2 - e / 2, 0], [e, H, W / 2 + e / 2, 0]].forEach(k => b.add(Bx(k[0], k[1], e * .8), c, x + k[2], y + k[3], z)); },
         bottle(i, x, y, z, k, turn) { k = k || 1; s.spot(x, y, z, 6.6 * k); const r = REAGENTS[((i % 24) + 24) % 24]; b.add(bottleG(), r[3], x, y, z, 0, 0, 0, null, k); b.add(capG(), i % 3 ? 0x23262d : 0x1f4a9a, x, y + 14.6 * k, z, 0, 0, 0, null, k); t.add(tagG(), null, x, y + 4.9 * k, z, 0, turn || 0, 0, labelAt(i), k); },
@@ -349,7 +352,7 @@ void main() {
         stool(x, z) { s.spot(x, 0, z, 26); b.add(Cy(16, 16, 3.4), 0x9a6a3c, x, 58, z); b.add(Cy(11, 11, 1.4), 0x3a4049, x, 55.6, z); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78; b.add(Cy(1.2, 1.2, 56, 8), 0x59626c, x + Math.cos(a) * 12, 28, z + Math.sin(a) * 12, Math.sin(a) * .1, 0, -Math.cos(a) * .1); } b.add(once("rung", () => new T.TorusGeometry(13, .8, 6, 20)), 0x59626c, x, 20, z, Math.PI / 2); },
         /** legs, rails and drawers under a table top whose upper face is at 88 */
         under(x, z, W, dd, top) { if (top) b.add(Bx(W, 3, dd), 0x3b434f, x, 86.5, z); const y = top ? 85 : 86; b.add(Bx(W - 6, 13, dd - 6), 0xb98a57, x, y - 6.5, z); [-1, 1].forEach(i => { [-1, 1].forEach(j => b.add(Bx(6.5, y, 6.5), 0x8a5c34, x + i * (W / 2 - 6), y / 2, z + j * (dd / 2 - 6))); b.add(Bx(4, 5, dd - 18), 0x8a5c34, x + i * (W / 2 - 6), 16, z); }); b.add(Bx(W - 18, 5, 4), 0x8a5c34, x, 16, z); const n = Math.max(2, Math.round(W / 44)), dw = (W - 22) / n; for (let i = 0; i < n; i++) { const X = x - (W - 22) / 2 + dw * (i + .5); [-1, 1].forEach(j => { b.add(Bx(dw - 3, 9.6, 1), 0xd0a470, X, y - 6.6, z + j * (dd / 2 - 2.6)); b.add(Bx(9, 1.3, 1.6), 0x59626c, X, y - 6.4, z + j * (dd / 2 - 1.6)); }); } },
-        done() { b.mesh(solidM, g); t.mesh(paperM, g); w.mesh(litM, g); const k = q.mesh(glassM, g); if (k) k.renderOrder = 1; const e = sd.mesh(shadeM, g); if (e) e.renderOrder = -1; return s; } };
+        done() { b.mesh(solidM, g); t.mesh(paperM, g); w.mesh(litM, g); const k = q.mesh(glassM, g); if (k) k.renderOrder = 1; const e = sd.mesh(shadeM, g); if (e) e.renderOrder = -1; const f = sw.mesh(wallShade, g); if (f) f.renderOrder = -2; return s; } };
       return s;
     }
 
@@ -436,7 +439,20 @@ void main() {
     memo.forEach(x => x.dispose()); flr.receiveShadow = !lite; G.updateMatrixWorld(true); G.traverse(o => { if (o !== hh && o !== mh) o.matrixAutoUpdate = false; });
     const clock = () => { const d = new Date(), m = d.getMinutes() + d.getSeconds() / 60; mh.rotation.z = -m * Math.PI / 30; hh.rotation.z = -(d.getHours() % 12 + m / 60) * Math.PI / 6; };
     // furniture that would stand between the viewer and the work steps aside
-    clock.see = () => { const p = cam.position; FG.g.visible = p.z > zf + 62; BG.g.visible = p.z < zb - 62; LG.g.visible = p.x > bx0 - RW + 62; RG.g.visible = p.x < bx0 + RW - 84; TG.forEach(t => { t.g.visible = !(Math.abs(p.x - t.x) < 95 && Math.abs(p.z - t.z) < 95) && (p.x - bx0) / (t.x - bx0) < 1; }); };
+    // It dissolves over a quarter of a second instead of blinking away; the dissolving copies of the materials are used only during that time.
+    const melt = [FG, BG, LG, RG].map(s => s.g).concat(TG.map(t => t.g)).map(g => ({ g, k: 1, to: 1, u: { value: 1 }, parts: [] }));
+    melt.forEach(f => f.g.traverse(m => { if (!m.isMesh || Array.isArray(m.material)) return; const a = m.material, b = a.clone(), hook = a.onBeforeCompile, key = a.customProgramCacheKey; b.userData.lk = 1;
+      b.onBeforeCompile = (sh, r) => { if (hook) hook.call(a, sh, r); sh.uniforms.lkMelt = f.u; sh.fragmentShader = "uniform float lkMelt;\n" + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n if (fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))) >= lkMelt) discard;"); };
+      b.customProgramCacheKey = () => key.call(a) + "melt"; f.parts.push([m, a, b]); }));
+    const wear = (f, i) => f.parts.forEach(p => { p[0].material = p[i]; });
+    clock.warm = () => { melt.forEach(f => wear(f, 2)); try { st.renderer.compile(S, cam); } catch (e) {} melt.forEach(f => wear(f, 1)); };   // made ready beforehand, so the first turn does not stutter
+    clock.drop = () => melt.forEach(f => f.parts.forEach(p => p[2].dispose()));
+    let seen = false;
+    clock.see = dt => {
+      const p = cam.position, want = [p.z > zf + 62, p.z < zb - 62, p.x > bx0 - RW + 62, p.x < bx0 + RW - 84].concat(TG.map(t => !(Math.abs(p.x - t.x) < 95 && Math.abs(p.z - t.z) < 95) && (p.x - bx0) / (t.x - bx0) < 1)); let on = false;
+      melt.forEach((f, i) => { const to = want[i] ? 1 : 0; if (f.k === to && f.to === to) return; const was = f.k > 0 && f.k < 1; f.to = to; f.k = seen ? Math.max(0, Math.min(1, f.k + (to ? 1 : -1) * dt / 240)) : to; f.u.value = f.k; f.g.visible = f.k > 0; const mid = f.k > 0 && f.k < 1; if (mid !== was) wear(f, mid ? 2 : 1); if (mid) on = true; });
+      seen = true; return on;
+    };
     return clock;
   }
   const DARK = { flame10: 1, cathode1: 1 };                    // these are watched in a dimmed room, as in a real laboratory
@@ -643,7 +659,7 @@ void main() {
     let half = 0;
     function fitLight() {
       if (!key) return; const o = st.orbit, h = Math.min(44, Math.max(9, o.dist * .62));
-      if (Math.abs(h - half) < half * .18 && mid.distanceTo(o.target) < half * .2) return;
+      if (Math.abs(h - half) < half * .18 && mid.distanceTo(o.target) < half * .2) return; R.shadowMap.needsUpdate = true;
       half = h; mid.copy(o.target); key.target.position.copy(mid); key.position.set(mid.x - 16, mid.y + 34, mid.z + 20); key.target.updateMatrixWorld();
       const c = key.shadow.camera; c.left = c.bottom = -h; c.right = c.top = h; c.near = 1; c.far = 110; c.updateProjectionMatrix();
     }
@@ -651,22 +667,23 @@ void main() {
     // quality steps: 0 full, 1 shadows every third frame, 2 the light version, 3 also less sharp, with shadows only when the scene settles
     let ema = 16, slow = 0, n = 0, since = 1e9, time = 0;
     try { tier = Math.min(3, +localStorage.getItem(TIER) || (phone && (navigator.deviceMemory || 8) <= 4 ? 2 : 0)); } catch (e) {}
-    const useTier = () => { R.shadowMap.autoUpdate = tier < 1; R.shadowMap.needsUpdate = true; st.setDpr(tier < 2 ? 2 : tier < 3 ? 1.75 : 1.4); };
-    mid.copy(st.orbit.target); mid.x += .001; let clock = null; try { clock = room(T, st, def, dark, dim, mid, tier >= 2); } catch (e) { console.error(e); } polish(); useTier();
+    const useTier = () => { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; st.setDpr(tier < 2 ? 2 : tier < 3 ? 1.75 : 1.4); };
+    mid.copy(st.orbit.target); mid.x += .001; let clock = null; try { clock = room(T, st, def, dark, dim, mid, tier >= 2); } catch (e) { console.error(e); } polish(); useTier(); if (clock && clock.warm) clock.warm();
     let idle = 0, settled = false;
-    st.onFrame = (dt, moving) => {
+    // changed is false while only the camera turns: the light stands still, so the shadows are still right, and no part needs a new look
+    st.onFrame = (dt, moving, changed) => {
       time += dt / 1000; since += dt; n++;
-      if (since > 450) { since = 0; polish(); if (clock) clock(); }
-      fitLight(); if (clock && clock.see) clock.see();
+      if (changed && since > 450) { since = 0; polish(); if (clock) clock(); }
+      fitLight(); if (clock && clock.see && clock.see(dt)) st.turn();
       let burning = false; flames.forEach(f => { burning = f(time) || burning; });
-      if (tier >= 1 && (tier < 3 ? n % 3 === 0 : !moving || n % 12 === 0)) R.shadowMap.needsUpdate = true;
+      if (changed && (tier < 1 || (tier < 3 ? n % 3 === 0 || !moving : !moving || n % 12 === 0))) R.shadowMap.needsUpdate = true;
       if (moving && !st.lookHold) { ema += (dt - ema) * .06; slow = ema > 25 ? slow + 1 : 0; if (slow > 45 && tier < 3) { tier++; slow = 0; ema = 20; useTier(); if (tier === 2) polish(); try { localStorage.setItem(TIER, tier); } catch (e) {} } }
       // a burning flame keeps moving at 30 frames a second even when nothing else does
       if (burning && !moving && !idle) idle = setTimeout(() => { idle = 0; st.invalidate(); }, 32);
       // once everything is still: one last pass for parts that were added late, with a fresh shadow
       else if (!moving && !burning) { if (settled) settled = false; else if (!idle) idle = setTimeout(() => { idle = 0; settled = true; since = 1e9; R.shadowMap.needsUpdate = true; st.invalidate(); }, 300); }
     };
-    st.offLook = () => { clearTimeout(idle); st.onFrame = null; cache.forEach(g => g.dispose()); Object.values(M).forEach(m => m.dispose()); if (gauzeTex) gauzeTex.dispose(); };
+    st.offLook = () => { clearTimeout(idle); if (clock && clock.drop) clock.drop(); st.onFrame = null; cache.forEach(g => g.dispose()); Object.values(M).forEach(m => m.dispose()); if (gauzeTex) gauzeTex.dispose(); };
     st.lookTier = () => tier;
     st.invalidate();
   };

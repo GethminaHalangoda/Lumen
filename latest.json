@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.3.2",
-    "versionCode":  50302,
-    "file":  "apk/Lumen-5.3.2.apk",
-    "size":  4955779,
-    "sha256":  "6be990a3c803c5847a9e8103bfbd3540b926755dd47be26fe6f70766af054b96",
+    "versionName":  "5.3.3",
+    "versionCode":  50303,
+    "file":  "apk/Lumen-5.3.3.apk",
+    "size":  5129890,
+    "sha256":  "d59b8aa6c7d574487caecb602fd3e3ca9a2353cc4426fdeb17c75de508fb0d9a",
     "date":  "2026-12-27",
-    "notes":  "Shorter, clearer messages when you can\u0027t sign in or your internet drops, with a new animation. Small fixes."
+    "notes":  "Grow a tree with friends, 36 live simulations in a new tab, five answers in A/L quizzes, and smoother 3D labs."
 }

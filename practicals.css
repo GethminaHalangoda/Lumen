@@ -41,6 +41,8 @@
 
 /* ---------- lab (full screen) ---------- */
 .px-lab { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); opacity: 0; transform: translateY(14px) scale(.99); transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1); padding-top: max(env(safe-area-inset-top, 0px), var(--sat, 0px)); }
+.px-lab[hidden] { display: none; }
+.px-lab:not(.on) { pointer-events: none; }
 .px-lab.on { opacity: 1; transform: none; }
 html.px-open { overflow: hidden; }
 /* once a lab covers the screen, the app behind it stops painting, so the phone can give the 3D view everything */
@@ -49,7 +51,7 @@ html.px-full .app * { visibility: hidden !important; animation-play-state: pause
 html.px-full body::before, html.px-full body::after { display: none; }
 html.px-open body { overflow: hidden; }
 .px-top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface); position: relative; z-index: 3; }
-.px-x { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); display: grid; place-items: center; cursor: pointer; transition: transform .15s; }
+.px-x { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform .15s; }
 .px-x:active { transform: scale(.92); }
 .px-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .px-tt { min-width: 0; flex: 1; display: grid; }

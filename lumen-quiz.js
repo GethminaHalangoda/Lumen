@@ -4,8 +4,9 @@
      LumenQuiz.moderate(quiz)   level, points and removal (moderators and the owner)
      LumenQuiz.sync(on)         listens to my own entries on the moderators' desk; on = I can moderate, so listen to the waiting ones too
      LumenQuiz.review(box)      the "Quizzes to review" list on the Admin page
+     LumenQuiz.edit(pics, k, quiz)  the picture editor for a student's own quiz -> { q, 0.. } new pictures, or null when closed
      LumenQuiz.close()          -> true when something was open (the Android back button)
-   quizImages/{quiz id}: { uid, ts, q, a0..a3 } pictures as text (data:image/webp or jpeg). Small ones for a live quiz.
+   quizImages/{quiz id}: { uid, ts, q, a0..a4 } pictures as text (data:image/webp or jpeg). Small ones for a live quiz.
    quizDesk/{quiz id}:   { uid, name, state, quiz, ts, reason, fix, by, seen }
        waiting  the student sent it because a picture has no light background; a moderator edits it and posts it
        live     a moderator posted it; the student is told once
@@ -23,13 +24,13 @@
 .qz-pic{display:block;position:relative;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent)}.qz-pic img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
 .qz-pic.big,.qz-pic.small{margin:0 0 14px;min-height:120px;cursor:zoom-in}.qz-pic.big img{max-height:340px;height:auto}.qz-pic.small{min-height:80px}.qz-pic.small img{max-height:180px;height:auto}
 .qz-pic.fail{display:grid;place-items:center;min-height:64px;color:var(--muted);font-size:.82rem;cursor:default}
-.qz-card.pics .qz-opts-a{grid-template-columns:1fr 1fr}.qz-card.pics .qz-opt{align-items:flex-start;flex-direction:column;gap:8px;padding:10px!important}.qz-card.pics .qz-t{width:100%;flex:none}.qz-opt .qz-pic{width:100%;height:124px;margin-bottom:4px}.qz-opt .qz-z{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1b1b20cc;color:#fff}.qz-z svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.qz-card.pics .qz-opts-a{grid-template-columns:1fr 1fr}.qz-card.pics .qz-opt:last-child:nth-child(odd){grid-column:1/-1}.qz-card.pics .qz-opt{align-items:flex-start;flex-direction:column;gap:8px;padding:10px!important}.qz-card.pics .qz-t{width:100%;flex:none}.qz-opt .qz-pic{width:100%;height:124px;margin-bottom:4px}.qz-opt .qz-z{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#1b1b20cc;color:#fff}.qz-z svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .qz-mod{margin-top:12px}
 .qz-back{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,#e5484d 14%,var(--surface))}.qz-back>div{flex:1;min-width:0}.qz-back p{margin:4px 0;overflow-wrap:anywhere}.qz-back small{color:var(--muted);overflow-wrap:anywhere}.qz-back .btn{flex:none}
 .qz-done.wait{background:color-mix(in srgb,#ecb23c 24%,transparent);color:#8a5d00}html[data-theme="dark"] .qz-done.wait{color:#ffd77a}.qz-undo{margin-top:14px}
 .qz-why,.qz-bad{margin:0 0 14px;padding:12px 16px;border-radius:16px;font-size:.9rem;line-height:1.45;background:color-mix(in srgb,#e5484d 14%,transparent)}.qz-bad{margin-top:14px;background:color-mix(in srgb,#ecb23c 18%,transparent)}:is(.qz-why,.qz-bad) p{margin:4px 0 0;overflow-wrap:anywhere}.qz-bad-r{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .qz-qpic:not(:empty){margin:0 0 14px}.qz-addp{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:none;min-width:46px;height:46px;padding:0 12px;border:0;border-radius:14px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}.qz-addp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.qz-th{position:relative;flex:none;width:46px;height:46px}.qz-th img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff;display:block}.qz-th.bad img{outline:2px solid #ecb23c}.qz-th button{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);cursor:pointer}.qz-th button svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.qz-th button::after{content:"";position:absolute;inset:-9px}
+.qz-th{position:relative;flex:none;width:46px;height:46px}.qz-th img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff;display:block}.qz-th.bad img{outline:2px solid #ecb23c}.qz-th .qz-ed{display:block;position:relative;width:100%;height:100%;padding:0;border:0;border-radius:12px;background:none;cursor:pointer}.qz-ed i{position:absolute;left:4px;bottom:4px;display:flex;align-items:center;gap:6px;padding:4px;border-radius:99px;background:#1b1b20e0;color:#fff;font:600 .84rem/1 inherit;font-style:normal;pointer-events:none}.qz-ed svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.qz-qpic .qz-ed i{left:10px;bottom:10px;padding:10px 14px}.qz-qpic .qz-ed svg{width:17px;height:17px}.qz-th .qz-un{position:absolute;right:-9px;top:-9px;width:26px;height:26px;border:0;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);cursor:pointer}.qz-th .qz-un svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}.qz-th .qz-un::after{content:"";position:absolute;inset:-9px}
 .qz-qpic .qz-th{display:inline-block;width:auto;height:auto}.qz-qpic .qz-th img{width:auto;height:auto;max-width:100%;max-height:200px;object-fit:contain}
 .qz-bz{display:grid;gap:8px;margin-top:14px}.qz-bz-r{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.9rem}.qz-bz .opts button{min-width:64px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}.qz-bz .bz{height:26px;vertical-align:middle}.qz-bz sub{font-size:.7em}
 .lq-box{position:fixed;inset:0;z-index:3200;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62);overflow:auto;overscroll-behavior:contain}
@@ -78,7 +79,7 @@
   }
   const image = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => i.naturalWidth ? res(i) : rej(new Error("empty")); i.onerror = () => rej(new Error("not a picture")); i.src = src; });
   async function toCanvas(src, side) { const i = await image(src), k = Math.min(1, side / Math.max(i.naturalWidth, i.naturalHeight)), c = canvas(i.naturalWidth * k, i.naturalHeight * k), g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; g.drawImage(i, 0, 0, c.width, c.height); return c; }
-  const both = (c, q) => { const ok = light(c); return { ok, src: pack(c, ...LIVE(q)), big: pack(c, ...DESK(q)) }; };
+  const both = (c, q) => { const ok = light(c); return { ok, src: pack(c, ...LIVE(q)), big: pack(c, ...DESK(q)), cv: c.width > 1600 || c.height > 1600 ? shrink(c, 1600) : c }; };
   async function read(file, q) { const u = URL.createObjectURL(file); try { return both(await toCanvas(u, 2600), q); } finally { URL.revokeObjectURL(u); } }
   const reuse = async (src, q) => both(await toCanvas(src, 1400), q);
 
@@ -86,7 +87,7 @@
   function load(id, rev) {
     const k = id + "|" + (rev || 0);
     if (!got.has(k)) {
-      const p = Z.db.collection("quizImages").doc(id).get().then(s => { const d = s.data(); if (!d) throw new Error("no pictures"); const o = {}; ["q", "0", "1", "2", "3"].forEach(x => { const v = d[KEY(x)]; if (typeof v === "string" && GOOD.test(v)) o[x] = v; }); return o; });
+      const p = Z.db.collection("quizImages").doc(id).get().then(s => { const d = s.data(); if (!d) throw new Error("no pictures"); const o = {}; ["q", "0", "1", "2", "3", "4"].forEach(x => { const v = d[KEY(x)]; if (typeof v === "string" && GOOD.test(v)) o[x] = v; }); return o; });
       got.set(k, p); p.catch(() => got.delete(k)); if (got.size > 60) got.delete(got.keys().next().value);
     }
     return got.get(k);
@@ -238,6 +239,11 @@
     }).catch(e => { edLoad = null; throw e; });
     return edLoad;
   }
+  /** Every verified student can work on the pictures of their own quiz before posting it. */
+  async function editOwn(src, k, quiz) {
+    await editor();
+    return new Promise(res => LumenQuizEditor.open({ own: true, quiz, pics: src, first: k, light, closed: () => res(null), post: out => { const r = {}; Object.keys(out).forEach(x => { r[x] = both(out[x], x === "q"); }); res(r); } }));
+  }
   async function edit(id, btn) {
     const d = waiting.find(x => x.id === id); if (!d) return; btn.disabled = true;
     try {
@@ -257,6 +263,6 @@
     finally { if (btn.isConnected) btn.disabled = false; }
   }
 
-  window.LumenQuiz = { read, reuse, load, light, pack, pics, zoom, moderate, sync, review, takeBack, close, mine: () => deskList };
+  window.LumenQuiz = { edit: editOwn, read, reuse, load, light, pack, pics, zoom, moderate, sync, review, takeBack, close, mine: () => deskList };
   if (Z.user) sync(H.quizMods()); Z.render();
 })();

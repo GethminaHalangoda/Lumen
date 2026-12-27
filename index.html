@@ -34,7 +34,9 @@ a{color:inherit}img,svg{display:block;max-width:100%}
 .nav .brand{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:800;letter-spacing:-.02em;padding:4px 14px 4px 5px;font-size:.95rem}
 .nav .brand svg{width:30px;height:30px}
 .nav .cta{background:var(--ink);color:#0b0b0c}.nav .cta:hover{background:#fff;color:#000}
-@media(max-width:760px){.nav{top:12px;width:calc(100% - 24px);justify-content:space-between}.nav .lnk{display:none}.nav .brand{padding-right:6px}.nav a.cta{padding:9px 16px}.nav .lnk.keep{display:inline-block;margin-left:auto}}
+/* phones: blurring what is behind a moving page costs more than it shows */
+@media(max-width:760px){.nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(15,15,17)!important}.gauge{--gl:-12px}.gauge .num b{text-shadow:none}[data-reveal]{filter:none;transition:opacity .7s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .7s cubic-bezier(.2,.7,.2,1) var(--d,0s)}.film .lb,.float{-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav{top:12px;width:calc(100% - 24px);justify-content:space-between}.nav .lnk{display:none}.nav .brand{padding-right:6px}.nav a.cta{padding:9px 16px}.nav .lnk.keep{display:inline-block;margin-left:auto}}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 26px;border-radius:999px;font:inherit;font-weight:700;font-size:.98rem;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .25s,background .2s}
 .btn.w{background:#fff;color:#0b0b0c;box-shadow:0 0 0 1px rgba(255,90,40,.5),0 14px 40px -14px rgba(255,90,40,.8)}
@@ -55,8 +57,10 @@ a{color:inherit}img,svg{display:block;max-width:100%}
 .stage::after{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 40%,#000,transparent)}
 .hero-copy{text-align:center;padding:112px 24px 0;max-width:980px}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:20px}
-.eyebrow i{width:7px;height:7px;border-radius:50%;background:#35d07f;box-shadow:0 0 0 0 rgba(53,208,127,.6);animation:pulse 2s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(53,208,127,0)}100%{box-shadow:0 0 0 0 rgba(53,208,127,0)}}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#35d07f;position:relative}
+/* the ripple around the dot moves on the graphics chip: animating a shadow repainted the page on every frame */
+.eyebrow i::after,.live i::after{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(53,208,127,.6);will-change:transform,opacity;animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:1}70%,100%{transform:scale(3.4);opacity:0}}
 h1.hero-h{margin:0;font-size:clamp(2.6rem,7vw,5.6rem);line-height:.98;letter-spacing:-.045em;font-weight:700}
 h1.hero-h span.l{display:block}
 .hero-h .w{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(12px);animation:wIn .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*.07s + .15s)}
@@ -66,6 +70,18 @@ h1.hero-h span.l{display:block}
 /* gauge */
 .gauge{position:relative;width:min(980px,100%);margin-top:auto;padding-top:28px;transform-origin:50% 100%}
 .gauge svg{width:100%;height:auto;overflow:visible}
+/* The arc is drawn once and then only turned (its start stays hidden below the frame), so scrolling never redraws it.
+   Where the browser can tie a movement to the scroll itself, no script runs at all. */
+.gauge{will-change:transform}.gspin{will-change:transform,opacity}.gauge>svg,.gauge .num{will-change:opacity}
+.gring{position:absolute;left:0;right:0;top:28px;aspect-ratio:1000/410;pointer-events:none}
+.gauge .gspin{position:absolute;left:-12%;top:-7.317%;width:124%;max-width:none;height:auto;aspect-ratio:1;transform:rotate(-70deg)}
+@keyframes gRise{to{transform:translateY(var(--gl,-60px)) scale(1.12)}}
+@keyframes gFade{to{opacity:.45}}   /* each part fades by itself: fading them as a group is drawn twice */
+@keyframes gSpin{from{transform:rotate(-70deg)}to{transform:rotate(0deg)}}
+@supports (animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){
+.gauge{animation:gRise linear both;animation-timeline:scroll(root);animation-range:0px var(--gr,calc(80svh - 19px))}
+.gauge>svg,.gauge .num{animation:gFade linear both;animation-timeline:scroll(root);animation-range:0px var(--gr,calc(80svh - 19px))}
+.gauge .gspin{animation:gSpin linear both,gFade linear both;animation-timeline:scroll(root);animation-range:0px var(--gr,calc(80svh - 19px))}}}
 .gauge .num{position:absolute;left:0;right:0;bottom:9%;text-align:center;pointer-events:none}
 .gauge .num small{display:block;color:var(--muted);font-size:clamp(.8rem,1.4vw,1rem);font-weight:600;letter-spacing:.04em;margin-bottom:4px}
 .gauge .num b{display:block;font-size:clamp(3.4rem,11vw,7.6rem);line-height:.9;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;text-shadow:0 0 60px rgba(255,90,40,.3)}
@@ -96,6 +112,7 @@ h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing
 .marq-in{display:flex;gap:44px;width:max-content;animation:marq 38s linear infinite}
 .marq-in span{display:flex;align-items:center;gap:44px;font-size:1.15rem;font-weight:600;color:#cfcac4;white-space:nowrap}
 .marq-in span::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ember);flex:none}
+.rest,.rest *,.rest *::after{animation-play-state:paused!important}
 @keyframes marq{to{transform:translateX(-50%)}}
 /* steps */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:56px}
@@ -125,7 +142,7 @@ h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing
 .rk{display:grid;gap:8px}.rk li{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:.9rem}
 .rk{margin:0;padding:0}.rk .p{width:26px;color:var(--muted);font-weight:700}.rk .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:700;color:#141414}
 .rk .nm{flex:1;font-weight:600}.rk .pt{color:var(--muted);font-variant-numeric:tabular-nums}
-.live{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:#35d07f;font-weight:700}.live i{width:7px;height:7px;border-radius:50%;background:#35d07f;animation:pulse 2s infinite}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:#35d07f;font-weight:700}.live i{width:7px;height:7px;border-radius:50%;background:#35d07f;position:relative}
 .ver{width:15px;height:15px;border-radius:50%;background:#6da8ff;display:inline-grid;place-items:center;vertical-align:middle;flex:none;margin-left:6px}.ver::after{content:"";width:6px;height:3px;border-left:1.8px solid #fff;border-bottom:1.8px solid #fff;transform:rotate(-45deg) translate(.5px,-.5px)}
 .cal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;height:168px}.cal div{position:relative;border-radius:12px;background:rgba(255,255,255,.03)}
 .cal i{position:absolute;left:4px;right:4px;border-radius:9px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 30%,#111)}
@@ -264,12 +281,14 @@ h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing
     <div class="hero-cta" data-reveal style="--d:.65s"><a class="btn w" href="app"><span>Start a focus session</span></a><a class="btn g" href="download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span>Download for Android</span></a><a class="btn g" href="watch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z" fill="currentColor" stroke="none"/></svg><span>Watch the film</span></a></div>
   </div>
   <div class="gauge" aria-hidden="true">
-    <svg viewBox="0 110 1000 410" preserveAspectRatio="xMidYMax meet"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2d12"/><stop offset="1" stop-color="#ff7a3a"/></linearGradient><filter id="gb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter></defs>
+    <svg viewBox="0 110 1000 410" preserveAspectRatio="xMidYMax meet">
       <circle cx="500" cy="700" r="560" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10" stroke-dasharray="2 15" transform="rotate(180 500 700)"/>
       <circle cx="500" cy="700" r="480" fill="none" stroke="#1a1a1d" stroke-width="100"/>
-      <circle id="gArcGlow" cx="500" cy="700" r="480" fill="none" stroke="#ff3a14" stroke-width="100" stroke-dasharray="1200 4000" opacity=".55" filter="url(#gb)" transform="rotate(180 500 700)"/>
-      <circle id="gArc" cx="500" cy="700" r="480" fill="none" stroke="url(#gg)" stroke-width="100" stroke-dasharray="754 3016" transform="rotate(180 500 700)"/>
     </svg>
+    <div class="gring"><svg class="gspin" viewBox="-620 -620 1240 1240"><defs><linearGradient id="gg" gradientUnits="userSpaceOnUse" x1="-530" y1="0" x2="530" y2="0" gradientTransform="rotate(35)"><stop offset="0" stop-color="#ff2d12"/><stop offset="1" stop-color="#ff7a3a"/></linearGradient><filter id="gb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="22"/></filter></defs>
+      <circle r="480" fill="none" stroke="#ff3a14" stroke-width="100" stroke-dasharray="1340.4 4000" opacity=".55" filter="url(#gb)" transform="rotate(180)"/>
+      <circle r="480" fill="none" stroke="url(#gg)" stroke-width="100" stroke-dasharray="1340.4 4000" transform="rotate(180)"/>
+    </svg></div>
     <div class="num"><small>Focus time</small><b data-base="2677">44:37</b></div>
   </div>
 </header>
@@ -353,6 +372,8 @@ h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing
   function fmt(s){var m=Math.floor(s/60),x=s%60;return String(m).padStart(2,"0")+":"+String(x).padStart(2,"0")}
   function tick(){var e=Math.floor((Date.now()-t0)/1000);ticks.forEach(function(el){el.textContent=fmt(((+el.getAttribute("data-base"))+e)%6000)})}
   tick(); setInterval(tick,1000);
+  /* loops rest while they are off the screen */
+  if("IntersectionObserver" in window){var io3=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle("rest",!e.isIntersecting)})},{rootMargin:"80px"});$$(".marq,.film,.eyebrow,.live,.lab-card").forEach(function(el){io3.observe(el)})}
   /* reveal on scroll */
   var items=$$("[data-reveal]");
   if("IntersectionObserver" in window&&!rm){
@@ -365,28 +386,32 @@ h2.t{margin:0;font-size:clamp(2rem,5.4vw,4.2rem);line-height:1.02;letter-spacing
     txt.forEach(function(w,i){var s=d.createElement("span");s.className="wd";s.textContent=w;el.appendChild(s);spans.push(s);if(i<txt.length-1)el.appendChild(d.createTextNode(" "))});
     return {el:el,spans:spans};
   });
-  var par=$$("[data-par]"), gauge=$("#gArc"), gwrap=$(".gauge"), stage=$(".stage"), nav=$(".nav");
-  var C=2*Math.PI*480, ticking=false;
+  var par=$$("[data-par]"), spin=$(".gspin"), gwrap=$(".gauge"), gparts=$$(".gauge>svg,.gspin,.gauge .num"), stage=$(".stage"), nav=$(".nav");
+  var ticking=false, vh=0, vw=0, navOn=null, tied=!!(window.CSS&&CSS.supports&&CSS.supports("animation-timeline: scroll()"));
+  function size(){ /* the address bar sliding away changes only the height: ignoring that keeps things from jumping */
+    if(window.innerWidth===vw&&Math.abs(window.innerHeight-vh)<160)return; vw=window.innerWidth; vh=window.innerHeight||800;
+    if(stage&&gwrap)gwrap.style.setProperty("--gr",Math.round(stage.offsetHeight*0.8)+"px");
+  }
   function frame(){
-    ticking=false; var vh=window.innerHeight||800, y=window.scrollY||0;
-    fills.forEach(function(f){
-      var r=f.el.getBoundingClientRect(), p=(vh*0.86-r.top)/(vh*0.6+r.height*0.5); p=Math.max(0,Math.min(1,p));
-      if(rm)p=1; var n=Math.round(p*f.spans.length);
+    ticking=false; var y=window.scrollY||0;
+    var FR=fills.map(function(f){return f.el.getBoundingClientRect()}), PR=par.map(function(el){return el.getBoundingClientRect()});   /* read everything first, then write */
+    fills.forEach(function(f,q){
+      var r=FR[q], p=(vh*0.86-r.top)/(vh*0.6+r.height*0.5); p=Math.max(0,Math.min(1,p));
+      if(rm)p=1; var n=Math.round(p*f.spans.length); if(n===f.n)return; f.n=n;
       f.spans.forEach(function(s,i){s.classList.toggle("on",i<n)});
     });
-    par.forEach(function(el){
-      var r=el.getBoundingClientRect(), c=r.top+r.height/2-vh/2, k=parseFloat(el.getAttribute("data-par"))||0;
+    par.forEach(function(el,q){
+      var r=PR[q]; if(r.bottom<-300||r.top>vh+300)return; var c=r.top+r.height/2-vh/2, k=parseFloat(el.getAttribute("data-par"))||0;
       if(!rm)el.style.transform="translate3d(0,"+(c*k*-1).toFixed(1)+"px,0)"+(el.getAttribute("data-rot")?" rotate("+el.getAttribute("data-rot")+"deg)":"");
     });
-    if(gauge&&stage){
+    if(spin&&stage&&!tied&&!rm&&y<stage.offsetHeight*1.1){
       var sp=Math.max(0,Math.min(1,y/(stage.offsetHeight*0.8)));
-      var ang=90+(rm?0:sp*70); gauge.setAttribute("stroke-dasharray",(C*ang/360).toFixed(1)+" "+C.toFixed(1)); var gg=$("#gArcGlow");if(gg)gg.setAttribute("stroke-dasharray",(C*ang/360).toFixed(1)+" "+C.toFixed(1));
-      if(!rm&&gwrap){gwrap.style.transform="translateY("+(sp*-60).toFixed(1)+"px) scale("+(1+sp*0.12).toFixed(3)+")";gwrap.style.opacity=String(1-sp*0.55)}
+      spin.style.transform="rotate("+(sp*70-70).toFixed(2)+"deg)"; gwrap.style.transform="translateY("+(sp*(vw<=760?-12:-60)).toFixed(1)+"px) scale("+(1+sp*0.12).toFixed(4)+")"; var fo=String(1-sp*0.55);gparts.forEach(function(e){e.style.opacity=fo});
     }
-    if(nav)nav.style.background=y>40?"rgba(14,14,16,.88)":"";
+    if(nav&&(y>40)!==navOn){navOn=y>40;nav.style.background=navOn?"rgba(14,14,16,.88)":""}
   }
   function req(){if(!ticking){ticking=true;requestAnimationFrame(frame)}}
-  window.addEventListener("scroll",req,{passive:true});window.addEventListener("resize",req);frame();
+  window.addEventListener("scroll",req,{passive:true});window.addEventListener("resize",function(){size();req()});size();frame();
   /* active nav link */
   var links=$$(".nav a[href^='#']");
   if(links.length&&"IntersectionObserver" in window){

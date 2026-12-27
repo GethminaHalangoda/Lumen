@@ -11,10 +11,9 @@
   css.textContent =
     "html,body,*{scrollbar-width:none!important}" +
     "::-webkit-scrollbar{width:0!important;height:0!important;background:transparent}" +
-    ".lx-thumb{position:fixed;z-index:2147483000;width:" + W + "px;height:" + H + "px;border-radius:15px;" +
-      "display:grid;place-items:center;background:rgba(16,18,22,.86);" +
+    ".lx-thumb{position:fixed;left:0;top:0;will-change:translate;z-index:2147483000;width:" + W + "px;height:" + H + "px;border-radius:15px;" +
+      "display:grid;place-items:center;background:rgba(16,18,22,.92);" +
       "box-shadow:0 6px 18px -6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.1);" +
-      "-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);" +
       "opacity:0;transform:translateX(8px) scale(.92);transition:opacity .25s,transform .25s;" +
       "pointer-events:none;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}" +
     ".lx-thumb.on{opacity:1;transform:none;pointer-events:auto}" +
@@ -46,8 +45,7 @@
     const b = box(el), span = b.bottom - b.top - H - PAD * 2;
     if (span < 40) { hide(true); return; }
     const max = el.scrollHeight - el.clientHeight, k = max > 0 ? el.scrollTop / max : 0;
-    t.style.top = (b.top + PAD + span * Math.min(1, Math.max(0, k))).toFixed(1) + "px";
-    t.style.left = (b.right - W - 4) + "px";
+    t.style.translate = (b.right - W - 4) + "px " + (b.top + PAD + span * Math.min(1, Math.max(0, k))).toFixed(1) + "px";      // not top and left: those lay the page out again on every step
   }
   function show(e) {
     if (!t.isConnected) document.body.appendChild(t);

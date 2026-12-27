@@ -1307,7 +1307,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.3.2">
+<link rel="stylesheet" href="practicals.css?v=5.3.3">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1464,7 +1464,7 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 :is(#_,html):not([data-tab="timer"]) .mnav{background:color-mix(in srgb,var(--gb) 90%,var(--gi) 7%)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
 @media(min-width:761px){
  :is(#_,html):not([data-tab="timer"]) .sidebar{background:color-mix(in srgb,var(--gb) 82%,var(--gi) 5%)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:var(--gl)!important}
- :is(#_,html):not([data-tab="timer"]) main{max-width:1080px;padding:14px 34px 40px}:is(#_,html):not([data-tab="timer"]) main:has(#panel-schedule:not([hidden])){max-width:1400px}:is(#_,html):not([data-tab="timer"]) main:has(#panel-practicals:not([hidden])){max-width:1240px}
+ :is(#_,html):not([data-tab="timer"]) main{max-width:1080px;padding:14px 34px 40px}:is(#_,html):not([data-tab="timer"]) main:has(#panel-schedule:not([hidden])){max-width:1400px}:is(#_,html):not([data-tab="timer"]) main:has(:is(#panel-practicals,#panel-sims):not([hidden])){max-width:1240px}
  :is(#_,html):not([data-tab="timer"]) .topbar{padding:14px 0 6px!important;margin-bottom:20px!important;flex-wrap:nowrap!important}:is(#_,html):not([data-tab="timer"]) .titles{min-width:0}:is(#_,html):not([data-tab="timer"]) .pg-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:is(#_,html):not([data-tab="timer"]) .top-r{flex:none}
  :is(#_,html):not([data-tab="timer"]) .subj-row{grid-template-columns:auto minmax(0,1fr) auto auto!important}
 }
@@ -1628,6 +1628,9 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
       </button>
       <button class="tab" role="tab" id="tab-practicals" aria-controls="panel-practicals" aria-selected="false" data-tab="practicals" tabindex="-1">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.3 14.5h9.4"/></svg>Practicals<span class="new-px">New</span>
+      </button>
+      <button class="tab" role="tab" id="tab-sims" aria-controls="panel-sims" aria-selected="false" data-tab="sims" tabindex="-1">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M6.5 14.5c1.5-6 3.200-6 4.700-1.5s3.300 4.5 6.300-4"/></svg>Simulations<span class="new-px">New</span>
       </button>
       <button class="tab" role="tab" id="tab-homework" aria-controls="panel-homework" aria-selected="false" data-tab="homework" tabindex="-1">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1M9 12h6M9 16h4"/></svg>Homework
@@ -1963,6 +1966,7 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
 
     <!-- ---------- FRIENDS ---------- -->
     <section class="panel" id="panel-friends" role="tabpanel" aria-labelledby="tab-friends" hidden>
+      <div id="frTree" aria-live="polite"></div>
       <div class="card fr-card" id="frFind"><h2>Find a friend</h2><input class="field" id="frQ" type="search" placeholder="Search by name" aria-label="Search students by name" autocomplete="off"></div>
       <div id="frBody" aria-live="polite"></div>
     </section>
@@ -2039,6 +2043,9 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
     <section class="panel" id="panel-practicals" role="tabpanel" aria-labelledby="tab-practicals" hidden>
       <div class="px-home" id="pxHome"></div>
     </section>
+    <section class="panel" id="panel-sims" role="tabpanel" aria-labelledby="tab-sims" hidden>
+      <div class="sm-home" id="smHome"></div>
+    </section>
 <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
       <div class="card qz-mine" id="qzMine"></div>
       <form class="card qz-form" id="qzForm" hidden autocomplete="off">
@@ -2062,6 +2069,7 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
     <section class="panel" id="panel-more" role="tabpanel" aria-label="More" hidden>
       <div class="more-group" data-group="study"><h3>Study</h3><div class="card more-list">
         <button type="button" class="more-row" data-go="practicals"><span class="mr-ic" style="--c:#14b8a6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5M10 3v6.2L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.3 14.5h9.4"/></svg></span><span class="mr-t">Practicals<small>A/L physics, chemistry and biology in 3D</small></span><span class="new-px">New</span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="more-row" data-go="sims"><span class="mr-ic" style="--c:#ff7a45"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M6.5 14.5c1.5-6 3.200-6 4.700-1.5s3.300 4.5 6.300-4"/></svg></span><span class="mr-t">Simulations<small>Move a slider and watch what changes</small></span><span class="new-px">New</span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="more-row" data-go="subjects"><span class="mr-ic" style="--c:#7c8cff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1.4"/></svg></span><span class="mr-t">Subjects<small>What you study</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="more-row" data-go="homework"><span class="mr-ic" style="--c:#f59e0b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-1M9 12h6M9 16h4"/></svg></span><span class="mr-t">Homework<small>Set by your teachers</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
         <button type="button" class="more-row" data-go="schedule"><span class="mr-ic" style="--c:#10b981"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><span class="mr-t">Schedule<small>Plan your day and week</small></span><svg class="mr-ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -2145,20 +2153,23 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.3.2"></script>
-<script src="lumen-pick.js?v=5.3.2"></script>
-<script src="app.js?v=5.3.2"></script>
-<script src="visit.js?v=5.3.2" defer></script>
-<script src="lumen-send.js?v=5.3.2"></script>
-<script src="rank-cards.js?v=5.3.2"></script>
-<script src="lumen-quiz.js?v=5.3.2"></script>
-<script src="film-card.js?v=5.3.2"></script>
-<script src="practicals.js?v=5.3.2"></script>
+<script src="firebase-config.js?v=5.3.3"></script>
+<script src="lumen-pick.js?v=5.3.3"></script>
+<script src="app.js?v=5.3.3"></script>
+<script src="visit.js?v=5.3.3" defer></script>
+<script src="lumen-send.js?v=5.3.3"></script>
+<script src="rank-cards.js?v=5.3.3"></script>
+<script src="lumen-quiz.js?v=5.3.3"></script>
+<script src="film-card.js?v=5.3.3"></script>
+<script src="lumen-garden.js?v=5.3.3"></script>
+<script src="sims.js?v=5.3.3"></script>
+<script src="lumen-news.js?v=5.3.3"></script>
+<script src="practicals.js?v=5.3.3"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){
   var T=document.getElementById("pageTitle"),S=document.getElementById("pgSub");
-  var D={"Timer":"Pick a subject and start a focused session.","Tasks":"Everything on your plate, in one place.","Homework":"Homework shared with you and by you.","Schedule":"Plan your week around what matters.","Progress":"See how your effort adds up.","Insights":"Patterns in how you study.","Paper progress":"Past papers and practice, tracked.","Countdown":"Days left until the things that count.","Practicals":"A/L practicals in a 3D lab, step by step.","Papers":"Past paper questions, one at a time.","Ranking":"How you stack up this week.","Pulse":"Who is focusing right now.","Subjects":"Manage what you study.","Preferences":"Make Lumen feel like yours.","Admin":"Everything happening on Lumen right now."};
+  var D={"Timer":"Pick a subject and start a focused session.","Tasks":"Everything on your plate, in one place.","Homework":"Homework shared with you and by you.","Schedule":"Plan your week around what matters.","Progress":"See how your effort adds up.","Insights":"Patterns in how you study.","Paper progress":"Past papers and practice, tracked.","Countdown":"Days left until the things that count.","Practicals":"A/L practicals in a 3D lab, step by step.","Simulations":"Move a slider and watch what changes.","Papers":"Past paper questions, one at a time.","Ranking":"How you stack up this week.","Pulse":"Who is focusing right now.","Subjects":"Manage what you study.","Preferences":"Make Lumen feel like yours.","Admin":"Everything happening on Lumen right now."};
   function up(){if(!T||!S)return;var t=(T.textContent||"").trim();var d=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});S.textContent=(D[t]?D[t]+" · ":"")+d}
   if(T){up();new MutationObserver(up).observe(T,{childList:true,characterData:true,subtree:true});}
   function g(i){return document.getElementById(i)}
@@ -2169,6 +2180,6 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
   sync();setInterval(sync,1000);
 })();
 </script>
-<script src="lumen-scroll.js?v=5.2.9" defer></script>
+<script src="lumen-scroll.js?v=5.3.3" defer></script>
 </body>
 </html>

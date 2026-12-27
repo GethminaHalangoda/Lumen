@@ -1,4 +1,4 @@
-/* Lumen: the picture editor for moderators (downloaded only when a moderator opens a quiz to review).
+/* Lumen: the picture editor (downloaded only when it is opened): for moderators who review a quiz, and for verified students with own: true.
      LumenQuizEditor.open({ quiz, pics: { q: canvas, 0: canvas... }, about, light, levelForm, levels, back(done), post(out, { lv, pts }) })
      LumenQuizEditor.back()  -> true when it was open (Escape and the Android back button)
    Everything is done on the picture at its full size. The view only zooms, so a stroke at 800% is exact to a part of a pixel. */
@@ -93,13 +93,13 @@
   /* ---------- the window ---------- */
   let ed = null, o = null, S = {}, cur = "", tool = "clean", view = { x: 0, y: 0, k: 1 }, raf = 0, base = null, memo = {}, adj = null, crop = null, deg = 0, last = "r", live = null, peek = false, busy = false, from = null, ro = null;
   const opt = { size: 6, color: "#1a1a1a", tol: 12, text: "", ts: 40 }, ZERO = () => ({ white: 0, light: 0, contrast: 0, sharp: 0, gray: false, invert: false });
-  const COLORS = [["Black", "#1a1a1a"], ["Red", "#d62839"], ["Blue", "#1f5fd6"], ["Green", "#1a8a4a"], ["White", "#ffffff"]], NAME = k => k === "q" ? "Question" : "Answer " + "ABCD"[k];
+  const COLORS = [["Black", "#1a1a1a"], ["Red", "#d62839"], ["Blue", "#1f5fd6"], ["Green", "#1a8a4a"], ["White", "#ffffff"]], NAME = k => k === "q" ? "Question" : "Answer " + "ABCDE"[k];
   const TOOLS = [["clean", "Clean up"], ["crop", "Crop"], ["wand", "Clear area"], ["erase", "Eraser"], ["pen", "Pen"], ["line", "Line"], ["arrow", "Arrow"], ["rect", "Cover"], ["text", "Text"], ["move", "Move"]];
   const keys = () => Object.keys(S).sort((a, b) => (b === "q") - (a === "q") || a - b);      // the question first
   const s = () => S[cur], stage = () => $(".qe-s", ed), cv = () => $(".qe-s>canvas", ed), dpr = () => Math.min(3, window.devicePixelRatio || 1);
 
   function open(x) {
-    shut(); o = x; from = document.activeElement; S = {}; Object.keys(x.pics).forEach(k => { S[k] = { now: copy(x.pics[k]), first: copy(x.pics[k]), undo: [], redo: [], ok: false }; }); cur = keys()[0]; tool = "clean"; busy = false;
+    shut(); o = x; from = document.activeElement; S = {}; Object.keys(x.pics).forEach(k => { S[k] = { now: copy(x.pics[k]), first: copy(x.pics[k]), undo: [], redo: [], ok: false }; }); cur = x.first && S[x.first] ? x.first : keys()[0]; tool = "clean"; busy = false;
     ed = document.createElement("div"); ed.className = "qe"; ed.id = "lqEd"; ed.setAttribute("role", "dialog"); ed.setAttribute("aria-modal", "true"); ed.setAttribute("aria-label", "Picture editor");
     const b = (a, i, l, c) => '<button type="button" class="qe-i ' + (c || "") + '" data-a="' + a + '" aria-label="' + l + '" title="' + l + '">' + ic(I[i]) + "</button>";
     ed.innerHTML = '<div class="qe-t">' + b("close", "x", "Close") + '<div><b></b><small></small></div>' + b("undo", "undo", "Undo") + b("redo", "redo", "Redo") + b("peek", "eye", "Hold to see the original") + '<button type="button" class="qe-b qe-go" data-a="next">Done</button></div>' +
@@ -109,9 +109,9 @@
     ed.addEventListener("click", click); ed.addEventListener("input", input); wire(); ro = new ResizeObserver(() => { fit(); }); ro.observe(stage());
     keys().forEach(k => { S[k].ok = o.light(S[k].now); }); pick(cur); stage().focus({ preventScroll: true });
   }
-  function shut() { if (!ed) return; clearTimeout(fullT); fullT = 0; ro.disconnect(); cancelAnimationFrame(raf); raf = 0; ed.remove(); ed = null; S = {}; base = adj = crop = live = null; memo = {}; if (from && from.isConnected) from.focus({ preventScroll: true }); }
+  function shut() { if (!ed) return; const gone = o && o.closed; clearTimeout(fullT); fullT = 0; ro.disconnect(); cancelAnimationFrame(raf); raf = 0; ed.remove(); ed = null; S = {}; base = adj = crop = live = null; memo = {}; if (from && from.isConnected) from.focus({ preventScroll: true }); if (gone) gone(); }
   const touched = () => keys().some(k => S[k].undo.length) || dirty();
-  async function leave() { if (busy) return; if (touched() && !await LumenPick.ask("Close without posting?", { note: "Your changes to the pictures are lost. The quiz stays in the list.", yes: "Close" })) return; shut(); }
+  async function leave() { if (busy) return; if (touched() && !await LumenPick.ask(o.own ? "Close without saving?" : "Close without posting?", { note: o.own ? "Your changes to the pictures are lost. The quiz itself stays as it is." : "Your changes to the pictures are lost. The quiz stays in the list.", yes: "Close" })) return; shut(); }
   function back() { if (!ed) return false; const e = $(".qe-end", ed); if (!e.hidden) { if (!busy) e.hidden = true; } else leave(); return true; }
 
   /* ---------- one step at a time ---------- */
@@ -276,7 +276,8 @@ const same0 = () => JSON.stringify(adj) === JSON.stringify(ZERO());
 
   /* ---------- posting ---------- */
   function finish() {
-    commit(); begin(); const bad = keys().find(k => !S[k].ok); if (bad) { if (bad !== cur) pick(bad); return H.toast(NAME(bad) + ": the background is still too dark. Try Clean up, then Make it white."); }
+    commit(); begin(); if (o.own) { const out = {}; keys().forEach(k => { if (S[k].undo.length) out[k] = S[k].now; }); const f = o.post; o.closed = null; shut(); f(out); return; }
+    const bad = keys().find(k => !S[k].ok); if (bad) { if (bad !== cur) pick(bad); return H.toast(NAME(bad) + ": the background is still too dark. Try Clean up, then Make it white."); }
     const e = $(".qe-end", ed), v = { lv: 0, pts: 1 };
     e.innerHTML = '<div class="lq-c"><div class="lq-h"><h2>Post this quiz</h2><button type="button" class="lq-x" data-a2="no" aria-label="Back to the picture">' + ic(I.x) + "</button></div>" + o.about(o.quiz) + "<h3>Level (optional)</h3>" + o.levelForm() + '<div class="lq-r"><button type="button" class="btn" data-a2="post">Post it now</button><button type="button" class="btn ghost" data-a2="back">Send it back</button></div></div>';
     e.hidden = false; const c = e.firstChild; o.levels(c, v);
