@@ -1125,6 +1125,7 @@
   const cdBadgeText = ms => { const d = Math.floor(ms / 864e5); const h = Math.max(0, Math.ceil(ms / 36e5)); return H.num(d >= 1 ? d + (d === 1 ? " day" : " days") : h + (h === 1 ? " hour" : " hours")); };
   const cdWhen = t => new Date(t).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
   const cdActions = (c, isMain) => '<div class="cd-actions">' +
+    '<button type="button" class="btn' + (isMain ? "" : " ghost") + ' small cd-send" data-act="send" data-id="' + escH(c.id) + '" aria-label="Send ' + escH(c.name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>Send' + (isMain ? " countdown" : "") + "</button>" +
     '<button type="button" class="btn ghost small" data-act="pin" data-id="' + escH(c.id) + '" aria-pressed="' + c.pinned + '">' + (c.pinned ? "Unpin from timer" : "Pin to timer") + "</button>" +
     (isMain ? "" : '<button type="button" class="btn ghost small" data-act="main" data-id="' + escH(c.id) + '">Make main</button>') +
     '<button type="button" class="btn ghost small" data-act="edit" data-id="' + escH(c.id) + '">Edit</button>' +
@@ -1201,6 +1202,7 @@
     const b = e.target.closest("[data-act]"); if (!b) return;
     const c = cds.find(x => x.id === b.dataset.id); if (!c) return;
     if (b.dataset.act === "edit") return openCdForm(c);
+    if (b.dataset.act === "send") return LumenSend.countdown({ name: c.name, at: cdTarget(c), created: c.created, when: cdWhen(cdTarget(c)) });
     if (b.dataset.act === "pin") c.pinned = !c.pinned;
     else if (b.dataset.act === "main") cds.forEach(x => { x.main = x === c; });
     else if (b.dataset.act === "del") { if (!await LumenPick.ask("Delete this countdown?")) return; cds = cds.filter(x => x.id !== c.id); normCds(cds); }

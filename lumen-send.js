@@ -1,6 +1,7 @@
 /* Lumen: sending a picture, and reporting lost time or a lost streak.
      LumenSend.tree()      picture of the 3D streak tree as it looks on the screen now
      LumenSend.progress()  picture of the study time shown on the Progress page
+     LumenSend.countdown(c) picture of one countdown: { name, at, created, when }
      LumenSend.report()    the form that asks the owner to add lost time or fix a streak
      LumenSend.close()     -> true when something was open (the Android back button)
    A report is saved as reports/{uid}_{day number}_{0..2}: { uid, name, kind, day, k, subject, sec, streak, note, ts, state }.
@@ -27,6 +28,7 @@
 .ls-old{list-style:none;margin:0;padding:0}.ls-old li{padding:10px 0;border-top:1px solid var(--line)}.ls-old b{display:flex;justify-content:space-between;gap:10px;font-weight:650}.ls-old small{color:var(--muted);display:block;overflow-wrap:anywhere}.ls-old i{font-style:normal;color:var(--muted);white-space:nowrap}
 .pg-acts{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}.pg-acts .btn{flex:1 1 150px;min-height:48px;padding:0 14px;font-size:.92rem;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:9px}.pg-acts svg,.lt-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .lt-btns .lt-btn{padding:11px 8px;font-size:.84rem;white-space:nowrap}.lt-btns #ltWater{flex:1.6;min-width:0;white-space:normal}.lt-btn#ltSend{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.cd-send{display:inline-flex;align-items:center;justify-content:center;gap:8px}.cd-send svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .rep-n{display:inline-grid;place-items:center;min-width:20px;height:20px;margin-left:8px;padding:0 6px;border-radius:99px;background:#d93d42;color:#fff;font:700 .72rem/1 "Bricolage Grotesque",sans-serif}
 @media (prefers-reduced-motion:reduce){.ls{transition:none}}`;
   document.head.appendChild(st);
@@ -88,6 +90,22 @@
     g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(M, 2262, W - 2 * M, 3); foot(g); return c;
   }
 
+  /** Days left (hours on the last day), the same way the Countdown page counts them. */
+  function cdLeft(c) { const ms = c.at - Date.now(), d = Math.floor(ms / 864e5), h = Math.max(1, Math.ceil(ms / 36e5)); return ms <= 0 ? null : d >= 1 ? { n: d, unit: d === 1 ? "day" : "days" } : { n: h, unit: h === 1 ? "hour" : "hours" }; }
+  /** Breaks a name into at most two lines, smaller when it is long. */
+  function lines(g, s, max) {
+    for (let size = 150; ; size -= 6) { g.font = "800 " + size + "px " + FONT; const out = [""]; s.split(/\s+/).forEach(w => { const t = (out[out.length - 1] + " " + w).trim(); if (g.measureText(t).width <= max || !out[out.length - 1]) out[out.length - 1] = t; else out.push(w); }); if (size <= 60 || (out.length <= 2 && out.every(t => g.measureText(t).width <= max))) return { size, out: out.slice(0, 2) }; }
+  }
+  function countdownPicture(c) {
+    const cv = canvas(), g = cv.getContext("2d"), acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#c6b7ee", M = 120, left = cdLeft(c);
+    g.fillStyle = "#0e0c12"; g.fillRect(0, 0, W, H); const q = g.createRadialGradient(W * .84, 180, 60, W * .84, 180, 1500); q.addColorStop(0, acc); q.addColorStop(1, "transparent"); g.globalAlpha = .34; g.fillStyle = q; g.fillRect(0, 0, W, 1900); g.globalAlpha = 1;
+    text(g, left ? "Counting down to" : "I reached the day of", M, 230, 76, { c: "#c9c3cf" }); const L = lines(g, c.name, W - 2 * M); let y = 230; L.out.forEach(t => { y += L.size * 1.14; text(g, t, M, y, L.size, { w: 800, max: W - 2 * M }); });
+    // the number as large as the space allows, with the words and the date under it
+    const big = left ? String(left.n) : "Done", face = left ? "400 100px " + DIG : "800 100px " + FONT; g.font = face; const m = g.measureText(big), size = Math.min(left ? 1250 : 720, (W - 2 * M) / m.width * 100), tall = m.actualBoundingBoxAscent / 100 * size, under = left ? 400 : 190; y += 60 + Math.max(0, (2262 - 60 - y - 60 - tall - under) / 2) + tall;
+    text(g, big, M, y, size, left ? { f: DIG, w: 400, c: "#fff" } : { w: 800, c: "#f0bf9f" }); if (left) { y += 210; text(g, left.unit + " to go", M, y, 170, { w: 800, c: "#f0bf9f" }); } text(g, c.when, M, y + 130, 76, { c: "#c9c3cf", max: W - 2 * M });
+    g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(M, 2262, W - 2 * M, 3); foot(g); return cv;
+  }
+
   /* ---------- look at it, change the words, send it ---------- */
   const native = () => window.MorrowNative && typeof MorrowNative.shareImage === "function" ? MorrowNative : null;
   const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
@@ -110,6 +128,11 @@
     const d = app().sendData(); let n = numbers(d.range); if (n.total < 60 && n.days < 30) n = numbers(30);
     if (n.total < 60) return app().toast("Save a focus session first, then you can send your progress.");
     await fonts(); return send("Send your progress", "lumen-progress-" + d.dstr() + ".jpg", "I stayed focused for " + nice(n.total) + " in the last " + n.days + " days with Lumen. Join me on Lumen and see how far you can go!", () => progressPicture(n));
+  }
+
+  async function countdown(c) {
+    const l = cdLeft(c); await fonts();
+    return send("Send your countdown", "lumen-countdown" + (l ? "-" + l.n + "-" + l.unit : "") + ".jpg", (l ? l.n + " " + l.unit + " to go: " + c.name + ". I'm getting ready with Lumen." : "The day is here: " + c.name + ". I got ready with Lumen.") + " Join me on Lumen and start your own countdown!", () => countdownPicture(c));
   }
 
   /* ---------- report lost time or a streak ---------- */
@@ -145,5 +168,5 @@
 
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>';
   document.addEventListener("click", e => { const b = e.target.closest("[data-send]"); if (!b) return; if (b.dataset.send === "progress") progress(); if (b.dataset.send === "report") report(); });
-  window.LumenSend = { tree, progress, report, close, isOpen: () => !!box, ICON };
+  window.LumenSend = { tree, progress, countdown, report, close, isOpen: () => !!box, ICON };
 })();

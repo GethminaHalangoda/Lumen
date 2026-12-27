@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.3.0",
-    "versionCode":  50300,
-    "file":  "apk/Lumen-5.3.0.apk",
-    "size":  4952851,
-    "sha256":  "c1cc00eeb97d79b09d7ad310e8e06f0f6e8418dba0de6d0ab9bb1af0fec84caa",
-    "date":  "2026-12-26",
-    "notes":  "Pictures in quizzes, benzene drawn as a hexagon, quiz levels from Bronze to Diamond worth up to 10 points, and moderators can now review and correct quizzes."
+    "versionName":  "5.3.1",
+    "versionCode":  50301,
+    "file":  "apk/Lumen-5.3.1.apk",
+    "size":  4953839,
+    "sha256":  "6efceb1d3af9a6d89c2322cf48d9ff8f0ef31f5655feeeddc78d4da4c6429358",
+    "date":  "2026-12-27",
+    "notes":  "Send your countdown: a picture with the days left, ready to share from the Countdown page."
 }
