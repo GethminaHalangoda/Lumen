@@ -7,7 +7,8 @@
    ============================================================ */
 (function () {
   "use strict";
-  let K = null, subs = [], tick = 0, users = null, pres = [], visits = null, visitErr = "", usersErr = "", quizzes = [], open = "", arm = "", q = "", filter = "all", max = 40, ed = null, reps = null, repErr = "", rp = null, mod = false;
+  let K = null, subs = [], tick = 0, users = null, pres = [], visits = null, visitErr = "", usersErr = "", quizzes = [], open = "", arm = "", q = "", filter = "all", max = 40, ed = null, reps = null, repErr = "", rp = null, mod = false, ans = null, ansOn = false, ansBusy = false, repMax = 5;
+  let tidyT = 0;
   const CH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const num = n => Number(n || 0).toLocaleString("en-US");
   const ms = v => !v ? 0 : typeof v === "number" ? v : v.toMillis ? v.toMillis() : v.seconds ? v.seconds * 1000 : 0;
@@ -67,6 +68,7 @@
 .own-rs{border:0;padding:0}.own-ed.own-rs .own-er .field{width:176px!important;flex:none;text-align:left}.own-rs .btn[disabled]{opacity:.45}
 .own-sum{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:.88rem;line-height:1.55;overflow-wrap:anywhere}.own-sum.bad{color:var(--danger)}
 :root[data-theme="dark"] .own-sum.bad{color:#ff9aac}
+.own-fold{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:6px;padding:0;border:0;border-top:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-weight:600;font-size:.9rem;text-align:left;cursor:pointer}.own-fold span{flex:1}.own-fold svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.own-fold[aria-expanded="true"] svg{transform:rotate(180deg)}.own-foldp{margin:6px 0 0;font-size:.84rem;color:var(--muted)}.own-foldr{display:flex;align-items:center;gap:12px}.own-foldr span{flex:1}.own-foldr .btn{white-space:nowrap}
 .own-warn{padding:14px 18px!important;margin-bottom:12px;font-size:.9rem;line-height:1.5}
 .own-warn b{display:block;margin-bottom:2px}
 #ownC .own-cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}#ownC .own-cs button{display:grid;gap:4px;padding:8px;border:2px solid var(--line);border-radius:20px;background:none;color:inherit;font:inherit;cursor:pointer;min-width:0}#ownC .own-cs button[aria-pressed="true"]{border-color:var(--accent)}#ownC .own-cs em{font-style:normal;font-weight:600;font-size:.86rem;padding:5px 4px 2px}
@@ -88,7 +90,7 @@
       '<div id="ownWarn"></div><div class="own-tiles" id="ownTiles"></div>' +
       '<div class="own-two"><div class="card own-card"><div class="own-h"><h2>Visits</h2><span>Last 14 days</span></div><p class="own-read" id="ownRead"></p><div class="own-bars" id="ownBars"></div><div class="own-x" id="ownX"></div></div>' +
       '<div class="card own-card"><div class="own-h"><h2>Studying now</h2><span class="own-live" id="ownNowN"></span></div><ul class="own-list own-scroll" id="ownNow"></ul></div></div>' +
-      '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Reports</h2><span id="ownPN"></span></div><ul class="own-list" id="ownP"></ul></div>' + rev +
+      '<div class="card own-card" style="margin-bottom:12px"><div class="own-h"><h2>Reports</h2><span id="ownPN"></span></div><ul class="own-list" id="ownP"></ul><div id="ownPA"></div></div>' + rev +
       users +
       '<div class="card own-card" id="ownC" style="margin-bottom:12px"></div><div class="card own-card" id="ownR" style="margin-bottom:12px"></div>' +
       '<div class="own-two" style="margin-bottom:0"><div class="card own-card"><div class="own-h"><h2>Latest activity</h2></div><ul class="own-list own-scroll" id="ownA"></ul></div>' + zq + "</div>";
@@ -102,7 +104,7 @@
     const bar = e => { const b = e.target.closest(".own-bar"); if (b) readDay(+b.dataset.i); };
     ["pointerover", "focusin", "click"].forEach(n => $("#ownBars").addEventListener(n, bar));
     $("#ownBars").addEventListener("pointerleave", () => readDay(13));
-    $("#ownP").addEventListener("click", onReport); $("#ownP").addEventListener("input", paintReport);
+    $("#ownP").addEventListener("click", onReport); $("#ownP").addEventListener("input", paintReport); $("#ownPA").addEventListener("click", onAnswered); drawAnswered();
     $("#ownR").addEventListener("click", onReset); ["input", "change"].forEach(n => $("#ownR").addEventListener(n, () => paintReset()));
     $("#ownC").addEventListener("click", onCards);
     }
@@ -329,14 +331,14 @@
   function drawReports() {
     if (!K || !K.$("#ownP")) return; const box = K.$("#ownP");
     if (repErr) { box.innerHTML = '<li class="empty">' + K.esc(repErr) + "</li>"; return; } if (!reps) { box.innerHTML = '<li class="empty">Loading…</li>'; return; }
-    const wait = reps.filter(r => r.state === "open").sort((a, b) => a.ts - b.ts), done = reps.filter(r => r.state !== "open").slice(0, 5); K.$("#ownPN").textContent = wait.length ? wait.length + " waiting" : "";
+    const wait = reps.filter(r => r.state === "open").sort((a, b) => a.ts - b.ts); K.$("#ownPN").textContent = wait.length ? wait.length + (wait.length < OPEN_MAX ? "" : "+") + " waiting" : "";
     const b = (a, t, c) => '<button type="button" class="btn small ' + (c || "ghost") + '" data-p="' + a + '">' + t + "</button>";
-    box.innerHTML = wait.map(r => {
+    box.innerHTML = wait.slice(0, repMax).map(r => {
       const u = users && users.find(x => x.id === r.uid), name = (u && u.name) || r.name || "Student", m = rp && rp.id === r.id ? rp.mode : "", s = u ? K.streak(u).cur : 0, d = u ? K.daysOf(u)[r.day] || {} : {};
       const now = !users ? "" : !u ? "This account no longer exists." : r.kind === "streak" ? "Lumen shows " + plural(s, "day") + " now, best " + plural(K.streak(u).best, "day") + "." : "Saved that day: " + K.fmt((d.by || {})[r.k] || 0) + " of " + (r.subject || r.k) + ", " + K.fmt(d.total || 0) + " in total.";
       const form = m === "change" ? '<div class="own-ed" id="ownRF" style="margin-top:12px">' + (r.kind === "streak" ? '<div class="own-er"><span>Streak</span><span class="own-hm"><input class="field" type="number" min="0" max="3650" inputmode="numeric" id="rfN" value="' + (r.streak || 0) + '" aria-label="Streak in days">days</span></div>' : '<div class="own-er"><span>Day</span><input class="field" type="date" id="rfD" value="' + K.esc(r.day) + '" min="' + K.ago(399) + '" max="' + K.dstr() + '" aria-label="Day"></div><div class="own-er"><span>Time to add</span><span class="own-hm"><input class="field" type="number" min="0" max="24" inputmode="numeric" id="rfH" value="' + Math.floor((r.sec || 0) / 3600) + '" aria-label="Hours">h<input class="field" type="number" min="0" max="59" inputmode="numeric" id="rfM" value="' + Math.floor((r.sec || 0) % 3600 / 60) + '" aria-label="Minutes">m</span></div>') + "</div>" : m === "decline" ? '<div class="own-act" style="margin-top:12px"><input class="field" id="rfW" maxlength="160" placeholder="Reason (the student sees this)" aria-label="Reason"></div>' : "";
       return '<li class="own-u" data-id="' + K.esc(r.id) + '" style="padding:14px 0"><div class="own-uh" style="cursor:default;padding:0"><span class="avatar">' + K.av(u || { name }) + '</span><div class="own-w"><b><span>' + K.esc(name) + "</span></b><small>" + since(r.ts) + '</small></div></div><p style="margin:10px 0 4px;font-weight:650">' + K.esc(asked(r)) + '</p><p style="margin:0 0 6px;overflow-wrap:anywhere">' + K.esc(r.note) + '</p><p style="margin:0;color:var(--muted);font-size:.86rem">' + K.esc(now) + "</p>" + form + '<p class="own-sum" id="' + (m === "change" ? "rfS" : "") + '" ' + (m === "change" ? "" : "hidden") + ' style="margin-top:12px"></p><div class="own-act" style="margin-top:12px">' + (!u ? b("gone", "Remove") : m === "decline" ? b("no", "Decline report", "dng") + b("back", "Back") : m === "change" ? b("ok", "Approve with these", "") + b("back", "Back") : b("ok", "Approve", "") + b("change", "Change") + b("decline", "Decline")) + "</div></li>";
-    }).join("") + done.map(r => '<li><div class="own-w"><b><span>' + K.esc(r.name || "Student") + "</span></b><small>" + K.esc(asked(r)) + '</small></div><span class="own-t">' + (ANS[r.state] || "") + "<small>" + since(r.doneAt) + "</small></span></li>").join("") || '<li class="empty">No reports. Students can send one from their Progress page.</li>';
+    }).join("") + (wait.length > repMax ? '<li><button type="button" class="btn ghost" data-more style="flex:1">Show more (' + (wait.length - repMax) + (wait.length < OPEN_MAX ? "" : "+") + " left)</button></li>" : "") || '<li class="empty">No reports are waiting. Students can send one from their Progress page.</li>';
     paintReport();
   }
   function paintReport() {
@@ -344,6 +346,7 @@
     const p = repPlan(r, u, wanted(r)); s.classList.toggle("bad", !!p.bad); s.innerHTML = p.bad ? K.esc(p.bad) : p.lines.length ? p.lines.map(K.esc).join("<br>") : "Nothing would change."; const b = K.$('#ownP [data-id="' + r.id + '"] [data-p="ok"]'); if (b) b.disabled = !!p.bad || !p.lines.length;
   }
   async function onReport(e) {
+    if (e.target.closest("[data-more]")) { repMax += 10; rp = null; drawReports(); return; }
     const b = e.target.closest("[data-p]"); if (!b) return; const k = K, id = b.closest("[data-id]").dataset.id, r = reps.find(x => x.id === id), a = b.dataset.p, rep = k.db.collection("reports").doc(id); if (!r) return;
     if (a === "change" || a === "decline") { rp = { id, mode: a }; drawReports(); const f = k.$("#ownP .own-u input.field:not([type=date])"); if (f) f.focus(); return; } if (a === "back") { rp = null; return drawReports(); }
     const v = wanted(r), why = a === "no" ? k.$("#rfW").value.trim() : ""; if (a === "no" && !why) return k.H.toast("Write a short reason, so the student understands."); const name = r.name || "The student"; b.disabled = true;
@@ -358,7 +361,54 @@
       });
       rp = null; k.H.toast((a === "no" ? "Declined. " : "Approved. ") + name + " will be told about it");
     } catch (err) { k.H.toast(k.errMsg("Could not answer this report", err), 8000); if (b.isConnected) b.disabled = false; return; }
-    if (K) drawReports();
+    if (K) { drawReports(); if (ansOn) loadAnswered(); }
+  }
+
+  /* ---------- answered reports: folded away, loaded only when asked for, deleted after 7 days ---------- */
+  const DAY = 864e5, KEEP = 7 * DAY, OPEN_MAX = 100;
+  function drawAnswered() {
+    const box = K && K.$("#ownPA"); if (!box) return;
+    box.innerHTML = '<button type="button" class="own-fold" data-n="fold" aria-expanded="' + ansOn + '"><span>Answered in the last 7 days</span>' + CH + "</button>" + (!ansOn ? "" : !ans ? '<p class="own-foldp">Loading…</p>' : ans === "bad" ? '<p class="own-foldp">Answered reports could not load. Close this and open it again.</p>' : !ans.length ? '<p class="own-foldp">Nothing here. Answered reports delete themselves after 7 days.</p>' :
+      '<ul class="own-list own-scroll">' + ans.map(r => '<li><div class="own-w"><b><span>' + K.esc(r.name || "Student") + "</span></b><small>" + K.esc(asked(r)) + '</small></div><span class="own-t">' + (ANS[r.state] || "") + "<small>" + since(r.doneAt) + '</small></span></li>').join("") + '</ul><div class="own-foldp own-foldr"><span>' + (ans.length < 50 ? "" : "The latest 50. ") + 'They delete themselves after 7 days.</span><button type="button" class="btn ghost small" data-n="clear"' + (ansBusy ? " disabled" : "") + ">Clear now</button></div>");
+  }
+  async function loadAnswered() {
+    const k = K; try { const s = await k.db.collection("reports").where("doneAt", ">", Date.now() - KEEP).orderBy("doneAt", "desc").limit(50).get(); ans = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })); } catch (e) { ans = "bad"; }
+    if (K === k) drawAnswered();
+  }
+  async function onAnswered(e) {
+    const b = e.target.closest("[data-n]"), k = K; if (!b) return;
+    if (b.dataset.n === "fold") { ansOn = !ansOn; ans = null; drawAnswered(); k.$("#ownPA .own-fold").focus({ preventScroll: true }); if (ansOn) loadAnswered(); return; }
+    if (!await window.LumenPick.ask("Clear all answered reports?", { note: "They are deleted for good. Study time and streaks you already fixed stay as they are, and waiting reports are not touched.", yes: "Clear them" })) return;
+    ansBusy = true; if (K === k) drawAnswered();
+    try { await wipe(k, () => k.db.collection("reports").where("doneAt", ">", 0)); k.H.toast("Answered reports cleared"); } catch (err) { k.H.toast(k.errMsg("Could not clear them", err)); }
+    ansBusy = false; if (K === k) loadAnswered();
+  }
+
+  /* ---------- clean-up: old records go by themselves, so the lists and the database stay small ----------
+     It runs a few seconds after the owner opens this page, at most every 6 hours, and works in groups of 200. */
+  async function wipe(k, find, also) {   // find() is a query for the records to delete
+    for (let i = 0; i < 25; i++) {
+      const s = await find().limit(200).get({ source: "server" }); if (!s.docs.length) return;
+      const w = k.db.batch(); s.docs.forEach(d => { w.delete(d.ref); if (also) also(w, d); }); await w.commit();
+      if (s.docs.length < 200) return;
+    }
+  }
+  async function tidy(k) {
+    const KEY = "lumen-own-tidy", now = Date.now(); try { if (now - (+localStorage.getItem(KEY) || 0) < 6 * 36e5) return; } catch (e) { /* no storage */ }
+    try {
+      await wipe(k, () => k.db.collection("reports").where("doneAt", "<", now - KEEP));                          // answered more than 7 days ago
+      // quiz decisions: a quiz shows for 7 days, so after 9 days nobody needs them. Pictures of a quiz that never went live go too
+      await wipe(k, () => k.db.collection("quizDesk").where("ts", "<", now - 9 * DAY), (w, d) => { if (d.data().state !== "live") w.delete(k.db.collection("quizImages").doc(d.id)); });
+      // "Your account was updated" notes the student has already read. Unread ones stay until they are seen
+      let last = null;
+      for (let i = 0; i < 25; i++) {
+        let f = k.db.collection("users").where("adminNote.at", ">", 0).orderBy("adminNote.at").limit(200); if (last) f = f.startAfter(last);
+        const s = await f.get({ source: "server" }), read = s.docs.filter(d => { const u = d.data(); return (u.adminNote || {}).at <= (u.adminSeen || 0); });
+        if (read.length) { const w = k.db.batch(); read.forEach(d => w.update(k.db.collection("users").doc(d.id), { adminNote: k.FV.delete() })); await w.commit(); }
+        if (s.docs.length < 200) break; last = s.docs[s.docs.length - 1];
+      }
+      try { localStorage.setItem(KEY, String(now)); } catch (e) { /* no storage */ }
+    } catch (e) { console.warn("clean-up:", e && e.message); }                                                    // tries again the next time the page opens
   }
 
   /* ---------- points reset: pick a moment, confirm three times ----------
@@ -468,7 +518,8 @@
     }, () => { if (!visitErr) { visitErr = "rules"; drawVisits(); } })));
     }
     subs.push(db.collection("quizzes").where("day", ">=", K.ago(6)).orderBy("day", "desc").limit(120).onSnapshot(s => { quizzes = list(s).filter(z => typeof z.q === "string").sort((a, b) => (b.ts || 0) - (a.ts || 0)); drawQuizzes(); drawActivity(); }, () => {}));
-    if (!mod) subs.push(db.collection("reports").orderBy("ts", "desc").limit(100).onSnapshot(s => { reps = list(s); repErr = ""; if (rp && !reps.some(r => r.id === rp.id && r.state === "open")) rp = null; if (!rp) drawReports(); }, e => { repErr = e && e.code === "permission-denied" ? "Reports need the new database rules. Publish them in the Firebase console first." : K ? K.errMsg("Reports could not load", e) : ""; drawReports(); }));
+    if (!mod) subs.push(db.collection("reports").where("state", "==", "open").limit(OPEN_MAX).onSnapshot(s => { reps = list(s); repErr = ""; if (rp && !reps.some(r => r.id === rp.id && r.state === "open")) rp = null; if (!rp) drawReports(); }, e => { repErr = e && e.code === "permission-denied" ? "Reports need the new database rules. Publish them in the Firebase console first." : K ? K.errMsg("Reports could not load", e) : ""; drawReports(); }));
+    if (!mod) tidyT = setTimeout(() => { if (K === k) tidy(k); }, 4000);
     let n = 0;
     tick = setInterval(() => {
       if (document.hidden || !K || K.box.hidden) return;
@@ -478,9 +529,9 @@
     }, 1000);
   }
   function hide() {
-    subs.forEach(f => { try { f(); } catch (e) { /* already closed */ } }); subs = []; clearInterval(tick);
+    subs.forEach(f => { try { f(); } catch (e) { /* already closed */ } }); subs = []; clearInterval(tick); clearTimeout(tidyT);
     if (K) { K.box.innerHTML = ""; K = null; }
-    users = null; pres = []; visits = null; visitErr = usersErr = ""; quizzes = []; arm = ""; ed = null; reps = null; repErr = ""; rp = null;
+    users = null; pres = []; visits = null; visitErr = usersErr = ""; quizzes = []; arm = ""; ed = null; reps = null; repErr = ""; rp = null; ans = null; ansOn = false; repMax = 5;
   }
   window.LumenAdmin = { show, hide };
 })();

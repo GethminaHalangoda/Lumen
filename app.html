@@ -1307,7 +1307,7 @@ button.m-taskline b{color:var(--ink);font-weight:600}
   #mTimerCard .slot-ctl{grid-area:ctl}
 }
 </style>
-<link rel="stylesheet" href="practicals.css?v=5.3.1">
+<link rel="stylesheet" href="practicals.css?v=5.3.2">
 <style>
 /* ============================================================
    TIMER PAGE: "Subject glow". The time fills the page in the subject's colour; light mode
@@ -1570,7 +1570,7 @@ html.native[data-tab="timer"][data-tab] main{max-width:none!important;padding-bo
 :is(#_,html):not([data-tab="timer"]) .px-card{border:0;border-radius:26px}:is(#_,html):not([data-tab="timer"]) .px-card:hover{box-shadow:none}:is(#_,html):not([data-tab="timer"]) .px-foot .px-go{background:var(--go);color:var(--got)}:is(#_,html):not([data-tab="timer"]):not([data-theme="dark"]) .px-done{color:#0f6b34}
 /* sheets and messages, on every page */
 :is(#_,html) :is(.sheet-card,.wk-card,.send-card,.welcome-card,.reflect){background:var(--surface)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:is(#_,html) .toast{background:var(--ink)!important;color:var(--bg)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:is(#_,html) .toast-t{display:block}:is(#_,html) .toast{transition:none;will-change:transform,opacity;width:max-content;max-width:min(calc(100vw - 32px),460px);text-align:center;text-wrap:balance;background:var(--ink)!important;color:var(--bg)!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :is(#_,html):not([data-tab="timer"]) .sb-scrim{background:linear-gradient(var(--gb) 55%,transparent)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* phones turned sideways */
 @media(orientation:landscape) and (max-height:540px){
@@ -2145,15 +2145,15 @@ html[data-level="ol"] :is(#tab-practicals,[data-go="practicals"]){display:none!i
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js?v=5.3.1"></script>
-<script src="lumen-pick.js?v=5.3.1"></script>
-<script src="app.js?v=5.3.1"></script>
-<script src="visit.js?v=5.3.1" defer></script>
-<script src="lumen-send.js?v=5.3.1"></script>
-<script src="rank-cards.js?v=5.3.1"></script>
-<script src="lumen-quiz.js?v=5.3.1"></script>
-<script src="film-card.js?v=5.3.1"></script>
-<script src="practicals.js?v=5.3.1"></script>
+<script src="firebase-config.js?v=5.3.2"></script>
+<script src="lumen-pick.js?v=5.3.2"></script>
+<script src="app.js?v=5.3.2"></script>
+<script src="visit.js?v=5.3.2" defer></script>
+<script src="lumen-send.js?v=5.3.2"></script>
+<script src="rank-cards.js?v=5.3.2"></script>
+<script src="lumen-quiz.js?v=5.3.2"></script>
+<script src="film-card.js?v=5.3.2"></script>
+<script src="practicals.js?v=5.3.2"></script>
 <script src="feedback.js?v=4.2.1"></script>
 <script>
 (function(){

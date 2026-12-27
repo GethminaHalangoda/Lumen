@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.3.1",
-    "versionCode":  50301,
-    "file":  "apk/Lumen-5.3.1.apk",
-    "size":  4953839,
-    "sha256":  "6efceb1d3af9a6d89c2322cf48d9ff8f0ef31f5655feeeddc78d4da4c6429358",
+    "versionName":  "5.3.2",
+    "versionCode":  50302,
+    "file":  "apk/Lumen-5.3.2.apk",
+    "size":  4955779,
+    "sha256":  "6be990a3c803c5847a9e8103bfbd3540b926755dd47be26fe6f70766af054b96",
     "date":  "2026-12-27",
-    "notes":  "Send your countdown: a picture with the days left, ready to share from the Countdown page."
+    "notes":  "Shorter, clearer messages when you can\u0027t sign in or your internet drops, with a new animation. Small fixes."
 }

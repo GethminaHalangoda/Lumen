@@ -10,7 +10,24 @@
   // Hooks the Firebase layer fills in (the app works without them)
   const toastEl = document.createElement("div");
   toastEl.className = "toast"; toastEl.setAttribute("role", "status"); document.body.appendChild(toastEl);
-  function toast(m, ms) { toastEl.textContent = m; toastEl.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove("on"), ms || 2800); }
+  /* The small message at the bottom. It springs up out of the bar and its words follow; a new message while one is showing
+     makes it hop; it leaves by lifting a little and dropping back. Only transform and opacity move, so it stays smooth. */
+  const toastCalm = matchMedia("(prefers-reduced-motion:reduce)"), toastAt = (y, x, o, sy) => ({ transform: "translate(-50%," + y + "px) scale(" + x + "," + (sy || x) + ")", opacity: o });
+  function toastMove(frames, o) {
+    if (toast.a) toast.a.cancel(); if (!toastEl.animate) return;
+    toast.a = toastEl.animate(toastCalm.matches ? [{ opacity: frames[0].opacity }, { opacity: frames[frames.length - 1].opacity }] : frames, o);
+  }
+  function toast(m, ms) {
+    const on = toastEl.classList.contains("on"), t = document.createElement("span"); t.className = "toast-t"; t.textContent = m;
+    toastEl.replaceChildren(t); toastEl.classList.add("on"); clearTimeout(toast.t);
+    if (on) toastMove([toastAt(0, .95, 1), Object.assign(toastAt(-7, 1.03, 1), { offset: .4 }), Object.assign(toastAt(1, .995, 1), { offset: .75 }), toastAt(0, 1, 1)], { duration: 340, easing: "ease-out" });
+    else toastMove([Object.assign(toastAt(72, .35, 0, .5), { easing: "cubic-bezier(.2,.75,.3,1)" }), Object.assign(toastAt(-9, 1.045, 1, .97), { offset: .5, easing: "ease-in-out" }), Object.assign(toastAt(3, .985, 1, 1.02), { offset: .75, easing: "ease-in-out" }), toastAt(0, 1, 1)], { duration: 560 });
+    if (t.animate && !toastCalm.matches) t.animate([{ opacity: 0, transform: "translateY(" + (on ? 8 : 14) + "px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: on ? 0 : 130, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+    toast.t = setTimeout(() => {
+      toastEl.classList.remove("on");
+      toastMove([Object.assign(toastAt(0, 1, 1), { easing: "ease-out" }), Object.assign(toastAt(-6, 1.02, 1), { offset: .3, easing: "cubic-bezier(.5,0,.8,.4)" }), toastAt(64, .5, 0)], { duration: 360 });
+    }, ms || 2800);
+  }
   const H = window.Lumen = { toast, beforeStart: go => go(), studying() {}, session() {}, onSubjects() {}, onTasks() {}, onPrefs() {}, onPapers() {}, onTab() {}, canStart: () => true, onCountdowns() {}, running() {}, notify() {}, getDays: () => ({}), signedIn: () => false, onHomework() {}, setTarget() {}, onSchedule() {}, onReflections() {}, getGoal: () => 4 };
 
   const store = {
@@ -2056,10 +2073,12 @@
       auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
     } catch (e) { setupErr = e.message; }
   }
-  if (setupErr) { const d = document.createElement("div"); d.className = "card setup"; d.textContent = "Setup needed: " + setupErr; $("main").prepend(d); }
+  const NOCON = "Lumen can't connect right now. Check your internet, then open Lumen again.";
+  if (setupErr) { console.error("Setup:", setupErr); const d = document.createElement("div"); d.className = "card setup"; d.textContent = NOCON; $("main").prepend(d); }
 
   const errMsg = (what, e) => {
     console.error(what, e);
+    if (!isAdmin()) return what + ". " + (e && e.code === "permission-denied" ? "Please try again later." : "Check your internet and try again.");   // the technical reason is for the owner only
     return what + (e && e.code === "permission-denied" ? ": Firestore rules are blocking this. Update your rules." : ": " + ((e && (e.code || e.message)) || "unknown error"));
   };
 
@@ -2070,15 +2089,12 @@
   const keepUser = x => { if (JSON.stringify(x) === JSON.stringify(lastUser)) return; lastUser = x; try { if (x) localStorage.setItem("lumen-user", JSON.stringify(x)); else localStorage.removeItem("lumen-user"); } catch (e) { /* ignore */ } };
   if (!authKnown && lastUser) document.documentElement.classList.add("auth-wait");
   const authHelp = e => {
-    const c = e && e.code, host = location.hostname || "this page";
-    if (c === "auth/unauthorized-domain") return 'add "' + host + '" under Firebase > Authentication > Settings > Authorized domains, then try again.';
-    if (c === "auth/operation-not-allowed") return "turn on Google in Firebase > Authentication > Sign-in method.";
-    if (c === "auth/invalid-api-key" || /api-key-not-valid/.test(c || "")) return "the API key in firebase-config.js is not valid.";
-    if (c === "auth/network-request-failed") return "no connection to Firebase. Check your internet and try again.";
-    if (c === "auth/web-storage-unsupported") return "this browser blocks storage (private mode or an in-app browser). Open the site in Chrome or Safari.";
-    if (c === "auth/internal-error") return "Firebase reported an internal error. Check that Google sign-in is enabled and this domain is authorised.";
-    return c || (e && e.message) || "unknown error";
+    const c = (e && e.code) || "";
+    if (c === "auth/web-storage-unsupported") return "This browser blocks sign-in. Open Lumen in Chrome or Safari.";
+    if (c === "no-account") return "Add a Google account in your phone's settings, then try again.";
+    return navigator.onLine === false || /network|internet|timeout|timed out|connection|unavailable|interrupted/i.test(c + " " + ((e && e.message) || "")) ? "Couldn't sign in. Check your internet and try again." : "Couldn't sign in. Please try again in a moment.";
   };
+  H.signInFail = e => { console.error("Sign-in error", e); H.toast(authHelp(e), 5000); };   // students never see the technical reason; it goes to the log
   const inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|; wv\)|Snapchat|TikTok/i.test(navigator.userAgent);
   let loginBusy = null;
   const login = () => {
@@ -2088,7 +2104,7 @@
     return loginBusy;
   };
   const login1 = () => {
-    if (!auth) { H.toast("Setup needed: " + setupErr, 7000); return Promise.resolve(false); }
+    if (!auth) { H.toast(NOCON, 5000); return Promise.resolve(false); }
     if (location.protocol === "file:") { H.toast("Open the site from http://localhost or your https address. Google sign-in cannot work from a file.", 8000); return Promise.resolve(false); }
     if (inApp) { H.toast("Google blocks sign-in inside this app's browser. Open the site in Chrome or Safari.", 8000); return Promise.resolve(false); }
     const provider = new firebase.auth.GoogleAuthProvider();
@@ -2099,12 +2115,11 @@
       // Chrome and Safari now block the storage it needs, so the redirect comes back signed out.
       if (e.code === "auth/popup-blocked") { H.toast("Your browser blocked the Google window. Allow pop-ups for this site, then tap Sign in again.", 9000); return false; }
       if (e.code === "auth/operation-not-supported-in-this-environment") { H.toast("This browser can't open Google sign-in. Open the site in Chrome or Safari.", 9000); return false; }
-      console.error("Sign-in error", e);
-      H.toast("Sign-in failed: " + authHelp(e), 8000);
+      H.signInFail(e);
       return false;
     });
   };
-  if (auth) auth.getRedirectResult().catch(e => { if (e && e.code) H.toast("Sign-in failed: " + authHelp(e), 8000); });
+  if (auth) auth.getRedirectResult().catch(e => { if (e && e.code) H.signInFail(e); });
   H.canStart = () => !!user || !!H.restoring;   // studying needs an account (a restored timer keeps running)
   H.getDays = () => daysOf(me); H.signedIn = () => !!user; H.getGoal = () => (me && me.dailyGoal) || 4;
   const authSettled = new Promise(r => { if (!auth) return r(); const off = auth.onAuthStateChanged(() => { off(); setTimeout(r, 0); }); setTimeout(r, 8000); });   // after the main handler has set "user"
@@ -2996,7 +3011,7 @@
       const r = btn.getBoundingClientRect(); if (!review) H.burst(r.left + r.width / 2, r.top, 16, 1);
       H.toast(review ? "Sent to the moderators. Lumen tells you when your quiz is live." : fix ? "Your corrected quiz is live." : "Quiz posted. Come back to see how people do.");
     } catch (err) {
-      H.toast(err && err.code === "permission-denied" ? (pics.length || fix ? "The database refused it. The new quiz rules may not be published yet." : "You've already posted today's quiz (or the quiz rules aren't set up yet).") : errMsg("Could not post the quiz", err), 8000);
+      H.toast(err && err.code === "permission-denied" ? (pics.length || fix ? (isAdmin() ? "The database refused it. The new quiz rules may not be published yet." : "Your quiz could not be posted. Please try again later.") : "You've already posted today's quiz.") : errMsg("Could not post the quiz", err), 8000);
     } finally { QZ.busy = false; btn.disabled = false; btn.textContent = "Post quiz"; if (!$("#qzForm").hidden) qzDrawPics(); }
   });
   // what lumen-quiz.js needs: pictures, the moderators' tools and the popups
