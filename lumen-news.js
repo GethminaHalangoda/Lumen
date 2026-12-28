@@ -6,6 +6,11 @@
 (function () {
   "use strict";
   const NEWS = [
+    { v: "5.5.0", items: [
+      ["spark", "Lumen for Windows", "Install Lumen on your computer from lumenhq.online/install. It has its own window, works without internet and keeps your timer by the clock."],
+      ["tree", "A smoother friends tree world", "Less work for your computer, and the lab building no longer stutters."],
+      ["lab", "Smoother practicals", "On a computer the 3D labs turn smoothly and go sharp again the moment you stop."]
+    ] },
     { v: "5.4.2", items: [
       ["tree", "Look around with the mouse", "On a computer, click once in the friends tree world and just move the mouse. Press E or right-click to open what is in front of you."],
       ["lab", "Every practical in the lab building", "The 15 new Biology practicals are now on the benches too."]

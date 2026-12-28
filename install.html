@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){var l=location;if(!/(^|\.)lumenhq\.online$/.test(l.hostname))return;var p=l.pathname.replace(/\.html$/,"").replace(/^\/(index)?$/,"/home");if(p!==l.pathname)history.replaceState(history.state,"",p+l.search+l.hash)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Install Lumen on Windows and Android</title>
+<meta name="description" content="Install Lumen on your computer or phone: a calm study timer with 126 A/L practicals in 3D, 50 simulations, homework, a daily quiz and rankings.">
+<meta name="theme-color" content="#0c0c10">
+<link rel="canonical" href="https://lumenhq.online/install">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lumen">
+<meta property="og:title" content="Install Lumen on Windows and Android">
+<meta property="og:description" content="Your study space, on your desktop and in your pocket.">
+<meta property="og:url" content="https://lumenhq.online/install">
+<meta property="og:image" content="https://lumenhq.online/film/poster.jpg?v=5.2.1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%23101216%22/%3E%3Cg transform=%22translate(256 256) scale(1.6) translate(-125 -120)%22%3E%3Cpath fill=%22%23eceaf7%22 d=%22M60 60A20 20 0 0 1 100 60V160H170A20 20 0 0 1 170 200H60Z%22/%3E%3Cpath fill=%22%23f0bf9f%22 d=%22M114 148A38 38 0 0 1 190 148Z%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="lumen-favicon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0c10;--ink:#f6f4fa;--soft:#d2cfdd;--lav:#b9aee8;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}:focus-visible{outline:2px solid var(--lav);outline-offset:3px;border-radius:10px}[hidden]{display:none!important}
+/* the moving scenes: they stay in place while the page scrolls over them */
+.bg{position:fixed;inset:0;height:100lvh;z-index:-1;overflow:hidden;background:var(--bg)}
+.bg div{position:absolute;inset:0 0 0 24%}.bg :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:32% 50%}
+.bg video{opacity:0;transition:opacity .5s}.bg video.on{opacity:1}
+.bg::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--bg) 24%,#0c0c10b8 36%,#0c0c1040 52%,#0c0c1000 70%),linear-gradient(#0c0c1066,#0c0c1000 26%,#0c0c1000 62%,#0c0c10b0)}
+.bg i{position:absolute;inset:0;z-index:2;background:var(--bg);opacity:0}
+.w{width:min(1240px,calc(100% - 48px));margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:max(26px,env(safe-area-inset-top)) 0 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:1.2rem;letter-spacing:-.02em;text-decoration:none}.brand svg{width:40px;height:40px}
+.top{min-height:100svh;display:flex;flex-direction:column}
+.main{margin-top:auto;padding:60px 0 clamp(40px,9vh,96px);max-width:640px}
+h1{margin:0;font-size:clamp(2.7rem,6.2vw,5.1rem);line-height:1;letter-spacing:-.045em;font-weight:700;text-wrap:balance}
+.main p{margin:20px 0 0;max-width:46ch;color:var(--soft);font-size:clamp(1.02rem,1.5vw,1.18rem)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:58px;padding:10px 30px;border-radius:999px;border:0;font:inherit;font-weight:700;font-size:1.06rem;text-decoration:none;cursor:pointer;background:#ffffff24;color:#fff;transition:transform .16s cubic-bezier(.2,.9,.3,1.3),background .2s;-webkit-tap-highlight-color:transparent}
+.btn.p{background:#fff;color:#0b0b0c}.btn:active{transform:scale(.97)}@media(hover:hover){.btn:hover{background:#ffffff38}.btn.p:hover{background:#e9e6f4}}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.btn small{font-weight:600;font-size:.86rem;opacity:.62}
+.also{margin-top:18px;color:var(--soft);font-size:.98rem}.also a{font-weight:600;text-underline-offset:4px}
+.how{padding:clamp(56px,12vh,130px) 0}
+h2{margin:0;font-size:clamp(1.9rem,3.6vw,2.9rem);letter-spacing:-.035em;line-height:1.08;font-weight:700}
+.pick{display:inline-flex;gap:4px;margin:26px 0 8px;padding:5px;border-radius:999px;background:#ffffff14}.pick button{min-height:44px;padding:0 22px;border:0;border-radius:999px;background:none;color:var(--soft);font:inherit;font-weight:700;cursor:pointer}.pick [aria-selected=true]{background:#fff;color:#0b0b0c}
+ol{list-style:none;margin:0;padding:0;max-width:720px;counter-reset:n}li{counter-increment:n;display:grid;grid-template-columns:44px 1fr;padding:24px 0;border-bottom:1px solid #ffffff1c}li:last-child{border:0}
+li::before{content:counter(n);font-weight:700;font-size:1.35rem;color:var(--lav);line-height:1.35}li b{display:block;font-size:1.22rem;letter-spacing:-.015em}li span{color:var(--soft);max-width:56ch}
+footer{padding:26px 0 max(34px,env(safe-area-inset-bottom));border-top:1px solid #ffffff1c;display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--soft);font-size:.94rem}footer a{text-decoration:none}footer a:hover{text-decoration:underline}footer span{margin-right:auto}
+.up{animation:up .7s cubic-bezier(.2,.7,.2,1) both}.up:nth-child(2){animation-delay:.08s}.up:nth-child(3){animation-delay:.16s}.up:nth-child(4){animation-delay:.24s}@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@media(max-width:760px),(max-aspect-ratio:1/1){.bg div{inset:0 0 26% 0}.bg :is(img,video){object-position:33% 50%}.bg::before{background:linear-gradient(#0c0c1059,#0c0c1000 20%,#0c0c1000 34%,#0c0c10d9 60%,var(--bg) 74%)}.w{width:calc(100% - 40px)}.btn{width:100%}.pick{display:flex}.pick button{flex:1}.main{padding-bottom:34px}}
+@media(prefers-reduced-motion:reduce){.up{animation:none}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg" aria-hidden="true"><div><img src="film/install.jpg?v=1" alt="" width="1280" height="720"></div><i></i></div>
+<div class="w top">
+  <header><a class="brand" href="home" aria-label="Lumen home"><svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1b1b22"/><g transform="translate(256 256) scale(1.6) translate(-125 -120)"><path fill="#eceaf7" d="M60 60A20 20 0 0 1 100 60V160H170A20 20 0 0 1 170 200H60Z"/><path fill="#f0bf9f" d="M114 148A38 38 0 0 1 190 148Z"/></g></svg>Lumen</a></header>
+  <main class="main">
+    <h1 class="up" id="ttl">Your study space, on your desktop.</h1>
+    <p class="up" id="sub">A window of its own, your timer by the clock, and it opens even without internet.</p>
+    <div class="row up">
+      <a class="btn p" data-os="win" href="win/Lumen-Setup.exe" download="Lumen-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span>Install for Windows</span><small data-win>7.9 MB</small></a>
+      <a class="btn" data-os="droid" href="download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg><span>Install for Android</span><small data-size></small></a>
+    </div>
+    <div class="also up">Or <a href="app">use Lumen in your browser</a>.</div>
+  </main>
+</div>
+<section class="how" id="how"><div class="w">
+  <h2>How to install it</h2>
+  <div class="pick" role="tablist" aria-label="Your device"><button type="button" role="tab" id="t-win" aria-controls="s-win" aria-selected="true">Windows</button><button type="button" role="tab" id="t-droid" aria-controls="s-droid" aria-selected="false" tabindex="-1">Android</button></div>
+  <ol id="s-win" role="tabpanel" aria-labelledby="t-win">
+    <li><div><b>Open Lumen-Setup.exe</b><span>It is in your Downloads folder. It works on Windows 10 and 11.</span></div></li>
+    <li><div><b>If a blue Windows message appears</b><span>Windows shows it for apps it has not seen often. Choose More info, then Run anyway. Only do this for a file you got from lumenhq.online.</span></div></li>
+    <li><div><b>Choose Install</b><span>Lumen appears on your desktop and in the Start menu. Choose Sign in: your browser opens for your Google account, then Lumen has your streak.</span></div></li>
+  </ol>
+  <ol id="s-droid" role="tabpanel" aria-labelledby="t-droid" hidden>
+    <li><div><b>Open the downloaded file</b><span>Tap it in your notifications or in the Files app.</span></div></li>
+    <li><div><b>Allow your browser to install it</b><span>Android asks this for apps that do not come from the Play Store. Only do this for a file you got from lumenhq.online.</span></div></li>
+    <li><div><b>Tap Install</b><span>Open Lumen, sign in with Google and your streak is there.</span></div></li>
+  </ol>
+</div></section>
+<footer class="w"><span>&copy; 2026 Lumen</span><a href="home">Home</a><a href="watch">Watch the film</a><a href="contact">Contact</a><a href="privacy">Privacy</a><a href="terms">Terms</a></footer>
+<script>
+(function(){
+  "use strict";
+  var d=document,$=function(s){return d.querySelector(s)},ua=navigator.userAgent,droid=/Android/i.test(ua),win=/Windows NT/.test(ua);
+  /* this device's button comes first */
+  var a=$('[data-os="win"]'),b=$('[data-os="droid"]');
+  if(droid){b.parentNode.insertBefore(b,a);b.classList.add("p");a.classList.remove("p");$("#ttl").textContent="Your study space, in your pocket.";$("#sub").textContent="Start a session in one tap, and keep time with the screen off."}
+  else if(!win){$("#ttl").textContent="Your study space, wherever you study.";$("#sub").textContent="Install Lumen on a Windows computer or an Android phone, or use it in your browser."}
+  /* the newest Android file */
+  fetch("latest.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!/^apk\/[\w.-]+\.apk$/.test(j.file))return;b.href=j.file;b.setAttribute("download",j.file.slice(4));if(j.size)b.querySelector("small").textContent=(j.size/1048576).toFixed(1)+" MB"}).catch(function(){});
+  fetch("win/latest.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.size)a.querySelector("small").textContent=(j.size/1048576).toFixed(1)+" MB"}).catch(function(){});
+  /* steps */
+  var tabs=[$("#t-win"),$("#t-droid")];
+  function show(i,f){tabs.forEach(function(t,k){var on=k===i;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;$("#"+t.getAttribute("aria-controls")).hidden=!on});if(f)tabs[i].focus()}
+  tabs.forEach(function(t,i){t.addEventListener("click",function(){show(i)});t.addEventListener("keydown",function(e){if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();show(1-i,true)}})});
+  if(droid)show(1);
+  var calm=matchMedia("(prefers-reduced-motion: reduce)");
+  [a,b].forEach(function(x,i){x.addEventListener("click",function(){if(!x.hasAttribute("download"))return;show(i);setTimeout(function(){$("#how").scrollIntoView({behavior:calm.matches?"auto":"smooth"})},500)})});
+  /* the moving scenes; still for people who asked for less motion */
+  var v=null,box=$("#bg div"),shade=$("#bg i"),dark=0;
+  function run(){if(!v)return;if(d.hidden||calm.matches||dark>=.86)v.pause();else{var p=v.play();if(p)p.catch(function(){})}}
+  function load(){if(v||calm.matches)return;v=d.createElement("video");v.muted=true;v.loop=true;v.playsInline=true;v.tabIndex=-1;v.addEventListener("playing",function(){v.classList.add("on")},{once:true});v.src="film/install.mp4?v=1";box.appendChild(v);run()}
+  if(d.readyState==="complete")load();else addEventListener("load",load);
+  d.addEventListener("visibilitychange",run);calm.addEventListener("change",function(){load();run()});
+  /* the scenes dim behind the steps */
+  var wait=0;function dim(){wait=0;var k=Math.min(.86,Math.max(0,scrollY/innerHeight*1.15));if(Math.abs(k-dark)<.004)return;var was=dark>=.86;dark=k;shade.style.opacity=k;if(was!==(k>=.86))run()}
+  addEventListener("scroll",function(){if(!wait)wait=requestAnimationFrame(dim)},{passive:true});dim();
+})();
+</script>
+</body>
+</html>

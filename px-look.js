@@ -457,6 +457,8 @@ void main() {
   }
   const DARK = { flame10: 1, cathode1: 1 };                    // these are watched in a dimmed room, as in a real laboratory
   const TIER = "px-look-tier";
+  // graphics built into the processor: start with the light version, instead of stuttering first and stopping for a second to change over
+  let chip = null; const builtIn = () => { if (chip === null) try { const g = document.createElement("canvas").getContext("webgl"), x = g.getExtension("WEBGL_debug_renderer_info"), n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension("WEBGL_lose_context").loseContext(); chip = /intel(?!.*arc)|radeon\(tm\) graphics|swiftshader|basic render/i.test(n); } catch (e) { chip = false; } return chip; };
   PX.look = function (st, def) {
     const T = st.THREE, S = st.scene, R = st.renderer, dim = !!DARK[def.id], attr = document.documentElement.dataset.theme, dark = dim || (attr ? attr === "dark" : matchMedia("(prefers-color-scheme: dark)").matches), phone = matchMedia("(pointer:coarse)").matches;
     let tier = 0;                                                 // see the quality steps below
@@ -666,24 +668,27 @@ void main() {
 
     // quality steps: 0 full, 1 shadows every third frame, 2 the light version, 3 also less sharp, with shadows only when the scene settles
     let ema = 16, slow = 0, n = 0, since = 1e9, time = 0;
-    try { tier = Math.min(3, +localStorage.getItem(TIER) || (phone && (navigator.deviceMemory || 8) <= 4 ? 2 : 0)); } catch (e) {}
-    const useTier = () => { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; st.setDpr(tier < 2 ? 2 : tier < 3 ? 1.75 : 1.4); };
+    try { tier = Math.min(3, +localStorage.getItem(TIER) || (phone ? (navigator.deviceMemory || 8) <= 4 ? 2 : 0 : builtIn() ? 2 : 0)); } catch (e) {}
+    // On a computer screen the last step only lowers the sharpness while the view is turning; the moment it stops, the picture is sharp again.
+    let soft = false, rest = 0, was = NaN; const soften = v => { if (phone || v === soft) return false; soft = v; st.setDpr(v ? Math.min(1.4, (window.devicePixelRatio || 1) * .78) : 1.75); return true; };
+    const useTier = () => { R.shadowMap.autoUpdate = false; R.shadowMap.needsUpdate = true; st.setDpr(tier < 2 ? 2 : tier < 3 || !phone ? 1.75 : 1.4); };
     mid.copy(st.orbit.target); mid.x += .001; let clock = null; try { clock = room(T, st, def, dark, dim, mid, tier >= 2); } catch (e) { console.error(e); } polish(); useTier(); if (clock && clock.warm) clock.warm();
     let idle = 0, settled = false;
     // changed is false while only the camera turns: the light stands still, so the shadows are still right, and no part needs a new look
     st.onFrame = (dt, moving, changed) => {
       time += dt / 1000; since += dt; n++;
+      if (tier > 2 && !phone) { const o = st.orbit, w = o.theta * 7 + o.phi * 11 + o.dist + o.target.x + o.target.y * 3 + o.target.z * 5; if (!(Math.abs(w - was) < 1e-4)) { was = w; soften(true); clearTimeout(rest); rest = setTimeout(() => soften(false), 160); } }
       if (changed && since > 450) { since = 0; polish(); if (clock) clock(); }
       fitLight(); if (clock && clock.see && clock.see(dt)) st.turn();
       let burning = false; flames.forEach(f => { burning = f(time) || burning; });
       if (changed && (tier < 1 || (tier < 3 ? n % 3 === 0 || !moving : !moving || n % 12 === 0))) R.shadowMap.needsUpdate = true;
-      if (moving && !st.lookHold) { ema += (dt - ema) * .06; slow = ema > 25 ? slow + 1 : 0; if (slow > 45 && tier < 3) { tier++; slow = 0; ema = 20; useTier(); if (tier === 2) polish(); try { localStorage.setItem(TIER, tier); } catch (e) {} } }
+      if (moving && !st.lookHold) { ema += (dt - ema) * .06; slow = ema > (phone || tier < 2 ? 25 : 19) ? slow + 1 : 0; if (slow > 45 && tier < 3) { tier++; slow = 0; ema = 20; useTier(); if (tier === 2) polish(); try { localStorage.setItem(TIER, tier); } catch (e) {} } }
       // a burning flame keeps moving at 30 frames a second even when nothing else does
       if (burning && !moving && !idle) idle = setTimeout(() => { idle = 0; st.invalidate(); }, 32);
       // once everything is still: one last pass for parts that were added late, with a fresh shadow
       else if (!moving && !burning) { if (settled) settled = false; else if (!idle) idle = setTimeout(() => { idle = 0; settled = true; since = 1e9; R.shadowMap.needsUpdate = true; st.invalidate(); }, 300); }
     };
-    st.offLook = () => { clearTimeout(idle); if (clock && clock.drop) clock.drop(); st.onFrame = null; cache.forEach(g => g.dispose()); Object.values(M).forEach(m => m.dispose()); if (gauzeTex) gauzeTex.dispose(); };
+    st.offLook = () => { clearTimeout(idle); clearTimeout(rest); if (clock && clock.drop) clock.drop(); st.onFrame = null; cache.forEach(g => g.dispose()); Object.values(M).forEach(m => m.dispose()); if (gauzeTex) gauzeTex.dispose(); };
     st.lookTier = () => tier;
     st.invalidate();
   };

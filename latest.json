@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.4.2",
-    "versionCode":  50402,
-    "file":  "apk/Lumen-5.4.2.apk",
-    "size":  5475722,
-    "sha256":  "de2c98296857b26ad201b6293cdfd0eeb26773654ae243fd1eaaa67ad7437f59",
+    "versionName":  "5.5.0",
+    "versionCode":  50500,
+    "file":  "apk/Lumen-5.5.0.apk",
+    "size":  5478767,
+    "sha256":  "7a035b85dd820321e9b09c6ad17b09ab83218e687701ce7fe5ece21c0fc040f9",
     "date":  "2026-12-28",
-    "notes":  "Look around with the mouse in the friends tree world on a computer, and all practicals in the lab building."
+    "notes":  "Lumen for Windows, and smoother practicals and friends tree world on a computer."
 }
