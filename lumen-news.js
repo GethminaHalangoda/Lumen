@@ -6,6 +6,11 @@
 (function () {
   "use strict";
   const NEWS = [
+    { v: "5.5.1", items: [
+      ["tree", "Look through the telescope", "Walk up to the lookout in the friends tree world. See the Moon, Jupiter, Saturn and your own tree up close."],
+      ["lab", "A greenhouse and a richer lab", "Step inside the greenhouse beside the lab. The lab has a skeleton, a periodic table, molecule models and much more."],
+      ["fix", "Steadier and clearer", "The view stays level when you run, the garden no longer flickers, and doors and windows look clean."]
+    ] },
     { v: "5.5.0", items: [
       ["spark", "Lumen for Windows", "Install Lumen on your computer from lumenhq.online/install. It has its own window, works without internet and keeps your timer by the clock."],
       ["tree", "A smoother friends tree world", "Less work for your computer, and the lab building no longer stutters."],

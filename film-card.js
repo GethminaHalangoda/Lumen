@@ -5,7 +5,7 @@
   // Some mobile networks cut Chrome's connection to lumenhq.online, so the same file on GitHub's own address is the second try
   // Phones get a lighter copy (720p, about a third of the data); tablets and computers the full one
   var HERE = window.MorrowNative ? "https://lumenhq.online/" : "", GITHUB = "https://raw.githubusercontent.com/GethminaHalangoda/Lumen/main/", FULL = "film/lumen-film.mp4", LIGHT = "film/lumen-film-light.mp4";
-  var FILMS = Math.min(screen.width, screen.height) < 600 ? [HERE + LIGHT + "?v=5.2.8", GITHUB + LIGHT, HERE + FULL + "?v=5.2.2"] : [HERE + FULL + "?v=5.2.2", GITHUB + FULL], src = 0, card = document.getElementById("filmCard"), box = null, vid = null, back = null, page = "";
+  var FILMS = Math.min(screen.width, screen.height) < 600 ? [HERE + LIGHT + "?v=5.5.1", GITHUB + LIGHT, HERE + FULL + "?v=5.5.1"] : [HERE + FULL + "?v=5.5.1", GITHUB + FULL], src = 0, card = document.getElementById("filmCard"), box = null, vid = null, back = null, page = "";
   window.LumenFilm = { open: open, close: close, isOpen: function () { return !!box; } };
   var app = window.MorrowNative && window.MorrowNative.film ? window.MorrowNative : null;     // in the app, the phone turns the film sideways and hides its bars
 
@@ -56,11 +56,11 @@
   var SPEAKER = '<path d="M4 9.5v5h3.5L12 18.4V5.6L7.5 9.5z"/>', CONTROLS = '<div class="film-c"><div class="film-mid"><button type="button" data-f="back" aria-label="Back 10 seconds">' + step(true) + '</button>' +
     '<button type="button" class="film-p" data-f="play" aria-label="Pause"><svg class="a" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h2.6a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM14.4 5H17a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2.6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg></button>' +
     '<button type="button" data-f="on" aria-label="Forward 10 seconds">' + step(false) + '</button></div>' +
-    '<div class="film-b"><span class="film-t">0:00</span><div class="film-s" role="slider" tabindex="0" aria-label="Place in the film" aria-valuemin="0"><div><i class="f1"></i><i class="f2"></i></div><b></b></div><span class="film-d">3:20</span>' +
+    '<div class="film-b"><span class="film-t">0:00</span><div class="film-s" role="slider" tabindex="0" aria-label="Place in the film" aria-valuemin="0"><div><i class="f1"></i><i class="f2"></i></div><b></b></div><span class="film-d">0:00</span>' +
     '<button type="button" class="film-v" data-f="mute" aria-label="Sound off"><svg class="a" viewBox="0 0 24 24" aria-hidden="true">' + SPEAKER + '<path d="M16 9.2a4 4 0 0 1 0 5.6M18.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><svg class="b" viewBox="0 0 24 24" aria-hidden="true">' + SPEAKER + '<path d="M16.5 9.5l5 5m0-5l-5 5"/></svg></button></div></div>';
   function controls(b, v) {
     var $ = function (s) { return b.querySelector(s); }, bar = $(".film-s"), idle = 0, drag = false, was = false, want = null, jump = 0, slow = 0;
-    var len = function () { return isFinite(v.duration) && v.duration > 0 ? v.duration : 200; };
+    var len = function () { return isFinite(v.duration) && v.duration > 0 ? v.duration : 236; };
     var time = function (s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); };
     function paint() {
       var d = len(), t = want === null ? v.currentTime : want, p = Math.min(1, t / d), end = 0;

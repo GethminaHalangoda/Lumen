@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.5.0",
-    "versionCode":  50500,
-    "file":  "apk/Lumen-5.5.0.apk",
-    "size":  5478767,
-    "sha256":  "7a035b85dd820321e9b09c6ad17b09ab83218e687701ce7fe5ece21c0fc040f9",
+    "versionName":  "5.5.1",
+    "versionCode":  50501,
+    "file":  "apk/Lumen-5.5.1.apk",
+    "size":  5508662,
+    "sha256":  "63dbff3e71c3a759a7c3547dc4b0c459316dc48e257f32f38289f40845878014",
     "date":  "2026-12-28",
-    "notes":  "Lumen for Windows, and smoother practicals and friends tree world on a computer."
+    "notes":  "A telescope and a walk-in greenhouse in the friends tree world, a richer lab, and a steadier view."
 }

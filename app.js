@@ -2707,6 +2707,8 @@
   const LET = "ABCDE", qzCount = () => QZ.type === "tf" ? 2 : QZ.fix && QZ.fix.quiz.type === "mc" ? QZ.fix.quiz.opts.length : levelOf(me) === "ol" ? 4 : 5;
   const qzCol = () => db.collection("quizzes");
   const qzToday = () => user ? user.uid + "_" + dstr() : "";
+  // The id of a new quiz. The day stays last: clearing out old answers reads it from there. Moderators and the owner get a new id for each further quiz.
+  const qzNewId = () => { const id = qzToday(); return H.quizMods() && ((QZ.list || []).some(q => q.id === id) || (window.LumenQuiz ? LumenQuiz.mine() : []).some(d => d.id === id)) ? user.uid + "_" + Date.now().toString(36) + "_" + dstr() : id; };
   async function qzHash(id, i) {
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id + "|" + i + "|lumen-quiz"));
     return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, "0")).join("");
@@ -2724,7 +2726,7 @@
   function startQuizFeed() {
     if (!user || QZ.unsub) return;
     QZ.err = "";
-    QZ.unsub = qzCol().where("day", ">=", ago(6)).orderBy("day", "desc").limit(120).onSnapshot(s => {
+    QZ.unsub = qzCol().where("day", ">=", ago(6)).orderBy("day", "desc").limit(200).onSnapshot(s => {
       QZ.list = s.docs.map(d => Object.assign({}, d.data(), { id: d.id })).filter(q => q && typeof q.q === "string" && Array.isArray(q.opts));
       renderQuiz();
     }, e => { QZ.unsub = null; QZ.list = []; QZ.err = errMsg("Quizzes could not load", e); renderQuiz(); });
@@ -2737,11 +2739,18 @@
       box.innerHTML = '<div class="qz-hero"><span class="qz-ic">?</span><div><h2>Daily quiz</h2><p>Post one quiz a day for a subject you study, and answer everyone else\'s. Every right answer is +1 point.</p></div></div><button type="button" class="btn qz-signin" data-fx="ripple">Sign in with Google</button>';
       return;
     }
-    const mine = (QZ.list || []).find(q => q.id === qzToday()), desk = window.LumenQuiz ? LumenQuiz.mine() : [], now = desk.find(d => d.id === qzToday());
+    const many = H.quizMods(), desk = window.LumenQuiz ? LumenQuiz.mine() : [], now = desk.find(d => d.id === qzToday()), posted = (QZ.list || []).filter(q => many ? q.uid === user.uid && q.day === dstr() : q.id === qzToday()).sort((a, b) => b.ts - a.ts), mine = posted[0];
     const tday = daysOf(me)[dstr()] || {}, won = (tday.qzOk || 0) + (tday.qzX || 0), tried = tday.qz || 0;     // qzX: points above 1 for each right answer
     const back = desk.filter(d => d.state === "removed" && d.fix && d.day >= ago(6)).map(d => '<div class="qz-back"><div><b>Removed by a moderator</b><p>' + sci(d.quiz.q, bzOn(d.quiz, "q")) + "</p><small>" + esc(d.reason) + '</small></div><button type="button" class="btn small" data-fix="' + esc(d.id) + '">Correct it</button></div>').join("");
     const stat = '<div class="qz-stat"><b>' + won + '</b><span>point' + (won === 1 ? "" : "s") + ' from quizzes today' + (tried ? " · " + tried + " answered" : "") + '</span></div>';
-    if (mine) {
+    if (many) {                                                 // moderators and the owner: as many quizzes a day as they like
+      const wait = desk.filter(d => d.state === "waiting" && d.day === dstr());
+      box.innerHTML = back + (posted.length || wait.length ? "" : '<div class="qz-hero"><span class="qz-ic">+</span><div><h2>Today\'s quiz</h2><p>Ask something you learned today, for one of your subjects.</p></div></div>') +
+        wait.map(d => '<div class="qz-mine-h"><span class="qz-done wait">With the moderators</span><small>' + esc(d.quiz.subject) + '</small></div><p class="qz-mine-q">' + sci(d.quiz.q, bzOn(d.quiz, "q")) + '</p><button type="button" class="btn ghost small qz-undo" data-undo="' + esc(d.id) + '">Take it back</button>').join("") +
+        posted.map(q => '<div class="qz-mine-h"><span class="qz-done">Posted</span><small>' + esc(q.subject) + '</small></div>' + qzLevel(q) + '<p class="qz-mine-q">' + sci(q.q, bzOn(q, "q")) + '</p>' + qzPic(q, "q", "small") +
+          '<div class="qz-mine-s"><span><b>' + (q.n || 0) + '</b> answered</span><span><b>' + (q.n ? Math.round((q.c || 0) / q.n * 100) : 0) + '%</b> got it right</span></div>').join("") +
+        stat + '<button type="button" class="btn qz-new" data-fx="ripple">Create ' + (posted.length || wait.length ? "another " : "") + 'quiz</button>';
+    } else if (mine) {
       const pct = mine.n ? Math.round((mine.c || 0) / mine.n * 100) : 0;
       box.innerHTML = back + '<div class="qz-mine-h"><span class="qz-done">Posted</span><small>' + esc(mine.subject) + '</small></div>' + qzLevel(mine) + '<p class="qz-mine-q">' + sci(mine.q, bzOn(mine, "q")) + '</p>' + qzPic(mine, "q", "small") +
         '<div class="qz-mine-s"><span><b>' + (mine.n || 0) + '</b> answered</span><span><b>' + pct + '%</b> got it right</span></div>' + stat +
@@ -3013,7 +3022,7 @@
     const review = pics.some(k => !QZ.img[k].ok), fix = QZ.fix;
     QZ.busy = true; const btn = $("#qzPost"); btn.disabled = true; btn.textContent = review ? "Sending..." : "Posting...";
     try {
-      const id = fix ? fix.id : qzToday(), day = fix ? fix.quiz.day : dstr(), bz = [...QZ.bz].filter(k => hasBz(k === "q" ? q : opts[k])).sort(), name = me.name || user.displayName || "Student";
+      const id = fix ? fix.id : qzNewId(), day = fix ? fix.quiz.day : dstr(), bz = [...QZ.bz].filter(k => hasBz(k === "q" ? q : opts[k])).sort(), name = me.name || user.displayName || "Student";
       const quiz = { ...(levelOf(me) === "ol" ? { level: "ol" } : {}), ...(isMod(me) ? { mod: true } : {}), ...(bz.length ? { bz } : {}), ...(pics.length ? { img: pics } : {}), ...(fix ? { rev: (Number(fix.quiz.rev) || 0) + 1 } : {}), uid: user.uid, name, photoURL: me.photoURL || "", ver: isVer(me),
         subject: $("#qzSubject").value.slice(0, 24), type: QZ.type, q: q.slice(0, 240), opts: opts.map(o => o.slice(0, 80)), key: await qzHash(id, QZ.pick), day, ts: Date.now(), n: 0, c: 0 };
       const batch = db.batch(), desk = db.collection("quizDesk").doc(id), art = db.collection("quizImages").doc(id);
@@ -3025,7 +3034,7 @@
       const r = btn.getBoundingClientRect(); if (!review) H.burst(r.left + r.width / 2, r.top, 16, 1);
       H.toast(review ? "Sent to the moderators. Lumen tells you when your quiz is live." : fix ? "Your corrected quiz is live." : "Quiz posted. Come back to see how people do.");
     } catch (err) {
-      H.toast(err && err.code === "permission-denied" ? (pics.length || fix ? (isAdmin() ? "The database refused it. The new quiz rules may not be published yet." : "Your quiz could not be posted. Please try again later.") : "You've already posted today's quiz.") : errMsg("Could not post the quiz", err), 8000);
+      H.toast(err && err.code === "permission-denied" ? (pics.length || fix || H.quizMods() ? (isAdmin() ? "The database refused it. The new quiz rules may not be published yet." : "Your quiz could not be posted. Please try again later.") : "You've already posted today's quiz.") : errMsg("Could not post the quiz", err), 8000);
     } finally { QZ.busy = false; btn.disabled = false; btn.textContent = "Post quiz"; if (!$("#qzForm").hidden) qzDrawPics(); }
   });
   // what lumen-quiz.js needs: pictures, the moderators' tools and the popups
