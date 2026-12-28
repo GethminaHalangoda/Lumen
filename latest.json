@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.3.3",
-    "versionCode":  50303,
-    "file":  "apk/Lumen-5.3.3.apk",
-    "size":  5129890,
-    "sha256":  "d59b8aa6c7d574487caecb602fd3e3ca9a2353cc4426fdeb17c75de508fb0d9a",
-    "date":  "2026-12-27",
-    "notes":  "Grow a tree with friends, 36 live simulations in a new tab, five answers in A/L quizzes, and smoother 3D labs."
+    "versionName":  "5.4.0",
+    "versionCode":  50400,
+    "file":  "apk/Lumen-5.4.0.apk",
+    "size":  5474134,
+    "sha256":  "14332ab773b04837106654e4d9f9f984845acb632411b0f50d8794353942a97e",
+    "date":  "2026-12-28",
+    "notes":  "All 38 Biology practicals, 50 simulations with more to control, and single simulations to download on the website."
 }

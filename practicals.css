@@ -33,11 +33,12 @@
 .px-done { color: #16a34a; font-weight: 800; }
 .px-soon { margin: 0; text-align: center; color: var(--muted); font: 600 .82rem/1.6 var(--px-si); }
 
-/* "New" badge on the Practicals tab only */
-.new-px { margin-left: auto; padding: 2px 7px; border-radius: 999px; background: linear-gradient(135deg, #ff7a3d, #ff3d77); color: #fff; font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 4px 12px -4px rgba(255, 61, 119, .6); animation: pxPulse 2.4s ease-in-out infinite; }
-.more-row .new-px { margin: 0 8px 0 auto; }
-@keyframes pxPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .new-px { animation: none; } }
+/* A red pulsing dot on what is new (Practicals and Simulations). The word stays for screen readers. */
+.new-px { position: relative; flex: none; width: 10px; height: 10px; margin-left: auto; margin-right: 6px; border-radius: 50%; background: #ff3b4e; font-size: 0; line-height: 0; color: transparent; }
+.new-px::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #ff3b4e; animation: pxPulse 1.9s ease-out infinite; }
+.more-row .new-px { margin: 0 12px 0 auto; }
+@keyframes pxPulse { 0% { transform: scale(1); opacity: .6; } 70%, 100% { transform: scale(2.7); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .new-px::after { animation: none; opacity: 0; } }
 
 /* ---------- lab (full screen) ---------- */
 .px-lab { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); opacity: 0; transform: translateY(14px) scale(.99); transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1); padding-top: max(env(safe-area-inset-top, 0px), var(--sat, 0px)); }

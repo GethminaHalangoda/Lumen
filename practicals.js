@@ -508,6 +508,31 @@
       en: "Electron micrographs of bacteria and cyanobacteria", mins: 15, c1: "#e8f0ef", c2: "#b7cfcb"
     },
     {
+      id: "protist_b11", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 11",
+      title: "Euglena (යුග්ලිනා), Paramecium (පැරමීසියම්), Amoeba (ඇමීබා), Ulva (උල්වා), Diatoms (ඩයටම), Sargassum (සාර්ගැස්ම්) සහ Gelidium (ජෙලිඩියම්) ජීවීන්ගේ රූප විද්‍යාත්මක ලක්ෂණ නිරීක්ෂණය",
+      en: "Protists and algae", mins: 30, c1: "#e9f5dc", c2: "#b5d68b"
+    },
+    {
+      id: "plants_b12", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio12.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 12",
+      title: "Hepatophyta (හෙපටොෆයිටා), Bryophyta (බ්‍රයෝෆයිටා), Anthocerophyta (ඇන්තොසෙරොෆයිටා), Pterophyta (ටෙරොෆයිටා), Lycophyta (ලයිකොෆයිටා), Cycadophyta (සයිකැඩොෆයිටා), Gnetophyta (නිටොෆයිටා), Coniferophyta (කොනිෆෙරොෆයිටා), Anthophyta (ඇන්තොෆයිටා) වංශ හා Monocotyledoneae (ඒකබීජ පත්‍රී) සහ Dicotyledoneae (ද්විබීජ පත්‍රී) කාණ්ඩවලට අයත් ජීවීන්ගේ රූපවිද්‍යාත්මක ලක්ෂණ නිරීක්ෂණය",
+      en: "Plants from liverworts to flowering plants", mins: 40, c1: "#e4f4e2", c2: "#a5d3a0"
+    },
+    {
+      id: "fungi_b13", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 13",
+      title: "Chytridiomycota (ක්‍රිට්‍රිඩියොමයිකෝටා), Zygomycota (සයිගොමයිකෝටා), Ascomycota (ඇස්කොමයිකෝටා), Basidiomycota (බැසිඩියොමයිකෝටා) වංශවල ජීවීන්ගේ ලාක්ෂණික ලක්ෂණ නිරීක්ෂණය",
+      en: "The four phyla of fungi", mins: 20, c1: "#f7efe2", c2: "#dcc6a0"
+    },
+    {
+      id: "inverts_b14", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio13.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 14",
+      title: "Cnidaria (නිඩාරියා), Platyhelminthes (ප්ලැටිහෙල්මින්තෙස්), Nematoda (නෙමටෝඩා), Annelida (ඇනෙලිඩා), Arthropoda (ආත්‍රෝපෝඩා), Mollusca (මොලුස්කා) සහ Echinodermata (එකයිනොඩමේටා) වංශවල ජීවීන්ගේ රූපවිද්‍යාත්මක ලක්ෂණ නිරීක්ෂණය",
+      en: "Animals without backbones and a dichotomous key", mins: 35, c1: "#fdeee0", c2: "#f0c096"
+    },
+    {
+      id: "verts_b15", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio13.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 15",
+      title: "Osteichthyes, Chondrichthyes, Amphibia, Reptilia, Aves සහ Mammalia යන වර්ගවල දර්ශීය ජීවීන්ගේ ලාක්ෂණික ලක්ෂණ නිරීක්ෂණය",
+      en: "Classes of vertebrates", mins: 30, c1: "#e3f0f7", c2: "#a3c9de"
+    },
+    {
       id: "tissue_b16", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio5.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 16",
       title: "ආලෝක අණ්වීක්ෂය භාවිතයෙන් ශාක පටකවල සෛල ප්‍රභේදවල විශේෂ ලක්ෂණ හඳුනා ගැනීම",
       en: "Cell types of plant tissues", mins: 20, c1: "#eaf5ea", c2: "#b5dcb8"
@@ -571,6 +596,56 @@
       id: "nerve_b28", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio10.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 28",
       title: "ආකෘති/ රූපසටහන් භාවිතයෙන් මානව ස්නායු පද්ධතියේ සංවිධානය විස්තර කිරීම",
       en: "The human nervous system", mins: 25, c1: "#fbeae8", c2: "#e6b8b3"
+    },
+    {
+      id: "sense_b29", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio10.js", "px-bio11.js", "px-bio14.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 29",
+      title: "ආකෘති/ රූපසටහන්/ වගු භාවිතයෙන් මානව සංවේදි ව්‍යූහ විස්තර කිරීම",
+      en: "Human sensory receptors", mins: 25, c1: "#fbeaf0", c2: "#e8b4c8"
+    },
+    {
+      id: "eyeear_b30", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio10.js", "px-bio11.js", "px-bio14.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 30",
+      title: "වගු/ රූපසටහන් හා ආකෘති භාවිතයෙන් මිනිස් ඇසෙහි හා කනෙහි ව්‍යූහය විස්තර කිරීම",
+      en: "The human eye and ear", mins: 25, c1: "#e6eefb", c2: "#aac3ec"
+    },
+    {
+      id: "male_b31", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio10.js", "px-bio11.js", "px-bio15.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 31",
+      title: "ආකෘති හා රූපසටහන් භාවිතයෙන් පුරුෂ ප්‍රජනක පද්ධතියේ ප්‍රධාන සංඝටක හඳුනා ගැනීම",
+      en: "The male reproductive system", mins: 20, c1: "#e8edf6", c2: "#b1c0dc"
+    },
+    {
+      id: "female_b32", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio10.js", "px-bio11.js", "px-bio15.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 32",
+      title: "ආකෘති හා රූපසටහන් භාවිතයෙන් ස්ත්‍රී ප්‍රජනක පද්ධතියේ ප්‍රධාන සංඝටක හඳුනා ගැනීම",
+      en: "The female reproductive system", mins: 20, c1: "#fbe9ea", c2: "#eab6ba"
+    },
+    {
+      id: "skull_b33", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio16.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 33",
+      title: "ආකෘති/ රූපසටහන්/ නිදර්ශක භාවිතයෙන් මිනිස් හිස්කබලෙහි හා කශේරුවෙහි දළ ව්‍යූහය එහි විවිධ කොටස්වල කෘත්‍යවලට අදාළ ව විස්තර කිරීම",
+      en: "The human skull and vertebral column", mins: 30, c1: "#f6f1e4", c2: "#ddceaa"
+    },
+    {
+      id: "limb_b34", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio16.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 34",
+      title: "නිදර්ශක/ ආකෘති/ රූපසටහන් භාවිතයෙන් ගාත්‍රාසැකිල්ල පැහැදිලි කිරීම",
+      en: "The human appendicular skeleton", mins: 25, c1: "#f3efe6", c2: "#d2c5a8"
+    },
+    {
+      id: "steril_b35", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio17.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 35",
+      title: "ජලය, රෝපණ මාධ්‍ය, වීදුරු උපකරණ, තාප අස්ථායී ද්‍රව්‍ය හා ආමුකුලන කටු ජීවාණුහරණ ශිල්ප ක්‍රම පුහුණු වීම",
+      en: "Sterilization techniques", mins: 25, c1: "#fdeadf", c2: "#f2b795"
+    },
+    {
+      id: "culture_b36", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio17.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 36",
+      title: "සරල රෝපණ මාධ්‍යයක් පිළියෙල කිරීම (පෝෂ්‍ය ඒගාර් හා අර්තාපල් ඩෙක්ස්ට්‍රෝස් ඒගාර්), රා සාම්පලයකින්/යෝගට් සාම්පලයකින් ආමුකුලනය (Inoculate) කිරීම සහ ක්ෂුද්‍රජීවී ඝනාවාස නිරීක්ෂණය කිරීම",
+      en: "Culture medium, inoculation and colonies", mins: 30, c1: "#fbf3dc", c2: "#e9d08a"
+    },
+    {
+      id: "stain_b37", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio17.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 37",
+      title: "සරල වර්ණකයක් (මෙතිලීන් බ්ලූ) යොදා ගනිමින් යෝගට් හෝ රාවල හෝ සිටින ක්ෂුද්‍රජීවීන් වර්ණ ගැන්වීම",
+      en: "Simple staining with methylene blue", mins: 25, c1: "#e4ecfa", c2: "#9fb8ea"
+    },
+    {
+      id: "disinf_b38", file: ["px-chem2.js", "px-bio.js", "px-bio4.js", "px-bio6.js", "px-bio8.js", "px-bio11.js", "px-bio17.js"], subject: "biology", subj: "ජීව විද්‍යාව", no: "පරීක්ෂණ අංක 38",
+      title: "ක්ෂුද්‍ර ජීවී ගහන පාලනය සඳහා මද්‍යසාර සහ අනෙකුත් විෂබීජනාශක භාවිතය",
+      en: "Alcohol and other disinfectants", mins: 20, c1: "#e2f3f1", c2: "#9cd0c9"
     }
   ];
   const defs = {};            // registered practicals (from their files)
@@ -581,7 +656,7 @@
      ============================================================ */
   let filter = "all", query = "";
   // everyday spellings and names, so searching for them still finds the handbook title
-  const ALSO = { food_b1: "ආහාර පරීක්ෂා බෙනඩික්ට් අයඩින් බයියුරෙට් සුඩාන්", scope_b2: "අන්වීක්ෂය microscope", amylase_b5: "ඇමයිලේස් එන්සයිම", audus_b6: "ඕඩස් ප්‍රභාසංස්ලේෂණය", resp_b8: "ශ්වසනමානය", rhoeo_b20: "විශූනතාව", waterpot_b21: "අර්තාපල්", potometer_b22: "ගැනොංග් පානමානය", em_b3: "ඉලෙක්ට්‍රෝන අන්වීක්ෂය සෛලය electron microscope organelles", divide_b4: "සෛල විභාජනය අනූනනය ඌනනය mitosis meiosis", leaf_b7: "පත්‍ර හරස්කඩ C3 C4 leaf", cyano_b9: "බැක්ටීරියා නොස්ටොක් ඇනබීනා nostoc anabaena", emcyano_b10: "ඉලෙක්ට්‍රෝන අන්වීක්ෂය බැක්ටීරියා", tissue_b16: "ශාක පටක මෘදුස්තර ශෛලම ප්ලෝයම plant tissue", primary_b17: "මුල කඳ හරස්කඩ root stem", wood_b18: "ද්විතීයික වර්ධනය දැව වාර්ෂික වලලු wood rings", stoma_b19: "පූටිකා වාසිදුරු අන්වීක්ෂය", animal_b23: "සත්ත්ව පටක අන්වීක්ෂය රුධිරය පේශි අස්ථි blood muscle bone", digest_b24: "ආහාර ජීරණ පද්ධතිය ආමාශය අක්මාව stomach liver", circ_b25: "හෘදය හදවත රුධිර සංසරණය heart", breath_b26: "ශ්වසන පද්ධතිය පෙනහළු lungs", excr_b27: "වකුගඩුව බහිස්ස්‍රාවය kidney nephron", nerve_b28: "මොළය ස්නායු පද්ධතිය brain", vern1: "වර්නියර් කැලිපරය", tmic4: "චලිත අන්වීක්ෂය", pend10: "සරල ලෝලකය", sono12: "සොනෝමීටරය", sono13: "සොනෝමීටරය", depth16: "චලිත අන්වීක්ෂය", searle30: "සර්ල් ක්‍රමය", cell31: "ශුෂ්ක කෝෂය", slide40: "අන්වීක්ෂ කදාව", jaeger42: "යේගර් ක්‍රමය", flame10: "දැල්ල පරීක්ෂාව", tit36: "Na2CO3 HCl ෆිනොල්ප්තලීන්" };
+  const ALSO = { food_b1: "ආහාර පරීක්ෂා බෙනඩික්ට් අයඩින් බයියුරෙට් සුඩාන්", scope_b2: "අන්වීක්ෂය microscope", amylase_b5: "ඇමයිලේස් එන්සයිම", audus_b6: "ඕඩස් ප්‍රභාසංස්ලේෂණය", resp_b8: "ශ්වසනමානය", rhoeo_b20: "විශූනතාව", waterpot_b21: "අර්තාපල්", potometer_b22: "ගැනොංග් පානමානය", em_b3: "ඉලෙක්ට්‍රෝන අන්වීක්ෂය සෛලය electron microscope organelles", divide_b4: "සෛල විභාජනය අනූනනය ඌනනය mitosis meiosis", leaf_b7: "පත්‍ර හරස්කඩ C3 C4 leaf", cyano_b9: "බැක්ටීරියා නොස්ටොක් ඇනබීනා nostoc anabaena", emcyano_b10: "ඉලෙක්ට්‍රෝන අන්වීක්ෂය බැක්ටීරියා", tissue_b16: "ශාක පටක මෘදුස්තර ශෛලම ප්ලෝයම plant tissue", primary_b17: "මුල කඳ හරස්කඩ root stem", wood_b18: "ද්විතීයික වර්ධනය දැව වාර්ෂික වලලු wood rings", stoma_b19: "පූටිකා වාසිදුරු අන්වීක්ෂය", animal_b23: "සත්ත්ව පටක අන්වීක්ෂය රුධිරය පේශි අස්ථි blood muscle bone", digest_b24: "ආහාර ජීරණ පද්ධතිය ආමාශය අක්මාව stomach liver", circ_b25: "හෘදය හදවත රුධිර සංසරණය heart", breath_b26: "ශ්වසන පද්ධතිය පෙනහළු lungs", excr_b27: "වකුගඩුව බහිස්ස්‍රාවය kidney nephron", nerve_b28: "මොළය ස්නායු පද්ධතිය brain", protist_b11: "ඇල්ගී ප්‍රොටිස්ටා පැරමීසියම් ඇමීබා algae protista", plants_b12: "මාර්කන්ෂියා පාසි මීවන සයිකස් පයිනස් moss fern cycas pinus marchantia pogonatum nephrolepis selaginella gnetum hibiscus", fungi_b13: "දිලීර හතු පුස් fungi mushroom mucor aspergillus allomyces agaricus", inverts_b14: "හයිඩ්‍රා ගැඩවිලා ගොළුබෙල්ලා තාරකා මාළුවා කැරපොත්තා ද්විභේදී සුචිය hydra planaria ascaris earthworm snail starfish key", verts_b15: "පෘෂ්ඨවංශීන් මෝරා මාළු ගෙම්බා කටුස්සා කපුටා හාවා shark tuna toad lizard crow rabbit vertebrates", sense_b29: "ප්‍රතිග්‍රාහක සම දිව රස skin taste smell receptors", eyeear_b30: "ඇස කන අක්ෂිය eye ear retina cochlea", male_b31: "වෘෂණ ශුක්‍රාණු testis sperm", female_b32: "ඩිම්බකෝෂය ගර්භාෂය ovary uterus follicle", skull_b33: "හිස්කබල කොඳු ඇට පෙළ අස්ථි skull vertebra spine", limb_b34: "අත් පා අස්ථි සන්ධි arm leg bones skeleton", steril_b35: "විෂබීජහරණය ඔටෝක්ලේව් autoclave oven sterilisation", culture_b36: "ඒගාර් තැටි බැක්ටීරියා යීස්ට් agar plate colony", stain_b37: "මෙතිලීන් බ්ලූ බැක්ටීරියා යීස්ට් methylene blue smear", disinf_b38: "විෂබීජනාශක ලයිසෝල් ෆීනෝල් lysol phenol chlorine", vern1: "වර්නියර් කැලිපරය", tmic4: "චලිත අන්වීක්ෂය", pend10: "සරල ලෝලකය", sono12: "සොනෝමීටරය", sono13: "සොනෝමීටරය", depth16: "චලිත අන්වීක්ෂය", searle30: "සර්ල් ක්‍රමය", cell31: "ශුෂ්ක කෝෂය", slide40: "අන්වීක්ෂ කදාව", jaeger42: "යේගර් ක්‍රමය", flame10: "දැල්ල පරීක්ෂාව", tit36: "Na2CO3 HCl ෆිනොල්ප්තලීන්" };
   const numOf = p => (p.no.match(/[\d.]+/) || [""])[0];          // "පරීක්ෂණ අංක 21.1" -> "21.1"
   /** Search: a number finds the practical with that NIE number (24, 21.1; "2" shows 20–29), words search the titles. */
   function matches(p) {

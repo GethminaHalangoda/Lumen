@@ -6,6 +6,11 @@
 (function () {
   "use strict";
   const NEWS = [
+    { v: "5.4.0", items: [
+      ["lab", "All 38 Biology practicals", "Fifteen new 3D labs, from Euglena and the skull to culture plates and staining. Biology is now complete."],
+      ["ring", "50 simulations", "Fourteen new ones, and more to control: drag things, measure, slow down time and compare."],
+      ["spark", "Take a simulation with you", "On the website, download any single simulation and open it without internet."]
+    ] },
     { v: "5.3.3", items: [
       ["tree", "Grow a tree with friends", "Plant a seed in the Friends tab and invite up to seven friends. It grows from the time you all study."],
       ["ring", "Simulations", "A new tab with 36 live simulations in physics, chemistry, biology and maths. Move a slider and watch what changes."],
@@ -39,7 +44,7 @@
   }
   const running = () => { try { return !!JSON.parse(localStorage.getItem("focus-timer") || "{}").running; } catch (e) { return false; } };
   const shown = e => { const c = getComputedStyle(e); return c.display !== "none" && c.visibility !== "hidden" && +c.opacity > .05 && e.getBoundingClientRect().width > 0; };
-  const clear = () => !document.hidden && window.Lumen && Lumen.signedIn && Lumen.signedIn() && !running() && !document.fullscreenElement && !(window.LumenFilm && LumenFilm.isOpen()) && !(document.querySelector("#qzForm") && !document.querySelector("#qzForm").hidden) && ![...document.querySelectorAll('[aria-modal="true"],[role="dialog"],#splash,#loader')].some(shown);
+  const clear = () => !document.hidden && window.Lumen && Lumen.signedIn && Lumen.signedIn() && !running() && !document.fullscreenElement && !document.documentElement.classList.contains("px-open") && !(window.LumenFilm && LumenFilm.isOpen()) && !(document.querySelector("#qzForm") && !document.querySelector("#qzForm").hidden) && ![...document.querySelectorAll('[aria-modal="true"],[role="dialog"],#splash,#loader')].some(shown);
 
   const CSS = `
 .nw{position:fixed;inset:0;z-index:2100;display:grid;place-items:center;padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 18px) 18px calc(var(--sab,env(safe-area-inset-bottom,0px)) + 18px);background:rgba(6,6,9,.68)}
