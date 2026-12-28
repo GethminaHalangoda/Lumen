@@ -172,8 +172,8 @@
     { name: "Electricity", sub: "Physics", at: [-2.7, 4.6], r: 2.6, ids: P(0, "cell31 bridge32 pot33 pot34 diode35 tr36 gate37") },
     { name: "Elements and tests", sub: "Chemistry", at: [2.7, -4.6], r: 2.6, ids: P(0, "cathode1 vsepr2 glass3 std4 o2_5 mg6 neut7 hess8 sblock9 flame10 anion11 n2air12 halide13 thio14 ammonia15 solub16 therm17 dcol18 fe19 mno20 cplx21 mn22 ions23") },
     { name: "Organic, rates and equilibrium", sub: "Chemistry", at: [5.7, -7.9], r: 2.8, ids: P(0, "alkene24 alcohol25 phenol26 carbonyl27 acid28 aniline29 mgrate thio31 clock32 eq33 no2_34 ph35 tit36 ksp37 kd38 metal39 agcl40 soap41 steam42 bio43 vin44 do45") },
-    { name: "Under the microscope", sub: "Biology", at: [6.1, 1.9], r: 2.6, ids: P(0, "scope_b2 em_b3 divide_b4 leaf_b7 cyano_b9 emcyano_b10 tissue_b16 primary_b17 wood_b18 stoma_b19 rhoeo_b20 animal_b23") },
-    { name: "Living things", sub: "Biology", at: [0, 7.5], r: 2.8, ids: P(0, "food_b1 amylase_b5 audus_b6 resp_b8 waterpot_b21 potometer_b22 digest_b24 circ_b25 breath_b26 excr_b27 nerve_b28") }];
+    { name: "Under the microscope", sub: "Biology", at: [6.1, 1.9], r: 2.6, ids: P(0, "scope_b2 em_b3 divide_b4 leaf_b7 cyano_b9 emcyano_b10 tissue_b16 primary_b17 wood_b18 stoma_b19 rhoeo_b20 animal_b23 protist_b11 steril_b35 culture_b36 stain_b37 disinf_b38") },
+    { name: "Living things", sub: "Biology", at: [0, 7.5], r: 2.8, ids: P(0, "food_b1 amylase_b5 audus_b6 resp_b8 waterpot_b21 potometer_b22 digest_b24 circ_b25 breath_b26 excr_b27 nerve_b28 plants_b12 fungi_b13 inverts_b14 verts_b15 sense_b29 eyeear_b30 male_b31 female_b32 skull_b33 limb_b34") }];
   ST.push({ name: "Smart board", sub: "10 live graphs", at: [0, -8.7], r: 4.6, board: true, ids: [] });
   const MOVE = [];
   function experiments(room) {

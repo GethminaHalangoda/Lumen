@@ -6,6 +6,10 @@
 (function () {
   "use strict";
   const NEWS = [
+    { v: "5.4.2", items: [
+      ["tree", "Look around with the mouse", "On a computer, click once in the friends tree world and just move the mouse. Press E or right-click to open what is in front of you."],
+      ["lab", "Every practical in the lab building", "The 15 new Biology practicals are now on the benches too."]
+    ] },
     { v: "5.4.1", items: [
       ["fix", "Tidier practical cards", "Long titles no longer stretch the page, and every start button sits in the same place."],
       ["ring", "Adding vectors", "The arrows now always stay on the grid, and each label sits beside its own arrow."]
