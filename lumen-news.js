@@ -6,6 +6,10 @@
 (function () {
   "use strict";
   const NEWS = [
+    { v: "5.4.1", items: [
+      ["fix", "Tidier practical cards", "Long titles no longer stretch the page, and every start button sits in the same place."],
+      ["ring", "Adding vectors", "The arrows now always stay on the grid, and each label sits beside its own arrow."]
+    ] },
     { v: "5.4.0", items: [
       ["lab", "All 38 Biology practicals", "Fifteen new 3D labs, from Euglena and the skull to culture plates and staining. Biology is now complete."],
       ["ring", "50 simulations", "Fourteen new ones, and more to control: drag things, measure, slow down time and compare."],

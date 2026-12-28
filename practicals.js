@@ -673,7 +673,7 @@
       const rows = (res[p.id] || []).length;
       return '<button type="button" class="px-card" data-open="' + p.id + '" style="--px-c1:' + p.c1 + '">' +
         '<div class="px-art"><img src="px-thumbs/' + p.id + ".webp" + q(ver) + '" alt="" width="720" height="400" loading="lazy" decoding="async"><span class="px-sub">' + p.subj + '</span><span class="px-3d">3D</span></div>' +
-        '<div class="px-cbody"><span class="px-no">' + p.no + '</span><b>' + esc(p.title) + '</b><span class="px-en">' + esc(p.en) + '</span>' +
+        '<div class="px-cbody"><span class="px-no">' + p.no + '</span><b title="' + esc(p.title) + '">' + esc(p.title) + '</b><span class="px-en">' + esc(p.en) + '</span>' +
         '<div class="px-foot"><span>' + (rows ? '<span class="px-done">✓ පාඨාංක ' + rows + 'ක්</span>' : "මිනිත්තු " + p.mins + " පමණ") + '</span>' +
         '<span class="px-go">' + (rows ? "නැවත විවෘත කරන්න" : "ආරම්භ කරන්න") + '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div></div></button>';
     }).join("");
@@ -687,7 +687,7 @@
       [["all", "සියල්ල"], ["physics", "භෞතික විද්‍යාව"], ["chemistry", "රසායන විද්‍යාව"], ["biology", "ජීව විද්‍යාව"]].map(f => '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + "</button>").join("") + "</div>" +
       '<label class="px-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="pxQ" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="පරීක්ෂණ අංකයෙන් සොයන්න (උදා. 24)" aria-label="පරීක්ෂණ අංකයෙන් හෝ නමෙන් සොයන්න" value="' + esc(query) + '"></label>' +
       '<div class="px-grid" id="pxGrid">' + cardsHtml() + "</div>" +
-      '<p class="px-soon">භෞතික විද්‍යා සහ රසායන විද්‍යා ප්‍රායෝගික අත්පොත් දෙකේම සියලු පරීක්ෂණ 88 මෙහි ඇත. ජීව විද්‍යාව පරීක්ෂණ 23ක් ද ඇත; ඉතිරි ඒවා ඉක්මනින් එකතු වේ.</p>';
+      '<p class="px-soon">භෞතික විද්‍යා, රසායන විද්‍යා සහ ජීව විද්‍යා ප්‍රායෝගික අත්පොත් තුනේම සියලු පරීක්ෂණ 126 මෙහි ඇත.</p>';
   }
   document.addEventListener("input", e => {
     if (e.target.id !== "pxQ") return;

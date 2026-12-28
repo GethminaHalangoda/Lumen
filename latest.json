@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.4.0",
-    "versionCode":  50400,
-    "file":  "apk/Lumen-5.4.0.apk",
-    "size":  5474134,
-    "sha256":  "14332ab773b04837106654e4d9f9f984845acb632411b0f50d8794353942a97e",
+    "versionName":  "5.4.1",
+    "versionCode":  50401,
+    "file":  "apk/Lumen-5.4.1.apk",
+    "size":  5474442,
+    "sha256":  "8e067e4d60ba676230e71a3f53f1c6c4e9675c88aefc8db1f2fbadcd8d8ee85d",
     "date":  "2026-12-28",
-    "notes":  "All 38 Biology practicals, 50 simulations with more to control, and single simulations to download on the website."
+    "notes":  "Tidier practical cards, and Adding vectors always stays on the grid."
 }
