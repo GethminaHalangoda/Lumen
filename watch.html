@@ -5,19 +5,19 @@
 <script>(function(){var l=location;if(!/(^|\.)lumenhq\.online$/.test(l.hostname))return;var p=l.pathname.replace(/\.html$/,"").replace(/^\/(index)?$/,"/home");if(p!==l.pathname)history.replaceState(history.state,"",p+l.search+l.hash)})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Watch the Lumen film</title>
-<meta name="description" content="A 200-second look at Lumen: a calm study timer with 88 A/L practicals in 3D, homework, a daily quiz, rankings and a tree that grows with your streak.">
+<meta name="description" content="A four-minute look at Lumen: a calm study timer with 126 A/L practicals in 3D, homework, a daily quiz, rankings and a tree that grows with your streak.">
 <meta name="theme-color" content="#050506">
 <link rel="canonical" href="https://lumenhq.online/watch">
 <meta property="og:type" content="video.other">
 <meta property="og:site_name" content="Lumen">
 <meta property="og:title" content="Watch the Lumen film">
-<meta property="og:description" content="A calm study timer, 88 A/L practicals in 3D, a daily quiz, rankings and a tree that grows with your streak. 3:20.">
+<meta property="og:description" content="A calm study timer, 126 A/L practicals in 3D, a daily quiz, rankings and a tree that grows with your streak. 3:56.">
 <meta property="og:url" content="https://lumenhq.online/watch">
 <meta property="og:image" content="https://lumenhq.online/film/poster.jpg?v=5.2.1">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
-<meta property="og:video" content="https://lumenhq.online/film/lumen-film.mp4?v=5.2.2">
-<meta property="og:video:secure_url" content="https://lumenhq.online/film/lumen-film.mp4?v=5.2.2">
+<meta property="og:video" content="https://lumenhq.online/film/lumen-film.mp4?v=5.5.1">
+<meta property="og:video:secure_url" content="https://lumenhq.online/film/lumen-film.mp4?v=5.5.1">
 <meta property="og:video:type" content="video/mp4">
 <meta property="og:video:width" content="1920">
 <meta property="og:video:height" content="1080">
@@ -146,23 +146,23 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
 <main class="wrap">
   <header>
     <span class="kick">The film</span>
-    <h1>See Lumen in 200 seconds.</h1>
-    <p class="lead">A calm timer, 88 practicals in 3D, a daily quiz, rankings, and a tree that grows every day you study.</p>
+    <h1>See Lumen in under 4 minutes.</h1>
+    <p class="lead">A calm timer, 126 practicals in 3D, a daily quiz, rankings, and a tree that grows every day you study.</p>
   </header>
 
   <div class="player" id="player" tabindex="-1">
     <video id="v" poster="film/poster.jpg?v=5.2.1" preload="metadata" playsinline webkit-playsinline></video>
     <div class="shade" aria-hidden="true"></div>
     <button type="button" class="big" id="big" aria-label="Play the Lumen film"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-    <div class="dur" id="durLbl" aria-hidden="true">3:20 · sound on</div>
+    <div class="dur" id="durLbl" aria-hidden="true">3:56 · sound on</div>
     <div class="bar" id="bar" role="group" aria-label="Video controls">
       <button type="button" class="ib" id="pp" aria-label="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-      <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="200" aria-valuenow="0" aria-valuetext="0:00">
+      <div class="seek" id="seek" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="236" aria-valuenow="0" aria-valuetext="0:00">
         <div class="track"><div class="buf" id="buf"></div><div class="fill" id="fill"></div></div>
         <div class="knob" id="knob"></div>
         <div class="tip" id="tip">0:00</div>
       </div>
-      <div class="time" id="time">0:00 <span>/ 3:20</span></div>
+      <div class="time" id="time">0:00 <span>/ 3:56</span></div>
       <div class="vol"><input type="range" id="volR" min="0" max="1" step="0.02" value="1" aria-label="Volume"><button type="button" class="ib" id="mute" aria-label="Mute"><svg aria-hidden="true"><use href="#i-vol"/></svg></button></div>
       <button type="button" class="ib" id="shareB" aria-label="Share" aria-haspopup="dialog" aria-expanded="false"><svg aria-hidden="true"><use href="#i-share"/></svg></button>
       <button type="button" class="ib" id="fs" aria-label="Full screen"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
@@ -193,12 +193,12 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
   const $ = id => document.getElementById(id);
   const P = $("player"), v = $("v"), seek = $("seek"), fill = $("fill"), buf = $("buf"), knob = $("knob"), tip = $("tip"), time = $("time");
   // phones get a lighter copy of the film; tablets and computers the full one
-  const FULL = "film/lumen-film.mp4?v=5.2.2", light = Math.min(screen.width, screen.height) < 600;
+  const FULL = "film/lumen-film.mp4?v=5.5.1", light = Math.min(screen.width, screen.height) < 600;
   if (light) v.addEventListener("error", () => { const t = v.currentTime, on = P.classList.contains("started"); v.src = FULL; if (t) v.currentTime = t; if (on) play(); }, { once: true });
-  v.src = light ? "film/lumen-film-light.mp4?v=5.2.8" : FULL;
-  const CHAPTERS = [[0, "Opening"], [14.4, "Focus timer"], [33.6, "Notifications"], [43.2, "Tasks and homework"], [57.6, "Daily quiz"], [69.6, "Practicals"], [98.4, "Progress"], [108, "Rankings"], [124.8, "Streak tree"], [158.4, "Light and dark"], [168, "Website"]];
+  v.src = light ? "film/lumen-film-light.mp4?v=5.5.1" : FULL;
+  const CHAPTERS = [[0, "Opening"], [14.4, "Focus timer"], [33.6, "Notifications"], [43.2, "Tasks and homework"], [57.6, "Daily quiz"], [69.6, "Practicals"], [98.4, "Biology"], [120, "Progress"], [129.6, "Rankings"], [146.4, "Streak tree"], [194.4, "Light and dark"], [204, "Website"]];
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
-  const DUR = () => isFinite(v.duration) && v.duration > 0 ? v.duration : 200;
+  const DUR = () => isFinite(v.duration) && v.duration > 0 ? v.duration : 236;
   const use = (btn, id) => btn.querySelector("use").setAttribute("href", "#" + id);
 
   // chapters, and ticks on the bar
@@ -206,7 +206,7 @@ h1{margin:0;font-size:clamp(2.1rem,5.6vw,3.9rem);line-height:1.02;letter-spacing
   CHAPTERS.forEach(([t, name], i) => {
     const b = document.createElement("button"); b.type = "button"; b.innerHTML = "<span>" + fmt(t) + "</span>" + name; b.onclick = () => { go(t); play(); };
     chap.appendChild(b);
-    if (i) { const k = document.createElement("div"); k.className = "tick"; k.style.left = (t / 200 * 100) + "%"; seek.querySelector(".track").appendChild(k); }
+    if (i) { const k = document.createElement("div"); k.className = "tick"; k.style.left = (t / 236 * 100) + "%"; seek.querySelector(".track").appendChild(k); }
   });
   // the strip slides: drag it with the mouse, swipe it, use the arrows, and it follows the film
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
