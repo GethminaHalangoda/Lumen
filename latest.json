@@ -1,9 +1,9 @@
 {
-    "versionName":  "5.5.1",
-    "versionCode":  50501,
-    "file":  "apk/Lumen-5.5.1.apk",
-    "size":  5508662,
-    "sha256":  "63dbff3e71c3a759a7c3547dc4b0c459316dc48e257f32f38289f40845878014",
-    "date":  "2026-12-28",
-    "notes":  "A telescope and a walk-in greenhouse in the friends tree world, a richer lab, and a steadier view."
+    "versionName":  "5.5.2",
+    "versionCode":  50502,
+    "file":  "apk/Lumen-5.5.2.apk",
+    "size":  5556325,
+    "sha256":  "80ca7c89e62b9a79b27bc54aeeed53642fd14991e869055f8289e09f436c728c",
+    "date":  "2026-12-29",
+    "notes":  "The greenhouse and the lab in much finer detail: a Lumen chair, a full teacher\u0027s desk, a real skeleton, new plants and flames."
 }

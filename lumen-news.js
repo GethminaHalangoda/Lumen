@@ -6,6 +6,11 @@
 (function () {
   "use strict";
   const NEWS = [
+    { v: "5.5.2", items: [
+      ["tree", "A greenhouse worth a closer look", "Tomatoes on the vine, orchids, cacti, herbs and a full lemon tree. Real garden tools, and a campfire that burns like one."],
+      ["lab", "More to see in the lab", "The teacher's desk has a globe, a laptop and a Lumen chair. The skeleton, fish tank, fume hood, sinks and flames are rebuilt in fine detail."],
+      ["spark", "A new Lumen film", "Nearly four minutes, with the new Biology labs. Find it under More, in Film."]
+    ] },
     { v: "5.5.1", items: [
       ["tree", "Look through the telescope", "Walk up to the lookout in the friends tree world. See the Moon, Jupiter, Saturn and your own tree up close."],
       ["lab", "A greenhouse and a richer lab", "Step inside the greenhouse beside the lab. The lab has a skeleton, a periodic table, molecule models and much more."],
