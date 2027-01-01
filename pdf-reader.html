@@ -144,7 +144,7 @@ const drawer = new IntersectionObserver(entries => {
       sheet.classList.add('ready');
     }).catch(console.error);
   }
-}, { rootMargin: '1200px 0px' });
+}, { rootMargin: '800px 0px' });
 
 const nearBottom = () =>
   innerHeight + scrollY >= document.body.scrollHeight - 1500;
@@ -168,7 +168,8 @@ async function loadNext() {
       sheet.className = 'sheet';
       sheet.style.aspectRatio = base.width + ' / ' + base.height;
       sheet.pdfPage = page;
-      sheet.pdfScale = Math.min(2200, screen.width * devicePixelRatio) / base.width;
+      // sharp enough for pinch zoom and a rotated phone
+      sheet.pdfScale = Math.min(2600, Math.max(1800, Math.max(screen.width, screen.height) * devicePixelRatio)) / base.width;
       sheet.appendChild(canvas);
       pages.appendChild(sheet);
       drawer.observe(sheet);
