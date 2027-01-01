@@ -17,23 +17,21 @@
   label:focus-within { outline: 2px solid #8ab4ff; outline-offset: 3px; }
   #files { position: absolute; opacity: 0; width: 1px; height: 1px; }
   #pages { padding: 24px 12px; }
-  .sheet { width: min(900px, 100%); margin: 0 auto 16px; background: var(--paper); isolation: isolate; cursor: zoom-in;
-    box-shadow: 0 8px 30px #0003; opacity: 0; transform: translateY(12px);
+  .sheet { content-visibility: auto; width: min(900px, 100%); margin: 0 auto 16px; background: var(--paper); isolation: isolate; cursor: zoom-in;
+    box-shadow: 0 2px 10px #0002; opacity: 0; transform: translateY(12px);
     transition: opacity .5s var(--ease), transform .5s var(--ease); }
   .sheet.ready { opacity: 1; transform: none; }
-  .page { display: block; width: 100%; mix-blend-mode: multiply; }
+  .page { display: block; width: 100%; height: 100%; mix-blend-mode: multiply; }
   .night .page { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
   header { color: var(--text); padding: 16px 20px 0; height: 34px; }
   header svg { height: 32px; display: block; }
-  .present { scroll-snap-type: y mandatory; scrollbar-width: none; --bg: var(--paper) !important; }
+  .present { --bg: var(--paper) !important; scrollbar-width: none; }
   .present header, .present #theme, .present #status { display: none; }
   .present #pages { padding: 0; }
-  .present .sheet { width: 100%; height: 100vh; margin: 0; box-shadow: none; transform: none; transition: none;
-    scroll-snap-align: start; scroll-snap-stop: always; cursor: zoom-out; }
-  .present .page { height: 100%; object-fit: contain; }
+  .present .sheet { width: calc(100% * var(--zoom, 1)); margin: 0 auto; box-shadow: none; transform: none; transition: none; cursor: zoom-out; }
   #theme { position: fixed; top: 14px; right: 14px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-  .pill { display: flex; gap: 2px; padding: 4px; border-radius: 99px; backdrop-filter: blur(14px);
-    background: color-mix(in srgb, var(--paper) 75%, transparent);
+  .pill { display: flex; gap: 2px; padding: 4px; border-radius: 99px;
+    background: color-mix(in srgb, var(--paper) 96%, var(--text));
     border: 1px solid color-mix(in srgb, var(--text) 12%, transparent); box-shadow: 0 6px 24px #0002; }
   .pill button { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%;
     background: none; color: var(--text); cursor: pointer; transition: background .2s, transform .2s var(--ease); }
@@ -116,18 +114,24 @@ document.getElementById('files').onchange = e => {
   loadNext();
 };
 
-// Draw a page shortly before it scrolls into view, then fade it in
+// Only pages near the screen are kept drawn, and they are drawn one at a time
+let queue = Promise.resolve();
 const drawer = new IntersectionObserver(entries => {
-  for (const { target: canvas, isIntersecting } of entries) {
-    if (!isIntersecting) continue;
-    drawer.unobserve(canvas);
-    const page = canvas.pdfPage;
-    page.render({
-      canvasContext: canvas.getContext('2d'),
-      viewport: page.getViewport({ scale: canvas.pdfScale })
-    }).promise.then(() => canvas.parentElement.classList.add('ready'));
+  for (const { target: sheet, isIntersecting } of entries) {
+    sheet.wanted = isIntersecting;
+    const canvas = sheet.firstChild;
+    if (!isIntersecting) { canvas.width = canvas.height = 0; sheet.drawn = false; continue; }
+    queue = queue.then(async () => {
+      if (!sheet.wanted || sheet.drawn) return;
+      const viewport = sheet.pdfPage.getViewport({ scale: sheet.pdfScale });
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await sheet.pdfPage.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport }).promise;
+      sheet.drawn = true;
+      sheet.classList.add('ready');
+    }).catch(console.error);
   }
-}, { rootMargin: '1500px' });
+}, { rootMargin: '1200px 0px' });
 
 const nearBottom = () =>
   innerHeight + scrollY >= document.body.scrollHeight - 1500;
@@ -146,15 +150,15 @@ async function loadNext() {
       const base = page.getViewport({ scale: 1 });
       const canvas = document.createElement('canvas');
       canvas.className = 'page';
-      canvas.pdfPage = page;
-      canvas.pdfScale = 1800 / base.width;
-      canvas.width = 1800;
-      canvas.height = Math.round(base.height * canvas.pdfScale);
+      canvas.width = canvas.height = 0;
       const sheet = document.createElement('div');
       sheet.className = 'sheet';
+      sheet.style.aspectRatio = base.width + ' / ' + base.height;
+      sheet.pdfPage = page;
+      sheet.pdfScale = Math.min(2200, screen.width * devicePixelRatio) / base.width;
       sheet.appendChild(canvas);
       pages.appendChild(sheet);
-      drawer.observe(canvas);
+      drawer.observe(sheet);
     }
     status.textContent = '';
   } catch (err) {
@@ -166,37 +170,62 @@ async function loadNext() {
 
 addEventListener('scroll', () => { if (files.length && nearBottom()) loadNext(); }, { passive: true });
 
-// Click a page and it alone fills the screen
-let current = null;
+// Click a page to fill the screen with it. Zoom with Ctrl + scroll, pinch, or + and -
+let anchor = null, zoom = 1;
+const spot = (sheet, clientY) => {
+  const r = sheet.getBoundingClientRect();
+  return { sheet, part: (clientY - r.top) / r.height, y: clientY / innerHeight };
+};
+const restore = () => {
+  if (!anchor) return;
+  const r = anchor.sheet.getBoundingClientRect();
+  scrollBy(0, r.top + anchor.part * r.height - anchor.y * innerHeight);
+};
+
 pages.onclick = e => {
   const sheet = e.target.closest('.sheet');
   if (!sheet) return;
-  if (document.fullscreenElement) return document.exitFullscreen();
-  current = sheet;
-  document.documentElement.requestFullscreen();
+  anchor = spot(sheet, e.clientY);
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen();
 };
 
+addEventListener('scrollend', () => {
+  const sheet = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.sheet');
+  if (sheet) anchor = spot(sheet, innerHeight / 2);
+});
+
+function setZoom(value) {
+  const next = Math.min(3, Math.max(1, value));
+  const ratio = next / zoom;
+  const x = (scrollX + innerWidth / 2) * ratio, y = (scrollY + innerHeight / 2) * ratio;
+  zoom = next;
+  document.documentElement.style.setProperty('--zoom', zoom);
+  scrollTo(x - innerWidth / 2, y - innerHeight / 2);
+}
+
 document.addEventListener('fullscreenchange', () => {
-  const on = !!document.fullscreenElement;
-  document.documentElement.classList.toggle('present', on);
-  const show = () => current?.scrollIntoView({ block: on ? 'start' : 'center' });
+  const held = anchor;
+  zoom = 1;
+  document.documentElement.style.setProperty('--zoom', 1);
+  document.documentElement.classList.toggle('present', !!document.fullscreenElement);
+  const show = () => { anchor = held; restore(); };
   show();
   setTimeout(show, 150); // again once the screen has finished resizing
 });
 
-// Remember which page is showing, and turn pages with the keyboard
-addEventListener('scrollend', () => {
-  if (!document.fullscreenElement) return;
-  current = document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.closest('.sheet') || current;
-});
+addEventListener('wheel', e => {
+  if (!document.fullscreenElement || !e.ctrlKey) return;
+  e.preventDefault();
+  setZoom(zoom * Math.exp(-e.deltaY / 500));
+}, { passive: false });
+
 addEventListener('keydown', e => {
   if (!document.fullscreenElement) return;
-  const step = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key) ? 1
-    : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key) ? -1 : 0;
-  if (!step) return;
+  const value = { '+': zoom * 1.2, '=': zoom * 1.2, '-': zoom / 1.2, '0': 1 }[e.key];
+  if (value === undefined) return;
   e.preventDefault();
-  const to = step > 0 ? current.nextElementSibling : current.previousElementSibling;
-  if (to) (current = to).scrollIntoView({ behavior: 'smooth' });
+  setZoom(value);
 });
 
 // Paper colors and day/night
